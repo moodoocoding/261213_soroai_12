@@ -459,69 +459,77 @@ dialog{background:white}
 }
 
 
-.ct-wrap{height:100%;display:flex;align-items:center;justify-content:center;gap:4cqw;font-size:clamp(21px,2.55cqw,37px);line-height:1.28}
-.ct-wrap .tilepic{display:block;aspect-ratio:1;border-radius:1.8cqw;background-repeat:no-repeat;flex:none}
-.ct-wrap .pick{min-height:48px}
-.ct-target{position:relative;isolation:isolate;flex:none;border-radius:2cqw;overflow:hidden;aspect-ratio:1;width:min(97cqh,43cqw)}
-.ct-target>.tilepic{width:100%}
-.ct-curtain{position:absolute;right:0;top:0;width:32%;height:45%;border-radius:0 0 0 30%;background:repeating-linear-gradient(90deg,#6844be,#b49cf4 20%,#6844be 40%);border-bottom:5px solid #ffcb4a}
+/* 학생이 사진을 살피는 동안 대사는 사라지지 않는다. */
+#board.cat-talk{grid-template-rows:calc(var(--size) + 2vh) 10vh minmax(0,1fr) 20vh;padding-bottom:2vh}
+.cat-talk footer{align-self:end;height:94%;background:#fff;border:2px solid var(--rim);border-radius:2.4vw;box-shadow:0 4px 0 #c6dbed;padding:0 2vw 0 1vw;gap:1.2vw}
+.cat-talk footer:before{content:"에이";flex:none;width:clamp(68px,9vw,140px);height:94%;background:var(--friend) center top / auto 79% no-repeat;display:flex;justify-content:center;align-items:end;color:var(--deep);font-size:clamp(18px,1.8vw,26px);line-height:1}
+.cat-talk #tip{font-size:clamp(20px,min(2.45vw,4.55vh),36px);line-height:1.3;max-width:none;padding:1.1vh 1.6vw;letter-spacing:-.015em}
+.cat-talk #go{flex:none;white-space:nowrap}
+.ct-wrap{height:100%;display:flex;align-items:center;justify-content:center;gap:3cqw;font-size:clamp(21px,2.45cqw,36px);line-height:1.24}
+.ct-wrap .tilepic,.ct-cat{display:block;aspect-ratio:1;position:relative;overflow:hidden;border-radius:1.5cqw;flex:none}
+.ct-cat .tilepic,.ct-target>.ct-cat,.ct-target>.tilepic{width:100%}
+.ct-wrap .pick{min-height:48px;padding:.38em .8em;position:relative;font-size:1em}
+.ct-wrap .pick.ct-picture{flex-direction:column;padding:1.2cqh 1.4cqw;gap:1.7cqh;min-width:24cqw}
+.ct-picture>.tilepic,.ct-picture>.ct-cat,.ct-duo{width:min(25cqw,68cqh)}
+.ct-wrap .ct-miss[aria-pressed=true]{color:#713700;background:#ffe6a9;border-color:#b96805;box-shadow:0 4px #e4bc7b}
+.ct-mark{position:absolute;top:.15em;right:.15em;width:1.6em;height:1.6em;display:grid;place-items:center;border-radius:50%;color:white;background:var(--green);border:2px solid white}
+.ct-wrap .pick:not(.ct-picture):has(.ct-mark){padding-inline:1.9em}
+.ct-wrap .pick:not(.ct-picture) .ct-mark{top:50%;transform:translateY(-50%);font-size:.85em}
+.ct-miss .ct-mark{background:#924800}
+.ct-target{position:relative;width:min(94cqh,40cqw);flex:none}
 .ct-ring{position:absolute;border:3px dashed #096b65;box-shadow:0 0 0 2px #e9fff8,inset 0 0 0 2px #e9fff8;border-radius:50%;min-width:48px;min-height:48px}
 .ct-ring[aria-pressed=true]{border:4px solid var(--blue);box-shadow:0 0 0 2px white,inset 0 0 0 2px white}
 .ct-part0{left:4%;top:4%;width:34%;height:20%}
 .ct-part1{left:2%;top:28%;width:35%;height:18%}
-.ct-part2{left:70%;top:3%;width:25%;height:35%}
+.ct-part2{left:69%;top:2%;width:28%;height:37%}
 .ct-part3{left:9%;top:65%;width:76%;height:26%}
-.ct-list{width:43cqw;display:grid;gap:1.6cqh;border-radius:2cqw;padding:3cqh 2cqw;background:#fff;box-shadow:0 5px var(--rim)}
-.ct-note{text-align:center;color:var(--cue);font-size:1.14em}
-.ct-row{display:flex;align-items:center;gap:1.3cqw;border-top:2px dotted var(--rim);padding-top:1.2cqh}
-.ct-row>span{display:grid;place-items:center;font-size:.86em;background:var(--cloud);border-radius:50%;width:1.5em;aspect-ratio:1}
-.ct-on>span,.ct-wrap .pick[aria-pressed=true]{background:var(--blue);color:white}
-.ct-wrap .ct-list .pick{padding:.25em .6em;font-size:.98em}
-.ct-album{gap:2.5cqw}
-.ct-desk,.ct-test,.ct-story{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6cqh}
-.ct-desk{width:51cqw}
-.ct-test{width:43cqw;font-size:clamp(19px,2.25cqw,33px);text-align:center}
-.ct-test .ct-target{width:min(61cqh,32cqw)}
-.ct-book,.ct-options,.ct-photos{display:flex;align-items:center;justify-content:center;gap:1.2cqw;width:100%}
-.ct-book{gap:0}
-.ct-book>div{width:min(49cqh,23cqw);aspect-ratio:1;display:grid;place-items:center;border-radius:1.8cqw .5cqw .5cqw 1.8cqw;background:white;box-shadow:0 4px 0 #b1c9e9,inset -6px 0 7px #315a8821;padding:.7cqw;color:#41648b}
-.ct-book>div+div{border-radius:.5cqw 1.8cqw 1.8cqw .5cqw;box-shadow:0 4px 0 #b1c9e9,inset 6px 0 7px #315a8821}
-.ct-book .tilepic{width:100%;border-radius:1cqw}
-.ct-options .pick.ct-sample,.ct-desk .pick.ct-first{padding:.5cqw;gap:.7cqw;min-height:48px}
-.ct-options .pick.ct-sample{flex:1;font-size:clamp(18px,2.06cqw,31px)}
-.ct-desk .pick.ct-first{padding-right:1.7cqw}
-.ct-desk button .tilepic{width:min(24cqh,7.7cqw);border-radius:1.2cqw}
-.ct-new,.ct-scene>span:last-child{display:flex;align-items:center;justify-content:center;gap:.25em}
-.ct-sample[aria-pressed=false] .ct-new{color:var(--cue)}
-.ct-sample[aria-pressed=false] .ct-new:not(:has(svg)){background:#ffefaa;color:#724200;border-radius:.5em}
-.ct-caption{font-size:clamp(18px,2.1cqw,30px)}
-.ct-features{color:var(--cue)}
-.ct-quote{background:white;color:var(--ink);padding:.35em .6em;border-radius:.8em}
-.ct-compare,.ct-review{gap:2cqw}
-.ct-wrap .pick.ct-pair,.ct-wrap .pick.ct-scene{display:flex;flex-direction:column;gap:2.2cqh;padding:1.4cqw 1cqw;font-size:1em}
-.ct-wrap .pick.ct-pair{width:47cqw}
-.ct-pair .tilepic{width:min(20.5cqw,53cqh)}
-.ct-pair .ct-quote{font-size:.9em}
-.ct-make{gap:3cqw}
-.ct-make>.tilepic{width:min(97cqh,40cqw)}
-.ct-story{width:55cqw;align-items:stretch;gap:3cqh}
-.ct-story .pick{min-width:14cqw;padding:.25em .8em}
-.ct-request{color:var(--cue);text-align:center}
-.ct-tale{background:white;padding:1.6cqh 1.7cqw;border-radius:1.8cqw;line-height:1.38}
-.ct-wrap .pick.ct-scene{width:30cqw}
-.ct-scene .ct-target,.ct-scene>.tilepic,.ct-duo{width:min(26cqw,69cqh);aspect-ratio:1}
-.ct-duo{display:flex;align-items:center;justify-content:center;gap:2%;background:var(--cloud);border-radius:1.5cqw}
-.ct-duo .tilepic{width:47%}
-
-.ct-desk [data-piece]{position:relative;cursor:grab;touch-action:none}
-.ct-desk [data-piece].held{z-index:2;cursor:grabbing;box-shadow:0 8px 15px #08286647}
-.ct-desk [data-piece].lifting{visibility:hidden}
-.ct-desk [data-piece].lifting .tilepic{visibility:visible;position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(32cqh,15cqw);outline:4px solid white;box-shadow:0 9px 18px #08286662;pointer-events:none}
-.ct-book [data-slot]{outline:3px dashed var(--trim);outline-offset:-4px}
-.ct-book [data-slot].aim{background:var(--cloud)}
-.ct-book [data-slot].over{outline:5px solid var(--green);background:#a9f1c7}
-.ct-book [data-slot].over .tilepic{opacity:.35}
-.ct-wrap .pick.ct-retry[aria-pressed=true]{color:#713700;background:#ffe6a9;border-color:#b96805;box-shadow:0 4px #e4bc7b}
+.ct-box{position:absolute;inset:0 -14% -8% 67%;transform:skewX(10deg);transform-origin:top left;background:linear-gradient(90deg,#ac693e 0 8%,#df9f60 8% 11%,#f0b777 11% 45%,#ffda9b 45% 65%,#eaae6c 65%);border-left:2px solid #955937;border-radius:5% 0 0 0}
+.ct-box:before{content:"";position:absolute;inset:0 0 80%;background:#f5c183;border-bottom:3px solid #995625;box-shadow:0 4px 0 #c28148}
+.ct-side{width:43cqw;display:grid;gap:2.7cqh}
+.ct-note{display:grid;background:#fff;box-shadow:var(--elev);border-radius:2cqw;padding:1.3cqh 2cqw}
+.ct-label{font-size:1.02em;color:var(--cue);text-align:center}
+.ct-note .ct-label{padding:1cqh 0 1.6cqh}
+.ct-row{display:flex;justify-content:flex-start;align-items:center;gap:1.2cqw;border-top:2px dotted var(--rim);min-height:max(48px,15cqh)}
+.ct-row>span{display:grid;place-items:center;width:1.55em;height:1.55em;font-size:.86em;background:var(--cloud);border-radius:50%}
+.ct-row[aria-pressed=true]>span,.ct-step2 .ct-row>span{color:white;background:var(--green)}
+.ct-step2 .ct-row{min-height:12cqh}
+.ct-step2 .ct-hidden{color:#823e06;background:#fff2c9}
+.ct-step2 .ct-hidden>span{background:#a54c0d}
+.ct-answers{display:flex;justify-content:center;gap:1.6cqw}
+.ct-answers .pick{flex:1}
+.ct-cover{justify-self:center}
+.ct-desk{width:75cqw;height:100%;display:flex;align-items:center;justify-content:center;gap:2.8cqh;flex-direction:column}
+.ct-book,.ct-tray{display:flex;align-items:center;justify-content:center;gap:1.7cqw}
+.ct-book{background:white;border-radius:2cqw;box-shadow:var(--elev);border:3px solid var(--trim);padding:1.8cqh 2cqw}
+.ct-slot,.ct-tray>.pick,.ct-put{display:grid;place-items:center;aspect-ratio:1;width:min(19cqw,39cqh);border-radius:1.5cqw}
+.ct-slot{background:#e9fbfa;border:3px dashed var(--trim);color:var(--trim);font-size:1.45em}
+.ct-slot:has(.ct-cat){border:0}
+.ct-slot .ct-cat,.ct-tray .ct-cat{width:100%}
+.ct-tray>.pick,.ct-put{width:min(16cqw,31cqh);grid-template-columns:100%;padding:.4cqh;background:white}
+.ct-put{color:var(--green);background:#d6f6ec}
+.ct-tray .pick{touch-action:none;cursor:grab}
+.ct-tray .pick.held{z-index:3;cursor:grabbing;box-shadow:0 8px 14px #08286647}
+.ct-book.aim{background:#c0fbef}
+.ct-book.over{outline:4px solid var(--green)}
+.ct-sim,.ct-caption{font-size:.92em;color:var(--cue);text-align:center}
+.ct-result{width:40cqw;height:95%;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;background:white;box-shadow:var(--elev);border-radius:2cqw;font-size:clamp(19px,2.2cqw,34px);text-align:center}
+.ct-result>.ct-cat{width:min(29cqw,56cqh)}
+.ct-result>span:first-child{color:var(--cue)}
+.ct-after{background:#c9faf0}
+.ct-step4>.ico{font-size:1.7em;color:var(--trim)}
+.ct-replies{display:grid;gap:5cqh;width:49cqw}
+.ct-replies .pick{min-height:21cqh}
+.ct-story{width:53cqw;height:96%;display:grid;grid-template-rows:auto 1fr auto;gap:2cqh}
+.ct-tale{background:white;border-radius:1.7cqw;display:flex;flex-direction:column;justify-content:center;padding:1.5cqh 2cqw;line-height:1.32;gap:1cqh;font-size:clamp(19px,min(2.25cqw,7.5cqh),34px)}
+.ct-duo{display:flex;aspect-ratio:1;align-items:center;justify-content:center;background:var(--cloud);border-radius:1.5cqw;gap:3%}
+.ct-duo .tilepic{width:45%}
+@media(max-height:550px){
+  .ct-note{padding:.5cqh 2cqw}
+  .ct-row{min-height:48px}
+  .ct-step2 .ct-row{min-height:11.5cqh}
+  .ct-step2 .ct-note .ct-label{padding:.5cqh}
+  .ct-story{width:60cqw}
+}
 
 </style><link rel="stylesheet" href="../lesson-ui.css"></head>
 <body>
@@ -890,7 +898,7 @@ function pic(i,alt='',art=false){
   const recall=['규칙을 따라요','사진에서 배워요','새로 만들어요']
   const detail=['사람이 알려 준 규칙으로 고양이를 찾았어요.','여러 사진을 보고 고양이의 특징을 배웠어요.','부탁을 듣고 그림과 이야기를 만들었어요.']
   const cues=[['p0','p1'],['p2'],['p3','p4']]
-  const evidence=[['동화책을 읽어 줬어요.','배가 고파서 빵을 먹었어요.'],['고양이야!','아직 살펴본 사진이 없어.']]
+  const evidence=[['동화책을 읽어 줬어요.','배가 고파서 빵을 먹었어요.'],['사진이 너무 많았어요.','네 가지가 다 보여야 했어요.']]
   const question=s=>s.step-1
   const retrying=q=>q.mark===false||q.ok===false
   function recapCard(s,name,i){
@@ -910,6 +918,12 @@ function pic(i,alt='',art=false){
   }
   function feedback(s){
     const i=question(s),q=s.answers[i]
+    if(i===1){
+      if(retrying(q))return {status:'retry',text:'우리 규칙을 떠올려 봐. 상자 뒤에 뭐가 숨었지?'}
+      if(q.ok)return {status:'correct',text:'맞아! 여러 모습을 배운 뒤엔 꼬리가 안 보여도 알아봤어.'}
+      if(q.mark)return {status:'correct',text:'맞았어요! 이제 까닭을 골라 줘.'}
+      return {status:'',text:'상자로 꼬리를 가렸을 때를 생각해 봐.'}
+    }
     const prompt=['q'+(6+i),'h15']
     if(retrying(q))return {status:'retry',text:words['hint'+i],say:['hint'+i,...(q.mark?['evidence'+i]:prompt)]}
     if(q.ok)return {status:'correct',text:words['won'+i],say:'won'+i}
@@ -926,14 +940,15 @@ function pic(i,alt='',art=false){
     }
     const i=question(s),q=s.answers[i]
     return `<div class="s-quiz">
-      <div class="s-statement">${words['q'+(i+6)]}</div>
+      <div class="s-statement">${i===1?'처음에 에이는 꼬리가 안 보이자<br>고양이인지 잘 몰랐어요.':words.q6}</div>
       <div class="s-buttons">${finalChoices(q,i)}</div>
       </div>`
   }
   register('finish',{
+    dialogue:s=>s.step===2,
     init:()=>({step:0,seen:[],focus:null,answers:[{},{}],stamped:false}),
     title:s=>!s.step?'세 그림을 눌러 다시 살펴봐요.':s.step===3?s.stamped?'인공지능 친구와 만났어요!':'내 그림 옆에 딱지를 붙여요.':
-      s.answers[question(s)].mark!==true?'이 말이 맞을까요?':s.step===1?'무엇을 보고 그렇게 생각했나요?':'사진이 없을 때 뭐라고 했나요?',
+      s.answers[question(s)].mark!==true?'이 말이 맞을까요?':s.step===1?'무엇을 보고 그렇게 생각했나요?':'처음엔 왜 알아보지 못했나요?',
     html:finalView,
     hint:s=>!s.step?s.focus===null?'어느 그림부터 볼까요?':detail[s.focus]:s.step===3?s.stamped?'가장 기억에 남는 장면을 말해 봐요.':'별을 눌러 봐요.':
       feedback(s).text,
@@ -959,7 +974,7 @@ function pic(i,alt='',art=false){
       }else{
         q.proof??=k
         q.ok=k==='proof'+i
-        if(q.ok)return {say:['tryCorrect','won'+i]}
+        if(q.ok&&i===0)return {say:['tryCorrect','won0']}
       }
     },
     back(s){if(!s.step)return false;s.step--;return true}
@@ -1289,176 +1304,180 @@ const workshop=(()=>{
 })()
 
 ;
-;(() => {
+// 고양이 탐구는 실제 학습 모델을 실행하지 않고 준비된 사진으로 두 방법을 비교한다.
+;(()=>{
   'use strict'
-  const rules = [
-    ['귀','뾰족한 귀 두 개','catEar'],
-    ['수염','양쪽에 수염 세 가닥 이상','catWhisker'],
-    ['꼬리','긴 꼬리','catTail'],
-    ['다리','다리 네 개','catLeg']
-  ]
-  const desc = {3:'주황 고양이',4:'온몸이 보이는 고양이',5:'다리가 가려진 고양이',6:'꼬리가 가려진 고양이'}
-  const photo = i => pic(i,desc[i])
-  const art = i => pic(3+i,i?'마당의 물웅덩이를 보는 고양이':'창가의 빗방울을 보는 고양이',true)
-  const names = ['태풍이의 쪽지','고양이 사진첩','태풍이의 부탁']
-  const questions = ['catRules','catLearn','catCreate']
-  const answers = ['네 가지 규칙을 모두 확인했어요.','두 사진에 함께 보이는 곳을 찾았어요.','장소를 바꾸니 그림과 이야기가 달라졌어요.']
-  const remember = ['커튼을 닫자 어떤 규칙을 확인하지 못했나요?','둘째 칸을 바꾸자 대답도 바뀌었지요.','마당의 물웅덩이를 떠올려 봐요.']
-  // This model uses only the features visible in both training pictures.
-  const visible = {4:15,5:7,6:11}
-  const behind = 11
-  const common = i => visible[4] & visible[i]
-  const response = i => !i?'empty':(behind & common(i))===common(i)?'cat':'unknown'
-  const traits = i => rules.filter((_,j)=>common(i)&(1<<j)).map(r=>r[0]).join(' · ')
-  const hasBoth = s => s.seen.length===2
-  const miss = s => (s.step===2||s.step>=4)&&!s.solved.includes(s.step)
-    ? s.attempts.findLast(a=>a.step===s.step)?.pick : undefined
-  const ready = s => s.step===0?s.covered:s.step===1?hasBoth(s)&&s.sample>4:
-    s.step===3?s.places.length===2:s.solved.includes(s.step)
-  const say = id => `<div class="ct-quote">“${words[id]}”</div>`
-
-  function target(closed,s) {
-    const marks = s ? rules.map(([part],i)=>{
-      const seen = !!(s.found & (1<<i))
-      if (closed && i===2) return ''
-      return `<button class="ct-ring ct-part${i}" data-act="spot${i}" aria-label="${part} 찾기" aria-pressed="${seen}"></button>`
-    }).join('') : ''
-    return `<div class="ct-target">${photo(3)}${marks}${closed?'<span class="ct-curtain"></span>':''}</div>`
-  }
-  function ruleView(s) {
-    const all = s.found===15
-    return `<div class="ct-wrap ct-rules">${target(s.hidden,s)}
-      <div class="ct-list">
-        <div class="ct-note">${names[0]}</div>
-        ${rules.map(([,text],i)=>{
-          const covered = s.hidden && i===2
-          const lit = !covered && !!(s.found & (1<<i))
-          return `<div class="ct-row ${lit?'ct-on':''}"><span>${covered?'?':lit?icon('check'):i+1}</span>${text}</div>`
-        }).join('')}
-        ${all?`<button class="pick" data-act="curtain">${s.hidden?'커튼 열기':'커튼으로 꼬리 가리기'}</button>`:''}
-      </div></div>`
-  }
-  function album(s) {
-    const sample = i => {
-      const tried = s.seen.includes(i)
-      const other = !tried && s.seen.length===1
-      const label = i===5?'다리가 안 보여요':'꼬리가 안 보여요'
-      return `<button data-piece="photo" data-act="sample${i}" class="pick ct-sample" aria-pressed="${s.sample===i}">
-        ${photo(i)}<span>${label}${other?'<span class="ct-new">이번엔 이 사진!</span>':tried?'<span class="ct-new">'+icon('check')+'</span>':''}</span>
-      </button>`
+  const rules=['뾰족한 귀 두 개','양쪽에 수염 세 가닥 이상','긴 꼬리','다리 네 개']
+  const labels={3:'주황 고양이',4:'서 있는 줄무늬 고양이',5:'다리를 접고 앉은 고양이',6:'상자 옆에 선 고양이',7:'앉은 강아지',8:'잠든 강아지'}
+  const photo=i=>pic(i,labels[i])
+  const art=i=>pic(i+3,i?'마당에서 물웅덩이를 보는 고양이':'창가에서 빗방울을 보는 고양이',true)
+  const card=(i,covered=false)=>`<span class="ct-cat">${photo(i)}${covered?'<span class="ct-box" role="img" aria-label="꼬리를 가린 상자"></span>':''}</span>`
+  const places=['창가','마당']
+  const captions={3:'상자 뒤에 꼬리가 숨었네!',4:'줄무늬가 있는 고양이구나!',5:'앉으니 다리가 잘 안 보이네!'}
+  const scenes=['내가 만든 규칙','고양이 사진첩','그림과 이야기']
+  const sceneQs=['내가 정한 규칙대로 살핀 때는 언제였나요?','여러 사진을 보고 배운 때는 언제였나요?','부탁을 받고 새로 만든 건 어느 쪽인가요?']
+  const album=[4,5,3]
+  const init=()=>({version:2,step:0,found:0,boxed:false,photos:[],places:[],place:null,shown:false,answers:{}})
+  // 예전 쪽지, 사진첩, 장면 맞히기에서 하던 일을 새 단계에 연결한다.
+  function restore(old){
+    if(old.version===2)return old
+    const s=init()
+    s.step=[1,3,5,6,7,8,9][old.step]??0
+    s.answers[0]=3
+    s.found=old.found||0
+    s.boxed=!!old.covered
+    if(s.step>1||s.boxed)s.step=Math.max(2,s.step)
+    if(s.step>2){
+      s.answers[2]=0
+      s.boxed=true
+      s.photos=s.step>3?album.slice():[...(old.sample?[4]:[]),...(old.seen||[]).map(i=>i===6?3:5)]
     }
-    return `<div class="ct-wrap ct-album">
-      <div class="ct-desk">
-        <div class="ct-book">
-          <div ${s.sample?'':'data-slot="photo"'}>${s.sample?photo(4):'첫째 칸'}</div>
-          <div ${s.sample?'data-slot="photo"':''}>${s.sample>4?photo(s.sample):'둘째 칸'}</div>
-        </div>
-        ${s.sample?`<div class="ct-options">${sample(5)}${sample(6)}</div>`:
-          `<button class="pick ct-first" data-piece="photo" data-act="sample4">${photo(4)} 첫 사진 넣기</button>`}
-        <div class="ct-caption">${hasBoth(s)?'사진으로 배우는 모습을 쉽게 나타냈어요.':'사진을 눌러도 돼요.'}</div>
-      </div>
-      <div class="ct-test">
-        ${target(true)}
-        <div class="ct-features">${!s.sample?'사진첩이 비었어요.':(s.sample===4?'첫 사진':'두 장 모두')+'　'+traits(s.sample)}</div>
-        ${say(response(s.sample))}
-      </div>
-    </div>`
+    s.shown=s.step>4
+    if(s.step>5)s.answers[5]=1
+    s.places=old.places||[]
+    s.place=old.place??null
+    for(const k of old.solved||[])if(k>=4)s.answers[k+3]=k-4
+    return s
   }
-  function compare(s) {
-    const checked = ready(s)
-    return `<div class="ct-wrap ct-compare">${[5,6].map(i=>`
-      <button class="pick ct-pair ${miss(s)===i?'ct-retry':''}" data-act="pair${i}" aria-pressed="${checked?i===6:miss(s)===i}" ${checked?'disabled':''}>
-        <span class="ct-photos">${photo(4)}${photo(i)}</span>
-        <span>두 장 모두　${traits(i)}</span>
-        ${checked?say(response(i)):''}
-      </button>`).join('')}</div>`
-  }
-  function story(s) {
-    const i = s.place
-    const places = `<div class="ct-options">${['창가','마당'].map((name,n)=>`
-      <button data-act="place${n}" class="pick" aria-pressed="${i===n}">
-        ${s.places.includes(n)?icon('check'):''}${name}
-      </button>`).join('')}</div>`
-    return `<div class="ct-wrap ct-make">
-      ${i===null?photo(3):art(i)}
-      <div class="ct-story">${places}
-        <div class="ct-request">${i===null?'어디에 있는 주황 고양이를 그려 달라고 할까요?':words['request'+i]}</div>
-        ${i===null?'':`<div class="ct-tale">${words['k'+i]}</div>`}
-      </div>
-    </div>`
-  }
-  function review(s) {
-    const checked = ready(s)
-    const pictures = [target(true),`<span class="ct-duo">${photo(4)}${photo(6)}</span>`,art(s.place)]
-    return `<div class="ct-wrap ct-review">${[1,2,0].map(i=>`
-      <button class="pick ct-scene ${miss(s)===i?'ct-retry':''}" data-act="scene${i}" aria-pressed="${checked?i===s.step-4:miss(s)===i}" ${checked?'disabled':''}>
-        ${pictures[i]}<span>${checked&&i===s.step-4?icon('check'):''}${names[i]}</span>
-      </button>`).join('')}</div>`
-  }
-  function title(s) {
-    switch(s.step) {
-      case 0: return s.hidden?'꼬리가 안 보여도 알아볼까요?':s.found===15?'꼬리를 가리면 어떻게 될까요?':'쪽지를 보고 고양이의 네 곳을 눌러요.'
-      case 1: return !s.sample?'사진을 첫째 칸으로 끌어 놓아요.':s.sample===4?'사진을 골라 둘째 칸으로 끌어 놓아요.':hasBoth(s)?'사진을 바꾸니 대답이 달라졌나요?':'둘째 칸에 다른 사진을 넣어 봐요.'
-      case 2: return words.seenCat
-      case 3: return s.places.length===2?words.places:'고양이가 있는 곳을 골라 부탁해요.'
-      default: return words[questions[s.step-4]]
+  const right={0:3,2:0,5:1,7:0,8:1,9:2}
+  const correct=s=>s.answers[s.step]===right[s.step]&&s.step in right
+  const wrong=s=>s.step in s.answers&&!correct(s)
+  function ready(s){
+    switch(s.step){
+      case 1:return s.found===15
+      case 3:return s.photos.length===3
+      case 4:return s.shown
+      case 6:return s.places.length===2
+      default:return correct(s)
     }
   }
-  function hint(s) {
-    if(miss(s)!==undefined)return s.step===2?'커튼에 가린 곳이 두 사진에 모두 보이나요?':
-      s.step===6&&s.place===0?'창가의 빗방울을 떠올려 봐요.':remember[s.step-4]
-    switch(s.step) {
-      case 0: return s.hidden?words.hide:s.found===15?words.all:'사진 속 동그라미를 하나씩 눌러요.'
-      case 1: return !s.sample?'사진첩이 비어 있을 때 에이의 대답을 봐요.':s.sample===4?words.second:hasBoth(s)?'두 사진에서 모두 보이는 곳을 살펴봐요.':words.catSwitch
-      case 2: return ready(s)?words.catWhy:'사진 두 장을 한 쌍으로 골라요.'
-      case 3: return s.places.length===1?words.catPlace:'미리 만든 그림과 이야기예요.'
-      default: return ready(s)?answers[s.step-4]:'떠오르는 장면을 눌러요.'
+  function choice(s,i,content,extra=''){
+    const on=s.answers[s.step]===i
+    return `<button class="pick ${extra} ${on&&wrong(s)?'ct-miss':''}" data-act="pick${i}" aria-pressed="${on}" ${correct(s)?'disabled':''}>
+      ${content}${on?`<span class="ct-mark">${correct(s)?icon('check'):'?'}</span>`:''}</button>`
+  }
+  function find(s){
+    return [7,3,8].map((i,j)=>choice(s,i,photo(i)+`<span>${j+1}번</span>`,'ct-picture')).join('')
+  }
+  function note(s){
+    const teaching=s.step===1
+    const marks=rules.map((label,i)=>`<button class="ct-ring ct-part${i}" data-act="spot${i}" aria-label="${label}" aria-pressed="${!!(s.found&(1<<i))}"></button>`).join('')
+    const rows=rules.map((text,i)=>{
+      const hidden=s.boxed&&i===2
+      const seen=!!(s.found&(1<<i))
+      const line=`<span>${hidden?'?':seen?icon('check'):i+1}</span>${text}${hidden?' · 안 보여요':''}`
+      return teaching?`<button class="ct-row" data-act="note${i}" aria-pressed="${seen}">${line}</button>`:
+        `<div class="ct-row ${hidden?'ct-hidden':''}">${line}</div>`
+    }).join('')
+    return `<div class="ct-target">${card(3,s.boxed)}${teaching?marks:''}</div>
+      <div class="ct-side"><div class="ct-note"><div class="ct-label">${teaching?'에이에게 알려 줄 네 가지':'네 가지가 다 보이면 고양이!'}</div>${rows}</div>
+      ${teaching?'':s.boxed?`<div class="ct-answers">${choice(s,0,'고양이야!')}${choice(s,1,'아니야.')}</div>`:
+      '<button class="pick ct-cover" data-act="box">상자로 꼬리 가리기</button>'}</div>`
+  }
+  function teach(s){
+    const slots=album.map((_,idx)=>`<div class="ct-slot">${s.photos[idx]?card(s.photos[idx],s.photos[idx]===3):'＋'}</div>`).join('')
+    const tray=album.map(i=>s.photos.includes(i)?`<span class="ct-put">${icon('check')}</span>`:
+      `<button class="pick" data-piece="photo" data-act="sample${i}" aria-label="${labels[i]} 사진 넣기">${card(i,i===3)}</button>`).join('')
+    return `<div class="ct-desk"><div class="ct-label">에이의 사진첩　${s.photos.length} / 3</div>
+       <div class="ct-book" ${ready(s)?'':'data-slot="photo"'}>${slots}</div>
+       ${ready(s)?'<div class="ct-sim">사진으로 배우는 모습을 간단히 보여 줬어요.</div>':`<div class="ct-tray">${tray}</div>`}
+      </div>`
+  }
+  function compare(s){
+    const before=`<div class="ct-result"><span>규칙만 알 때</span>${card(3,true)}<span>꼬리가 안 보여. 잘 모르겠어.</span></div>`
+    const after=`<div class="ct-result ct-after"><span>여러 사진을 보고 나서</span>${card(6)}${s.shown?'<span>꼬리가 안 보여도 고양이 같아!</span>':'<button class="pick" data-act="show">에이에게 보여 주기</button>'}</div>`
+    return before+icon('right')+after
+  }
+  function why(s){
+    return `<div class="ct-target">${card(6)}</div><div class="ct-replies">
+      ${choice(s,0,'꼬리가 다 보여서 그래.')}
+      ${choice(s,1,'여러 고양이 사진을 보고 배웠어.')}
+      </div>`
+  }
+  function story(s){
+    const i=s.place
+    const tabs=places.map((name,j)=>`<button class="pick" data-act="place${j}" aria-pressed="${i===j}">${s.places.includes(j)?icon('check'):''}${name}</button>`).join('')
+    return `<div class="ct-target">${i===null?photo(3):art(i)}</div>
+      <div class="ct-story"><div class="ct-answers">${tabs}</div>
+      <div class="ct-tale">${i===null?'“고양이를 어디에 그려 줄까?”':`<div class="ct-label">${places[i]}의 고양이</div>${words['k'+i]}`}</div>
+      <div class="ct-caption">미리 만든 그림과 이야기예요.</div></div>`
+  }
+  function review(s){
+    const pictures=[card(3,true),`<span class="ct-duo">${photo(4)}${photo(5)}</span>`,art(s.place)]
+    return [1,2,0].map(i=>choice(s,i,pictures[i]+scenes[i],'ct-picture')).join('')
+  }
+  function title(s){
+    switch(s.step){
+      case 0:return '고양이를 찾아 눌러요.'
+      case 1:return ready(s)?'고양이를 찾는 규칙을 만들었어요!':'고양이 몸에서 동그라미 네 개를 눌러요.'
+      case 2:return !s.boxed?'상자로 꼬리를 가려 봐요.':'꼬리가 안 보여도 고양이일까요?'
+      case 3:return ready(s)?'고양이 사진 세 장을 모았어요!':'아래 사진을 위로 끌거나 톡 눌러요.'
+      case 4:return s.shown?'에이의 대답이 어떻게 달라졌나요?':'처음 보는 고양이를 에이에게 보여 줘요.'
+      case 5:return '에이는 어떻게 고양이를 알아봤을까요?'
+      case 6:return ready(s)?'장소를 바꾸니 무엇이 달라졌나요?':'장소를 골라 그림과 이야기를 부탁해요.'
+      default:return sceneQs[s.step-7]
     }
   }
-  function guide(s) {
-    if(miss(s)!==undefined)return s.step===2?'catCompare':['retry',questions[s.step-4]]
-    switch(s.step) {
-      case 0: return s.hidden?['hide','hiddenCat']:s.found===15?['all','closeTail']:'h10'
-      case 1: return !s.sample?['catAlbum','empty','h11']:[response(s.sample),s.sample===4?'second':hasBoth(s)?'catCompare':'catSwitch']
-      case 2: return ready(s)?'catWhy':'seenCat'
-      case 3: return s.place===null?'catMake':['request'+s.place,'k'+s.place,s.places.length===1?'catPlace':'places']
-      default: return ready(s)?['tryCorrect',['all','catWhy','p3'][s.step-4]]:questions[s.step-4]
+  function hint(s){
+    if(wrong(s))return ({
+      0:'귀가 아래로 늘어졌네. 귀가 뾰족한 친구를 찾아 줄래?',
+      2:'아까 그 고양이야. 상자로 꼬리만 가렸어. 다시 골라 봐.',
+      5:'사진을 다시 보자. 꼬리가 상자 뒤에 숨어 있지?',
+      7:'네가 내게 알려 준 네 가지를 떠올려 봐.',
+      8:'서 있는 모습과 앉은 모습을 어디에 모았지?',
+      9:'창가와 마당 중 한 곳을 골라서 무얼 부탁했지?'
+    })[s.step]
+    if(correct(s))return ({
+      0:'이 친구가 고양이구나! 어떻게 알아봤어?',
+      2:'너는 알아봤구나! 나는 네 가지가 다 보여야 알 수 있어.',
+      5:'맞아! 여러 모습을 보고 배웠어. 가끔 틀릴 때도 있어.',
+      7:'맞아! 네 가지가 다 보이면 고양이라고 정했지.',
+      8:'맞아! 여러 사진에서 고양이의 비슷한 점을 배웠어.',
+      9:'맞아! 네 부탁에 따라 그림과 이야기가 달라졌어.'
+    })[s.step]
+    switch(s.step){
+      case 0:return '난 고양이를 잘 몰라. 네가 내 선생님이 되어 줄래?'
+      case 1:return ready(s)?'좋아! 네 가지가 모두 보일 때만 고양이라고 할게.':
+        s.found?'점선 동그라미를 하나 더 눌러 줘.':'어디를 보면 고양이인지 알 수 있을까?'
+      case 2:return s.boxed?'어? 꼬리가 안 보여. 난 고양이인지 잘 모르겠어.':'네 가지가 다 보이네. 고양이야! 꼬리가 안 보이면 어떨까?'
+      case 3:return ready(s)?'모습이 조금씩 달라도 모두 고양이구나!':
+        s.photos.length?captions[s.photos.at(-1)]+' 다른 사진도 보여 줘.':'이번엔 사진을 보며 배울래. 여러 고양이를 보여 줄래?'
+      case 4:return s.shown?'귀와 수염이 배운 사진과 닮았어.':'이 친구는 처음 봐. 배운 사진들과 비교해 볼게.'
+      case 5:return '꼬리가 안 보이는데도 알아봤어. 무엇이 도움이 됐을까?'
+      case 6:return ready(s)?'창가에는 빗방울, 마당에는 물웅덩이가 있었지.':
+        s.place===null?'그림과 글을 많이 배운 인공지능은 새 그림과 이야기도 만들 수 있어.':s.place===0?'이번엔 마당을 골라 봐.':'이번엔 창가를 골라 봐.'
+      default:return '기억나는 그림을 하나 눌러 줘.'
     }
   }
+  const views=[find,note,note,teach,compare,why,story,review,review,review]
   register('cats',{
-    init:()=>({step:0,found:0,hidden:false,covered:false,sample:0,seen:[],place:null,places:[],attempts:[],solved:[]}),
-    title,hint,guide,mount:workshop.mount,
-    status:s=>miss(s)!==undefined?'retry':(s.step===2||s.step>=4)&&ready(s)?'correct':'',
-    html:s=>[ruleView,album,compare,story,review,review,review][s.step](s),
+    init,restore,title,hint,dialogue:()=>true,guide:()=>[],mount:workshop.mount,
+    status:s=>wrong(s)?'retry':ready(s)?'correct':'',
+    html:s=>`<div class="ct-wrap ct-step${s.step}">${views[s.step](s)}</div>`,
     back(s){if(!s.step)return false;s.step--;return true},
-    next:s=>ready(s)?['사진첩 보기','비교하기','부탁하기','장면 찾기','다음','다음',''][s.step]:'',
-    done:s=>s.step===6&&ready(s),
+    next:s=>ready(s)?['특징 알려 주기','규칙 써 보기','사진으로 가르치기','확인해 보기','까닭 고르기','그림 부탁하기','장면 찾기','다음','다음',''][s.step]:'',
+    done:s=>s.step===9&&ready(s),
     act(s,key){
-      if(key==='miss')return {wrong:true,text:words.pieceRetry,say:'pieceRetry'}
       if(key==='advance'){
-        if(ready(s)&&s.step<6)s.step++
+        if(ready(s)&&s.step<9)s.step++
         return
       }
-      const i = Number(key.slice(-1))
-      if(s.step===0) {
-        if(key==='curtain'&&s.found===15){
-          s.hidden=!s.hidden
-          s.covered=true
-        }else if(/^spot[0-3]$/.test(key)){
-          const full=s.found===15
-          s.found|=1<<i
-          return {say:!full&&s.found===15?[rules[i][2],'all','closeTail']:rules[i][2]}
-        }
-      }else if(s.step===1&&/^sample[456]$/.test(key)) {
-        if(!s.sample&&i!==4)return
-        s.sample=i
-        if(i>4&&!s.seen.includes(i))s.seen.push(i)
-      }else if(s.step===3&&/^place[01]$/.test(key)){
+      const i=Number(key.at(-1))
+      if(s.step===1&&/^(spot|note)[0-3]$/.test(key)){
+        s.found|=1<<i
+        if(!ready(s))return (i===1?'양쪽에 수염이 있네':rules[i])+'! 다른 곳도 알려 줘.'
+      }else if(s.step===2&&key==='box'){
+        s.boxed=true
+      }else if(s.step===3){
+        if(key==='miss')return {wrong:true,text:'사진을 위쪽 점선 안에 놓아 줘. 사진을 톡 눌러도 돼.'}
+        if(album.includes(i)&&key==='sample'+i&&!s.photos.includes(i))s.photos.push(i)
+      }else if(s.step===4&&key==='show'){
+        s.shown=true
+      }else if(s.step===6&&/^place[01]$/.test(key)){
         s.place=i
         if(!s.places.includes(i))s.places.push(i)
-      }else if(!ready(s)&&((s.step===2&&/^pair[56]$/.test(key))||(s.step>=4&&/^scene[012]$/.test(key)))){
-        s.attempts.push({step:s.step,pick:i})
-        if(s.step===2?response(i)==='cat':i===s.step-4)s.solved.push(s.step)
+      }else if(s.step in right&&!ready(s)&&/^pick\d$/.test(key)&&(s.step!==2||s.boxed)){
+        s.answers[s.step]=i
       }
     }
   })
@@ -1470,6 +1489,7 @@ const workshop=(()=>{
   const ids=['hello','try','ask','cats','draw','finish']
   const names=['두 친구 만나기','할 수 있는 일','나의 부탁','고양이 탐구','미래의 모습','확인과 딱지']
   const key='sky01-v1',area=$('area'),popup=$('popup'),player=new Audio()
+  $('board').style.setProperty('--friend','url("'+asset('a')+'")')
   let store={id:ids[0],states:{},muted:false},token=0,voice=[],timer,tipText=''
   try{
     const saved=JSON.parse(skyStore.getItem(key))
@@ -1479,6 +1499,7 @@ const workshop=(()=>{
   const state=()=>store.reading||(store.states[store.id]??=current().init())
   store.finished??={}
   if(store.states.try)registry.get('try').restore(store.states.try)
+  if(store.states.cats)store.states.cats=registry.get('cats').restore(store.states.cats)
   if(store.reading&&(!Number.isInteger(store.reading.line)||store.reading.line<0||store.reading.line>24))delete store.reading
   const done=id=>!!store.finished[id]
   const unlocked=id=>ids.slice(0,ids.indexOf(id)).every(done)
@@ -1497,6 +1518,7 @@ const workshop=(()=>{
   function speak(ids){
     stop()
     $('tip').textContent=tipText
+    if($('board').classList.contains('cat-talk'))return
     if(inMeeting()){
       if([ids].flat().length)meeting.play(store.muted,stop)
       return
@@ -1535,6 +1557,10 @@ const workshop=(()=>{
     $('task').textContent=a.title(s)
     $('reset').hidden=!!store.reading
     area.dataset.id=store.reading?'reader':id
+    const dialogue=!!a.dialogue?.(s)
+    $('board').classList.toggle('cat-talk',dialogue)
+    $('audio').hidden=dialogue
+    $('replay').hidden=dialogue
     area.classList.remove('nudge')
     if(!keep){
       if(inMeeting())stop()
@@ -1551,7 +1577,7 @@ const workshop=(()=>{
     $('go').hidden=!next
     $('go').innerHTML=next?esc(next)+icon(id==='finish'&&complete?'grid':'right'):''
     save()
-    const guide=a.guide(s)
+    const guide=dialogue?[]:a.guide(s)
     voice=msg.replay??(msg.say?.length?msg.say:guide)
     if(!keep||msg.say?.length)speak(msg.say??guide)
     if(!complete&&!next&&id!=='draw')timer=setTimeout(()=>area.classList.add('nudge'),5800)
