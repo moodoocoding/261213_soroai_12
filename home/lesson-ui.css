@@ -1,0 +1,16 @@
+dialog:is(#popup,[aria-labelledby]):has(>.sky-panel){width:min(620px,78vw);max-height:84vh;padding:0;border:0;border-radius:28px;color:#1c325a;background:#fff;box-shadow:0 8px 40px #15275b42}
+dialog:has(>.sky-panel)::backdrop{background:#17366488}
+dialog:has(>.sky-panel)>:not(.sky-panel){display:none!important}
+dialog[open]:has(>.sky-panel){display:block}
+dialog .sky-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:2.7vh;justify-items:center;padding:4vh 3vw;text-align:center}
+dialog .sky-panel h2,dialog .sky-panel p{font-size:clamp(23px,2.1vw,34px);font-weight:400;margin:0;word-break:keep-all}
+dialog .sky-panel h2{font-size:clamp(27px,2.45vw,38px)}
+dialog .sky-panel>div:not(.credit){display:flex;gap:1.2vw;justify-content:center}
+dialog .sky-panel select,dialog .sky-panel button{min-height:54px;border:2px solid #b5cde2;border-radius:18px;padding:.45em .9em;color:#20355f;background:#edf6ff;font-family:inherit;font-size:clamp(21px,2vw,32px);line-height:1.22;box-shadow:none;cursor:pointer}
+dialog .sky-panel select{width:100%;min-width:0;background:white;border-color:#4b63d6}
+dialog .sky-panel .sky-open{background:#4545cd;color:white;border-color:#4545cd}
+dialog .sky-panel .again{background:#b33442;color:white;border-color:#b33442}
+dialog .sky-panel button:disabled{opacity:.45;cursor:default}
+dialog .sky-panel :focus-visible{outline:4px solid #168477;outline-offset:3px}
+dialog .sky-panel :is(.credit,.credits){font-size:16px;overflow-wrap:anywhere;word-break:keep-all}
+

@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>에이랑 아이랑 · 21차시 달라진 별을 찾아라! · 수업 예시</title>
+<style>/* 강원교육모두체 Bold · 강원특별자치도교육청 https://www.gwe.go.kr/main/content.do?key=m2307211207715 */
+@font-face{font-family:GangwonEduAllBold;src:url('../GangwonEduAllBold.woff') format('woff');font-display:swap}
+:root{
+ --paper:#eaf6ff;--ink:#1c2c58;--blue:#4147bd;--deep:#302f90;--soft:#eaeaff;--line:#7074be;
+ --accent:#64f0e1;--trim:#128780;--cloud:#ccf8f3;--cue:#064c53;
+ --rim:#c6dbed;--shadow:#c7deef;--tile:#f0f5fc;--tag:#243d75;
+ --green:#067662;--size:clamp(50px,8vh,68px);--elev:0 4px 0 var(--shadow);--type:clamp(21px,2.05vw,32px);color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--ink);background:var(--paper);font:400 var(--type)/1.3 GangwonEduAllBold,sans-serif;word-break:keep-all;user-select:none;overscroll-behavior:none}
+button{display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font:inherit;color:inherit;border:0;padding:0;background:none;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible,canvas:focus-visible{outline:4px solid #f28f00;outline-offset:3px}
+button:active:enabled{filter:brightness(.94)}
+button svg{pointer-events:none}
+[hidden]{display:none!important}
+.ico{width:1.18em;height:1.18em;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+#board{height:100vh;height:100dvh;max-width:1840px;margin:auto;display:grid;grid-template-rows:calc(var(--size) + 2vh) 10vh minmax(0,1fr) 15vh;gap:.9vh;padding:1.5vh 4vw .8vh}
+header,footer,.options,#menu{display:flex;align-items:center;gap:clamp(12px,1.4vw,26px)}
+header{position:relative;justify-content:space-between}
+.round,#menu{height:var(--size);border-radius:99px;background:white;box-shadow:var(--elev);color:#284471;border:2px solid #ebe5d6}
+.round{width:var(--size);font-size:calc(var(--size)*.42)}
+#menu{position:absolute;left:50%;transform:translateX(-50%);padding:0 1.7vw;font-size:clamp(20px,2vw,30px);gap:1.2vw}
+#menu .ico{color:var(--blue)}
+#menu .progress{display:flex;gap:.6vw;align-items:center}
+.progress i{width:clamp(13px,1.25vw,22px);aspect-ratio:1;background:#dde3ec;border-radius:50%;display:grid;place-items:center}
+.progress i.on{background:var(--blue);width:clamp(28px,2.7vw,48px);aspect-ratio:2.15;border-radius:40px}
+.progress i.past{background:var(--green)}
+#menu .progress i.past .ico{width:85%;height:85%;color:white;stroke-width:4}
+#task{align-self:center;text-align:center;font-size:clamp(29px,min(3.45vw,5.7vh),54px);letter-spacing:-.02em;line-height:1.25;margin:0;font-weight:400;outline:none;text-wrap:balance}
+#area{position:relative;container-type:size;min-height:0;min-width:0}
+footer{gap:1.2vw;padding:0 .3vw;position:relative}
+#replay{position:relative;height:clamp(64px,13vh,145px);width:clamp(76px,9vw,155px);flex:none}
+#replay img{object-fit:contain;width:100%;height:96%;filter:drop-shadow(0 3px 0 #e3d9c6)}
+#replay span{position:absolute;right:0;bottom:2%;display:grid;place-items:center;width:3.1vw;max-width:44px;min-width:30px;aspect-ratio:1;border:2px solid white;border-radius:50%;background:var(--blue);color:white;font-size:.72em}
+#replay.talking img{animation:nod .65s alternate infinite}
+@keyframes nod{to{rotate:4deg;translate:0 -3px}}
+#tip{position:relative;max-width:64%;border-radius:25px;padding:1.25vh 1.7vw;background:#f1e9d7;color:#4f462f;font-size:clamp(19px,1.92vw,31px);text-wrap:balance;line-height:1.22}
+#tip:before{content:"";position:absolute;left:-9px;top:calc(50% - 10px);width:20px;height:20px;rotate:45deg;background:inherit;border-radius:4px}
+#tip.correct{background:#d7f4e8;color:#05604b}
+#tip.retry{background:#ffebbc;color:#744405}
+#meter{margin-left:auto;display:flex;align-items:center;gap:.5vw}
+#meter .ico{stroke:#d5c7a3;fill:#f1e8cd;width:3.15vw;height:3.15vw;stroke-width:1.6}
+#meter .lit{fill:#ffd343;stroke:#af6d03}
+.blue,.quiet{min-height:var(--size);padding:0 2vw;border-radius:100px;min-width:11vw}
+.blue{background:var(--blue);color:#fff;box-shadow:0 5px 0 #1246ab}
+.quiet{background:#ebeff5}
+#go{flex:none}
+@media(hover:hover){.round:hover,#menu:hover,.quiet:hover{background:#edf5ff}.blue:hover{background:#114fca}}
+#notice{position:absolute;z-index:5;left:11vw;top:1vw;max-width:21vw;background:#ffefc9;color:#663703;border-radius:15px;font-size:clamp(18px,1.5vw,22px);padding:6px 12px;margin:0}
+#rotate{display:none}
+@media(orientation:portrait){#board{display:none}#rotate{height:100dvh;display:grid;place-items:center;padding:6vw}}
+dialog{border:0;border-radius:32px;padding:clamp(20px,3vw,45px);width:min(74vw,940px);max-height:90dvh;background:#fffdf6;color:inherit;text-align:center;box-shadow:0 20px 80px #19274b33}
+dialog::backdrop{background:#101f46aa}
+dialog h2{font-weight:400;font-size:1.35em;margin:0 0 3.6vh}
+#close{position:absolute;right:2vw;top:2vh}
+.places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6vw}
+.places button{position:relative;display:grid;place-items:center;min-height:19vh;align-content:center;gap:1vh;background:#f4edde;border:3px solid transparent;border-radius:25px;font-size:.95em}
+.places button[aria-current=true]{background:#e4efff;border-color:var(--blue)}
+.places button>.ico{position:absolute;top:9px;right:9px;color:var(--green)}
+.places button>svg:first-child{height:9vh;width:10vw}
+.places button:hover{border-color:var(--blue)}
+.promptActions{display:flex;justify-content:center;gap:24px}
+#area.nudge :is(.now,.petal,.answerPair button,.ex-question button,.mv-row:first-child .mv-scene,.mv-tray){animation:bright 1.1s 2}
+#area.nudge .now{outline:4px solid #ffbd35;outline-offset:3px}
+#area.nudge .observed .petal{animation:none}
+@keyframes bright{50%{filter:drop-shadow(0 0 7px #ffc744)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+
+.skies{display:grid;grid-template-columns:1fr 1fr;height:100%;gap:2cqw}
+.night{overflow:hidden;position:relative;border-radius:3cqw;background:linear-gradient(170deg,#111943,#193a74 46%,#466bbe 71%,#b4dcfb 95%);box-shadow:0 6px #e8dfce}
+.horizon{position:absolute;width:100%;height:100%;inset:0}
+.skyName{position:absolute;left:4%;top:5%;background:#ffffff21;border:1px solid #ffffff40;padding:.6vh 1.45vw;border-radius:30px;color:#fff;font-size:clamp(19px,1.8vw,32px)}
+.pin{display:grid;place-items:center;position:absolute;translate:-50% -50%;width:clamp(56px,min(8cqw,22cqh),130px);aspect-ratio:1;border-radius:50%}
+.pin>svg:first-child{width:61%;overflow:visible}
+.pin.bright{color:#ffde51;background:radial-gradient(#ffe67877,transparent 70%)}
+.bright>svg:first-child{filter:drop-shadow(0 0 8px #ffc933a8)}
+.bright>svg:first-child path:first-child{stroke:#fff2a1;stroke-width:4px}
+.pin.dim{color:#c3c9ef;filter:drop-shadow(0 2px 2px #212355)}
+.pin.dim>svg:first-child{width:53%}
+.pin.caught,.pin.same{box-shadow:inset 0 0 0 4px #72ffdf}
+.pin.same{box-shadow:inset 0 0 0 4px white;animation:pairHint .66s 2 alternate}
+.pin>.ico{position:absolute;bottom:-2%;right:-2%;background:#77fde2;padding:4%;width:33%;height:33%;stroke-width:4;stroke:#103750;border-radius:50%}
+@keyframes pairHint{50%{background-color:#ffffff3b}}
+.now .pin:enabled:hover{background-color:#ffffff24}
+#meter .won .ico{fill:#ffcc39;stroke:#b66c02}
+.botany,.petal,.bouquet,.petal>span,.answerPair{display:flex;align-items:center;justify-content:center}
+.botany{height:100%;flex-direction:column;gap:5cqh}
+.bouquet{gap:2.4cqw}
+.petal{flex-direction:column;padding:1.05cqw;border-radius:2.5cqw;background:white;box-shadow:0 5px #e2ddcc;border:3px solid #e5dcc9;gap:2.4cqh;font-size:clamp(20px,2.2cqw,35px)}
+.leafPhoto{width:min(25cqw,67cqh);aspect-ratio:1;background-size:302% 302%;border-radius:1.85cqw}
+.observed .leafPhoto{width:min(23cqw,44cqh)}
+.petal>span{gap:10px}
+.petal .ico{color:var(--blue)}
+.petal.highlight{border-color:var(--blue);box-shadow:0 4px var(--blue)}
+.answerPair{gap:2cqw}
+.answerPair button{background:white;border:3px solid var(--blue);color:var(--blue);padding:0 2vw;min-height:var(--size);border-radius:22px;min-width:24cqw}
+.answerPair button.rightAnswer{background:var(--green);color:white;border-color:var(--green)}
+.answerPair button:disabled:not(.rightAnswer){color:#526077;border-color:#cfd4dd}
+
+
+/* 하늘색 바탕, 조작할 곳은 민트색, 선택과 진행은 보라색 */
+.round,#menu{color:var(--tag);border-color:var(--rim)}
+.progress i:not(.on,.past){background:#aebbd2}
+#tip:not(.retry,.correct){color:var(--cue);background:var(--cloud);box-shadow:inset 0 0 0 2px var(--trim)}
+#tip:not(.retry,.correct)::before{border-left:2px solid var(--trim);border-bottom:2px solid var(--trim)}
+#tip.correct{background:#d4f7de;color:#135230}
+#tip.retry{background:#ffe8a6;color:#6d3900}
+.night{box-shadow:0 5px 0 var(--shadow)}
+.skyName{background:#17214d;border:1px solid #96a7d1}
+.now:has(.pin:enabled){box-shadow:0 0 0 4px var(--accent),0 0 0 6px var(--trim),0 10px 0 var(--shadow)}
+.now:has(.pin:enabled) .skyName{background:var(--accent);color:#112449;border-color:var(--accent)}
+#meter .ico{stroke:#68799c;fill:white}
+#meter .won .ico{stroke:#995306;fill:#ffce40}
+.blue,.ex-jobs button[data-act=finish],:is(.ex-question,.ex-jobs) button[aria-pressed=true]{box-shadow:0 5px 0 var(--deep)}
+.blue:hover{background:var(--deep)}
+dialog{background:white}
+.places button{background:var(--tile)}
+.places button[aria-current=true],.mv-tray[aria-pressed=true]{background:var(--soft);border-color:var(--blue)}
+.places button:hover{border-color:var(--blue)}
+.petal:not(.highlight){border-color:var(--trim);box-shadow:0 4px 0 var(--shadow)}
+.answerPair button:not(:disabled),:is(.ex-question,.ex-jobs) button:not([aria-pressed=true],[data-act=finish]){border-color:var(--blue);color:var(--blue);box-shadow:0 4px 0 var(--shadow)}
+.mv-zone,.mv-slot{border-color:var(--line);color:var(--ink);background:white}
+.mv-zone.mv-hover,.mv-current{background:var(--cloud);border-color:var(--trim);color:var(--cue)}
+.mv-bin.mv-ready .mv-zone{background:var(--cloud);color:var(--cue);border-color:var(--trim)}
+.mv-bin.mv-hover .mv-zone{background:var(--accent);color:#14213e}
+.mv-row:first-child .mv-scene{border-color:var(--trim);box-shadow:0 4px 0 var(--shadow)}
+.mv-placed .mv-tray{background:white}
+.ex-draw:not(.ex-preview) .ex-paper{box-shadow:0 0 0 3px var(--trim),0 6px 0 var(--shadow)}
+.ex-question small{color:var(--tag)}
+
+#board{padding-inline:3vw;grid-template-rows:calc(var(--size) + 1.5vh) 10vh minmax(0,1fr) 15vh}
+#menu{white-space:nowrap;max-width:58vw}
+#task{font-size:clamp(25px,min(3.12vw,5.3vh),52px)}
+#replay img{width:auto;max-width:100%;height:93%;aspect-ratio:640/721}
+#replay:after{content:"";position:absolute;left:50%;top:61.5%;translate:-50% -50%;width:min(2.1vw,3vh);height:min(1.9vw,2.6vh);background:#86ffe9;border:2px solid #39748f;border-radius:50%}
+#tip{max-width:66%;font-size:clamp(19px,min(2vw,3.55vh),31px)}
+#meter{display:none}#go{margin-left:auto}
+#area{padding:0 0 6px;display:grid;place-items:stretch;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#notice{left:9vw;top:0;width:17vw;font-size:17px}
+#menu small{font-size:.8em;color:var(--tag)}
+.row,.stack,.opts,.split,.grid,.panel{display:flex;align-items:center;justify-content:center;gap:clamp(9px,1.3vw,24px);min-height:0;min-width:0}
+.row,.stack,.split,.grid{height:100%}
+.stack{flex-direction:column;gap:2.8cqh}
+.split,.grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:100%;align-items:stretch}
+.grid{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));grid-auto-rows:1fr;grid-template-rows:none;gap:clamp(8px,1.6cqh,18px)}
+.panel,.card,.sheet{background:white;border-radius:clamp(16px,2vw,32px);box-shadow:var(--elev);text-align:center}
+.panel{flex-direction:column;padding:2cqh 2vw;line-height:1.48;font-size:1.1em}
+.panel strong{font-weight:400;font-size:1.25em;color:var(--blue)}
+.card{position:relative;min-width:48px;min-height:48px;border:3px solid var(--trim);padding:5px 1vw;font-size:inherit;line-height:1.15;touch-action:manipulation}
+.card[aria-pressed=true],.card.picked{background:var(--soft);border-color:var(--blue);color:var(--deep);box-shadow:0 0 0 2px var(--blue)}
+.card.yes{background:#d7f9e7;border-color:var(--green);color:#045e46}
+.card.yes:after{content:"✓";position:absolute;top:-2px;right:-2px;color:white;background:var(--green);height:1.23em;width:1.23em;border-radius:60px;display:grid;place-items:center;font-family:sans-serif;font-weight:bold;font-size:.85em}
+.card.no{border-color:#c67200;background:#fff2cc}
+.card:disabled:not(.yes){opacity:.66}
+.card>svg:not(.ico){max-height:100%;max-width:100%;flex-shrink:1;min-width:0}
+.opts{flex:none;width:100%}.opts>.card{min-height:var(--size);min-width:21vw;padding:.32em 1em;font-size:1.1em}
+.picture{display:grid;place-items:center;position:relative;width:100%;flex:1;min-height:0;grid-template-rows:100%;grid-template-columns:100%;overflow:hidden;border-radius:24px}
+.picture>svg,.art>svg{width:100%;height:100%;display:block}
+.paper{background:white;border:3px solid var(--trim);width:100%;height:100%;touch-action:none;border-radius:24px;box-shadow:var(--elev)}
+[data-move]{touch-action:none;cursor:grab}
+.ghost{position:fixed;z-index:50;opacity:.86;pointer-events:none;transform:translate(-50%,-58%);padding:0;background:#fff;border-radius:18px;border:3px solid var(--blue);display:grid;place-items:center}
+.ghost svg{width:100%;height:100%}
+#area .hot{outline:4px solid #ffae00;outline-offset:-4px}
+#popup .grid{height:auto;grid-auto-rows:minmax(var(--size),auto)}
+#popup .grid .card{min-height:var(--size)}
+#popup .quiet{margin-top:2vh}
+.prize{padding:1em 2em;font-size:1.3em}.prize .ico{width:2.8em;height:2.8em;fill:#ffe371;color:#b36b11}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+#popup{width:min(86vw,1200px);padding:2.4vh 2vw;max-height:96dvh}
+#popup h2{margin:0 0 1.5vh}
+#popup .grid{--cols:4!important;gap:1.2vh 1vw}
+#popup .grid button{font-size:.92em}
+#popup .grid .card.yes{padding-right:1.4em}
+.prize{padding:.65em .75em;flex-direction:column}
+
+.credit{font:clamp(13px,1.25vw,19px)/1.3 GangwonEduAllBold,sans-serif;margin-top:1.5vh;color:#344972}.credit span{white-space:nowrap}
+
+.skyStage,.coverSky{width:100%;position:relative;flex:1;min-height:0;border-radius:24px;box-shadow:var(--elev);background:linear-gradient(170deg,#394eac,#242262 57%,#302866);overflow:hidden}
+.coverSky{background:#d4fbf7;border:4px dashed var(--trim);color:var(--cue);font-size:1.45em}
+.coverSky .ico{fill:#ffdb53;stroke:#9d580f}
+.skyStage>svg{position:absolute;inset:auto 0 0;width:100%;height:30%}
+.skyStage .spark{display:grid;position:absolute;place-items:center;translate:-50% -50%;width:clamp(48px,5.15vw,74px);height:clamp(48px,5.15vw,74px);padding:0;border:0;border-radius:50%;box-shadow:none;background:none}
+.spark i{display:block;border-radius:50%;width:20%;aspect-ratio:1;background:currentColor;box-shadow:0 0 8px currentColor;pointer-events:none}
+.spark.cold{color:#a8d6ff}.spark.golden{color:#feda65}
+.glow i{width:54%;box-shadow:0 0 6px #fff,0 0 13px currentColor}
+.glow{filter:drop-shadow(0 0 8px currentColor)}
+.skyStage .marked{box-shadow:inset 0 0 0 3px #74ffd6}
+.skyStage .paired{outline:4px dashed #ffcc68;outline-offset:-4px}
+.miniSky{padding:4px 4px 2px;display:grid;grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto;gap:3px}
+.miniSky>svg{width:100%;height:100%;display:block;border-radius:15px}
+.miniSky.no{outline:3px dashed #b25609;outline-offset:-2px}
+
+.skyStage .spark{grid-template:100% / 100%;line-height:0;gap:0;appearance:none}.spark i{min-width:8px;min-height:8px}
+
+.fillLine{font-size:min(3.3vw,5.45vh);padding:1em 1.2em;background:white;border-radius:24px;box-shadow:var(--elev);line-height:1.8;word-break:keep-all}
+.fillGap{display:inline-block;min-width:5em;background:#f3f1ff;border:3px dashed var(--blue);border-radius:14px;color:var(--blue);vertical-align:middle;text-align:center;margin-inline:.25em;min-height:1.9em;font-weight:400}
+.codeRow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:96%;gap:1.25vw;flex:1;min-height:0}
+.codeTile{display:grid;place-content:center;background:white;border-radius:18px;font-size:min(4vw,6vh);gap:1.5vh;box-shadow:var(--elev)}
+.codeTile i{font:normal 1.15em/1 sans-serif;color:#183d7a}
+div.codeTile{background:#daebff;border:3px dashed #9fbadb}
+div.codeTile.now{background:#efecff;border:4px solid var(--blue)}
+div.codeTile.read{background:#e5fff6;border:3px solid var(--green)}
+.collection{display:flex;align-items:center;justify-content:center;gap:1vw;width:100%;height:100%}
+.collection svg{flex:1;min-width:0;max-height:100%;max-width:29vw}
+.illustration{display:grid;grid-template: minmax(0,1fr) auto / 100%;gap:.5vh;justify-items:center;padding:.75vh 1vw}
+.illustration svg{height:100%;width:100%}
+.census button{flex:1;width:86%;display:flex;justify-content:space-between;font-size:1.3em;padding-inline:3vw}
+#popup .grid .card{min-height:48px}
+
+.colorMe:not(.yes) svg{filter:grayscale(1)}
+
+.skyLabel{padding:.16em .72em;border-radius:24px}
+.skyLabel.activeSky{background:var(--blue);color:#fff}
+.skyStage .cursorStar{outline:4px solid white;outline-offset:-4px}
+.skyStage .crossed:after{content:"×";font:700 clamp(28px,3.4vw,52px)/1 sans-serif;color:#ffcc68;position:absolute;text-shadow:1px 1px 3px #132459}
+
+.paper{height:auto;aspect-ratio:900/240;max-height:100%;align-self:center}
+</style><link rel="stylesheet" href="../lesson-ui.css"></head>
+<body>
+<main id="board">
+  <header>
+    <button class="round" id="back" aria-label="이전 활동"></button>
+    <button id="menu" aria-label="활동 고르기" aria-haspopup="dialog"></button>
+    <div class="options">
+      <button id="reset" class="round" aria-label="이 차시 처음부터"></button>
+      <button id="audio" class="round" aria-label="소리 끄기" aria-pressed="false"></button>
+    </div>
+  </header>
+  <h1 id="task" tabindex="-1"></h1>
+  <section id="area" aria-labelledby="task"></section>
+  <footer>
+    <button id="replay" aria-label="에이의 안내 다시 듣기"><img src="../media/v1-190d9634998175df5b7067fc.webp" alt=""><span></span></button>
+    <div id="tip" role="status"></div>
+    <div id="meter"></div>
+    <button id="go" class="blue" hidden></button>
+  </footer>
+</main>
+<p id="notice" role="alert" hidden></p>
+<dialog id="popup" aria-labelledby="dialogName"></dialog>
+<div id="rotate">태블릿을 가로로 돌려 주세요.</div>
+<script src="../records.js"></script><script src="../lesson-store.js" data-lesson="21"></script><script>// 원본 실행 전, 연습 창에만 일회용 저장소와 선택한 활동의 시작 위치를 준다.
+;(()=>{
+ const args=new URLSearchParams(location.search)
+ const practice=args.has('practice')||location.pathname.includes('/home/practice/')
+ const n=typeof skyStore==='undefined'?Number(args.get('lesson')):skyStore.n
+ const i=Number(args.get('practice'))||0
+ const ids=['hello','try','ask','cats','draw','finish']
+ const state=n===1?{id:ids[i],states:{}}:
+   n<=5?{pos:i,limit:i,first:{},answers:{}}:
+   n<=9?{at:i,first:{},answers:{}}:
+   n<=13?{i,seen:i,work:{}}:
+   n<=17?{idx:i,states:{}}:
+   n<=21?{at:i,first:{},states:{}}:{index:i,book:{}}
+ if(!practice){window.skyInitial=state;return}
+ state.muted=args.get('silent')==='1'
+ const prefix='sky'+String(n).padStart(2,'0')
+ const store=new Map([[prefix+'-v1',JSON.stringify(state)]])
+ let first=i,furthest=i,current=state
+ const position=d=>n===1?ids.indexOf(d.id):d.pos??d.at??d.i??d.idx??d.index
+ function save(k,value){
+   store.set(k,String(value))
+   if(k!==prefix+'-v1')return
+   current=JSON.parse(value)
+   const at=position(current)
+   if(first>0&&at===0)first=furthest=0 // 차시 처음부터 다시 한 경우
+   furthest=Math.max(furthest,at)
+ }
+ Object.defineProperty(window,'localStorage',{value:{
+   getItem:k=>store.get(k)??null,setItem:save,
+   removeItem:k=>store.delete(k),clear:()=>store.clear()
+ }})
+ window.skyPractice={n,i}
+ window.addEventListener('storage',e=>e.stopImmediatePropagation(),true)
+ if(!i)return
+ // 앞선 작품이 없는 장면으로 역행하지 않는다. 1차시 활동 내부의 이전 단계는 유지한다.
+ document.addEventListener('click',e=>{
+   if(!first||!e.target.closest('#back')||position(current)!==first)return
+   if(n===1){
+     const s=current.states[current.id]||{}
+     if(current.reading||s.n||s.page==='quiz'||s.step||s.compare)return
+   }
+   e.stopImmediatePropagation()
+   e.preventDefault()
+   if(window!==parent)parent.postMessage(prefix+'-practice-list','*')
+ },true)
+ // 차시의 원래 목록에서 이번에 실제 방문한 범위만 이동할 수 있게 한다.
+ document.addEventListener('DOMContentLoaded',()=>{
+   const selectors=n===1?'[data-open]':n<=5?'[data-jump]':n<=9?'.choices [data-act]':
+     n<=13?'[data-a^="at"]':n>=18&&n<=21?'[data-id]':'#jump option'
+   for(const dialog of document.querySelectorAll('dialog')){
+     new MutationObserver(()=>{
+       if(!first||!dialog.open)return
+       for(const el of dialog.querySelectorAll(selectors)){
+         const d=el.dataset
+         const at=n===1?ids.indexOf(d.open):Number(d.jump??d.act??d.a?.slice(2)??d.id??el.value)
+         if(!Number.isInteger(at))continue
+         // 2~13차시는 답을 고쳐 지운 뒤의 잠금도 지킨다.
+         el.disabled=at<first||at>furthest||(n>=2&&n<=13&&el.disabled)
+       }
+     }).observe(dialog,{childList:true,subtree:true,attributeFilter:['open']})
+   }
+ })
+})()
+
+</script><script>'use strict'
+const $ = id => document.getElementById(id)
+
+const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))
+const paths = {
+  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+  record:'M8 5H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3 M8 3h8v4H8z M8 14l3 3 5-6',
+  right:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',close:'M6 6l12 12M6 18 18 6',
+  sound:'M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6M19 5q7 7 0 14',
+  star:'M12 2l3.3 6.4 7 1-5.1 5 1.2 7L12 18l-6.4 3.4 1.2-7-5.1-5 7-1Z',
+  check:'M4 12l5 5L20 6', play:'M7 4l12 8-12 8z', home:'M2 11l10-9 10 9M5 9v12h14V9M10 21v-7h4v7',
+  print:'M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11h1',
+  reset:'M4 4v6h6M4 10a8.3 8.3 0 1 1 .5 6'
+}
+function icon(k) {
+  return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`
+}
+paths.mute='M3 9h4l5-4v14l-5-4H3z M16 9l6 6m0-6-6 6'
+paths.grid='M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'
+paths.undo='M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3'
+
+;
+const number="21", local={"tryWrong":{"text":"다시 생각해 봐요.","url":"../media/v1-e3c37052cb82824eeeeede71.mp3"},"tryCorrect":{"text":"맞았어요!","url":"../media/v1-f65a5eecc4573f95e2769552.mp3"},"tryNext":{"text":"이제 문제를 풀어 볼까요?","url":"../media/v1-8eacb1b953a2acb09d1ba9b4.mp3"},"pieceRetry":{"text":"조금 더 가까이 옮겨 볼까요?","url":"../media/v1-134c3b2831b1ebe0e32f3119.mp3"},"retry":{"text":"다시 생각해 보고 내 답을 골라요.","url":"../media/v1-00739f11fff74017ab881cd4.mp3"},"saynbkbhb":{"text":"달라진 별을 찾아라!","url":"../media/v1-2d64dee36a36105945471055.mp3"},"sayohzkje":{"text":"해나의 새 하늘을 열어요.","url":"../media/v1-5688eee5c735aed094298899.mp3"},"sayqr2fcz":{"text":"같은 곳에서 본 하늘 그림이에요. 수업 예시예요.","url":"../media/v1-20b555d0b49d774801c32b35.mp3"},"say10prxge":{"text":"사진이 아주 많아지면 하나씩 보기가 어떨까요?","url":"../media/v1-537e31cf09fc0baaa2014685.mp3"},"say14jut6l":{"text":"다른 사진의 같은 자리를 봐요. 더 크게 빛난 별이 있나요?","url":"../media/v1-2702e028f2b1948a83c39b7a.mp3"},"say1c2egrw":{"text":"두 테두리 안을 비교해요. 별의 밝기가 달라졌나요?","url":"../media/v1-7984233e38e2fdf176e2de8c.mp3"},"say127ub1m":{"text":"세 장을 찾았어요. 사진마다 다른 자리가 밝아졌어요.","url":"../media/v1-1e9efb8615091abea4b76283.mp3"},"say1u47i0v":{"text":"더 크게 빛난 별이 있어요. 다른 사진도 봐요.","url":"../media/v1-f17331dfae8a53f166803519.mp3"},"say1gqskbf":{"text":"세 곳을 찾았어요. 같은 자리의 별이 더 밝아졌어요.","url":"../media/v1-01185005e6ed4f7c7c401413.mp3"},"say1mud0f4":{"text":"같은 자리에서 더 밝아졌어요. 다른 별도 찾아요.","url":"../media/v1-6bf74f59a20a7a37162b9c33.mp3"},"say1fx9nft":{"text":"새 사진에서 더 밝아진 별 세 개를 찾아요.","url":"../media/v1-c20acbc23004cd7bf7f575ec.mp3"},"sayhsp8vn":{"text":"왼쪽과 같은 자리를 보며 오른쪽의 별을 짚어요.","url":"../media/v1-a99b3e75fd9a54a15515fc26.mp3"},"saykks79s":{"text":"별이 더 밝아진 사진 세 장을 찾아요.","url":"../media/v1-bdf18952af3aef5280690703.mp3"},"saycw8ysb":{"text":"이번에는 별이 아홉 개씩 있어요. 더 크게 빛난 별을 찾아요.","url":"../media/v1-cd3bbce7ae705690344f5da4.mp3"},"say1r4m7nj":{"text":"손가락이나 펜으로 써요. 고치려면 한 획씩 지워요.","url":"../media/v1-8b88a19e7cbc11d8ddf50b2e.mp3"},"sayzi51b9":{"text":"다 썼으면 내 글 읽기를 눌러요.","url":"../media/v1-fe777f5984747d5b04f691b4.mp3"},"say1vg1dgr":{"text":"오늘의 딱지를 붙였어요!","url":"../media/v1-ac5a47a19ce9e89b9fd971b3.mp3"},"say6ygg0q":{"text":"딱지를 눌러 붙여요.","url":"../media/v1-00add959f432c6f8c6cfd432.mp3"},"say1tvwdh":{"text":"위에서 내 활동을 다시 볼 수 있어요.","url":"../media/v1-9175280d22f5423bd844804f.mp3"},"sayrmg0w5":{"text":"나는 두 장의 우주 사진을 어떻게 했나요?","url":"../media/v1-96cbf7f80025d7f933907151.mp3"},"saylu8241":{"text":"새 우주 사진에서 무엇이 더 밝게 보였나요?","url":"../media/v1-b106bb715f4f06a6517ec7ae.mp3"},"say3k3qwi":{"text":"빈칸에 들어갈 말을 골라요.","url":"../media/v1-0c658b14cfccee426c6cb7e8.mp3"},"sayeosfis":{"text":"네 가지 보기에서 찾아요.","url":"../media/v1-dd7ec22cd7a5cebc7d4e395f.mp3"},"sayfza09t":{"text":"두 사진을 나란히 놓고 비교했어요.","url":"../media/v1-360ae2f693768f92afb1daa0.mp3"},"sayrjzw6b":{"text":"두 장을 놓고 같은 곳과 다른 곳을 살폈지요.","url":"../media/v1-46787dab469956e87603bd45.mp3"},"say9m7odu":{"text":"같은 자리에서 별의 밝기가 달라졌어요.","url":"../media/v1-894c536181b0c8ed721ed6c2.mp3"},"say1hi2t78":{"text":"새 사진에서 무엇이 더 밝아졌는지 떠올려요.","url":"../media/v1-ba10aafa7ee93cbfc8d93da2.mp3"},"say684ftq":{"text":"기호표에서 같은 모양을 찾아요.","url":"../media/v1-f7e15f22623ee0e137afeaff.mp3"},"saybruspw":{"text":"아래 보라색 칸의 모양을 위에서 눌러요.","url":"../media/v1-bcd66a47085cb09359d1444b.mp3"},"say1nd13ko":{"text":"보라색 칸을 봐요. 테두리와 안쪽도 같나요?","url":"../media/v1-04d7477ce1d9330c8fa40404.mp3"},"sayuyyrzx":{"text":"별의 밝기가 달라요. 문장을 다 풀었어요!","url":"../media/v1-c766b11ce831679f31eb282f.mp3"},"say1gqghh3":{"text":"글자가 나타났어요. 다음 모양을 찾아요.","url":"../media/v1-d668069946ed8be568ab2d44.mp3"},"say2zoavg":{"text":"인공지능은 많은 사진을 어떻게 살필까요?","url":"../media/v1-afb8c304399a7ace0830ce03.mp3"},"say17auyjc":{"text":"같은 자리의 빛이 달라졌는지 빠르게 비교해요.","url":"../media/v1-fd7b9e5f85ebdfe77286296c.mp3"},"say134mihs":{"text":"원래 사진을 바꾸면 달라진 곳을 찾을 수 있을까요?","url":"../media/v1-92a23189e8228102e55768c0.mp3"},"sayvc005r":{"text":"해나가 한 장씩 비교하면 시간이 얼마나 걸릴까요?","url":"../media/v1-921d4fb33fd8166a31195e57.mp3"},"saytz3m3g":{"text":"사진이 많으면 한 장씩 보는 데 오래 걸려요.","url":"../media/v1-bea334dea407de0ba5eec4b0.mp3"},"say2lnn1w":{"text":"사진이 백 장, 천 장이라면 어떨까요?","url":"../media/v1-aa21b18d5dab8bfc8cece921.mp3"},"saykn6txc":{"text":"인공지능은 많은 우주 사진을 빠르게 비교해 별의 밝기가 달라진 곳을 찾는 데 도움을 줘요.","url":"../media/v1-f4a175df5844e5e9b97d5c0b.mp3"},"saytgfwvg":{"text":"인공지능을 따라 써요.","url":"../media/v1-916cf463ee85d3e9df84df13.mp3"},"say1dkwiad":{"text":"인공지능은 어떤 자료를 비교했나요?","url":"../media/v1-1a82a2487cb89003888dfd9f.mp3"},"saykfyupi":{"text":"우주 사진을 따라 써요.","url":"../media/v1-16a1ecc90dd6805b800c5523.mp3"},"sayi4zeit":{"text":"인공지능이 우주를 살필 때 또 어떤 도움을 줄까요?","url":"../media/v1-02f1e4c017b44c64bca3bf4b.mp3"},"sayqe6vhm":{"text":"내 생각을 소리 내어 말해요.","url":"../media/v1-2b19709525baec931b73c0fa.mp3"},"say1umybqv":{"text":"달의 모양이 언제 달라지는지도 살펴볼 수 있어요.","url":"../media/v1-3d7ae8006ad3f9bb787a99bd.mp3"},"say17ktcj":{"text":"인공위성이 우주 사진을 찍어요.","url":"../media/v1-af976c48cd096d986cfff09b.mp3"},"say1q1eyjp":{"text":"사진과 별의 위치, 밝기를 모아요.","url":"../media/v1-900511bfce42e0095c5e67fb.mp3"},"say7oqtlp":{"text":"인공지능이 자료를 비교해 달라진 곳을 찾아요.","url":"../media/v1-0531989dd6072e1a6a6ae628.mp3"},"saybvxz0n":{"text":"자료를 모아 어떻게 쓰는지 살펴봐요.","url":"../media/v1-7c9ee2b5a403a1010596f2a5.mp3"},"say8bqnqk":{"text":"인공위성부터 한 장씩 눌러요.","url":"../media/v1-5c57592ce617171fe5cc63cc.mp3"},"say1jn59ye":{"text":"우주를 살필 자료를 모두 칠해요.","url":"../media/v1-65cf0622fff8ce623e509fc8.mp3"},"saym7f0x9":{"text":"관찰에 도움이 되는 그림을 하나씩 눌러요.","url":"../media/v1-868f1b7cb57c83842a702a37.mp3"},"sayjouoo2":{"text":"공룡이 살던 곳은 어디인가요? 우주를 살필 자료를 찾아요.","url":"../media/v1-42690f62b3eda17b362fa689.mp3"},"say1qmlpzh":{"text":"축구공 사진으로 별이나 달을 살필 수 있을까요?","url":"../media/v1-c6138b30e9975c9a9045de04.mp3"},"say1acm4fg":{"text":"네 가지를 칠했어요. 계속 보면 어떤 변화를 찾을까요?","url":"../media/v1-67d53131d72fc02ad19b9643.mp3"},"say1el5pcu":{"text":"우주를 살피는 데 도움이 돼요. 다른 자료도 찾아요.","url":"../media/v1-32651fc3d642247fc2613fea.mp3"},"say1y1cvm3":{"text":"우주를 살피려면 또 어떤 자료가 필요할까요?","url":"../media/v1-2165a85f560c52eadf78b6dc.mp3"},"sayv0poyn":{"text":"사진, 그림, 숫자 말고 또 무엇이 있으면 좋을지 말해요.","url":"../media/v1-2d069dad4e1cbc749b65c79f.mp3"},"say1i1l9h1":{"text":"별을 본 날의 날씨를 글로 적어 두는 방법도 있어요.","url":"../media/v1-66449df3de039b203e3bb0ce.mp3"},"sayjmqdm9":{"text":"새 표에서 가장 많은 별을 짚어요.","url":"../media/v1-299d8454ec558761fb0c2c42.mp3"},"say175fyhq":{"text":"별 열두 개를 센 다른 하늘이에요. 밝기마다 몇 개인지 봐요.","url":"../media/v1-1793bc61f2da47ffe5d32c23.mp3"},"say1ml48kj":{"text":"밝음 여덟 개, 보통 세 개, 어두움 한 개예요.","url":"../media/v1-a78f1c67fa65ad4ffd9219b3.mp3"},"say3wrad":{"text":"밝은 별이 여덟 개로 가장 많아요.","url":"../media/v1-8591fe844d0420da93d0fbd2.mp3"},"sayxdgak6":{"text":"오른쪽의 개수를 비교해요. 가장 큰 수는 무엇일까요?","url":"../media/v1-7f92db9fe24ecb952498480d.mp3"},"say16x1ohn":{"text":"과학자가 다시 볼 별을 짚어요.","url":"../media/v1-f53271247c2374b3dc9f8a87.mp3"},"say18ydlsc":{"text":"인공지능이 찾은 곳이에요. 새 사진의 동그라미 안을 봐요.","url":"../media/v1-d970571ee7a48422dee280fb.mp3"},"say1kgyd0t":{"text":"이곳의 별이 더 밝아졌어요. 과학자가 두 사진을 다시 살펴요.","url":"../media/v1-9c83622ced1e32453dc15d64.mp3"},"say1w3acas":{"text":"오른쪽 사진에서 동그라미를 찾아요.","url":"../media/v1-cf3d8faafa0c98c86af2af82.mp3"},"saytfnzjm":{"text":"우주 사진, 별의 밝기와 위치는 관찰에 도움이 되나요?","url":"../media/v1-a567a31e1ea7b38cfca902d9.mp3"},"say1kujjsv":{"text":"사진과 밝기, 위치를 함께 보면 달라진 별을 찾을 수 있어요.","url":"../media/v1-62383be0aa9ff6080307751f.mp3"},"sayo0p6a":{"text":"처음 사진과 새 사진에서 무엇을 비교했나요?","url":"../media/v1-1cd54bb111bc78c1f6b0c8fe.mp3"},"saywndl9a":{"text":"인공지능이 알려 주면 과학자는 다시 보지 않아도 되나요?","url":"../media/v1-ead39d19851188d6c536815d.mp3"},"say1v39kta":{"text":"알려 준 곳이 정말 달라졌는지 과학자가 확인해요.","url":"../media/v1-c5c461e24dba9d8275020384.mp3"},"say8kiujn":{"text":"인공지능이 고른 곳이 정말 달라졌는지 누가 살폈나요?","url":"../media/v1-416d357a66ccec80a7680882.mp3"},"say1t2msoh":{"text":"인공지능이 찾은 곳을 누가 다시 보는지 말해 봐요.","url":"../media/v1-cb3b2ee515c85fbe0bc6e772.mp3"},"say1ovjsxw":{"text":"우주를 찾았어요.","url":"../media/v1-4443976efecc63ef278d8301.mp3"},"says8mayl":{"text":"밝기를 찾았어요.","url":"../media/v1-e223647b712f407e9ad5752c.mp3"},"saygtvj5o":{"text":"위치를 찾았어요.","url":"../media/v1-a6c10f2831d7b3cd969f2e9f.mp3"},"say1ghimsk":{"text":"데이터를 찾았어요.","url":"../media/v1-2cbce80553c8e0432b71ed20.mp3"},"say3uqlpd":{"text":"세로로 이어진 과학자를 찾았어요.","url":"../media/v1-8036d79246bd9d307f982d6f.mp3"},"say18elsec":{"text":"비교를 찾았어요.","url":"../media/v1-0e42ba7c7592c9f24729cf17.mp3"},"say166jny4":{"text":"변화를 찾았어요.","url":"../media/v1-e5835473c71c40f2265d5276.mp3"},"say1yqcgom":{"text":"인공지능을 찾았어요.","url":"../media/v1-afc8d2b5b41a46a46d039ccb.mp3"},"say1wy7z5p":{"text":"낱말의 첫 글자와 끝 글자를 이어요.","url":"../media/v1-db70333a9aed7145373d9f3d.mp3"},"say1cbfpca":{"text":"한 줄로 끌거나 두 글자를 차례로 눌러요.","url":"../media/v1-e16d972f050fd8b4b1fa712f.mp3"},"say1sv5n9b":{"text":"고른 글자를 지웠어요. 다시 시작해요.","url":"../media/v1-43129ae2dcca666b4867caef.mp3"},"say14hquev":{"text":"이미 찾은 글자예요. 다른 낱말을 찾아요.","url":"../media/v1-b886ea7415329fededdd040b.mp3"},"say2mkbmf":{"text":"반대쪽 끝 글자를 눌러요. 같은 칸을 누르면 취소돼요.","url":"../media/v1-918bf2adc0d0f3485c46dfb2.mp3"},"say1ykd9nn":{"text":"칠한 글자를 읽어 봐요. 오른쪽 낱말과 같은가요?","url":"../media/v1-14ac491b9771fb144605421b.mp3"},"say1qt1615":{"text":"가로나 세로로 곧게 이어요. 두 칸을 다시 골라요.","url":"../media/v1-a547c36abbb09b61dcd42957.mp3"},"sayxotlf7":{"text":"이 글자판의 낱말을 모두 찾았어요.","url":"../media/v1-6f43cffc4d5b883f45c395c4.mp3"},"sayx5hebe":{"text":"내 생각과 같은 답을 골라요.","url":"../media/v1-833de83414b6c88701083842.mp3"},"say1xhx5ov":{"text":"저장이 안 돼요. 이 창에서 계속해요.","url":"../media/v1-bfb50d5cbf47c1061ee526fb.mp3"},"say1de7j3w":{"text":"소리가 안 나요. 글을 보고 에이를 다시 눌러요.","url":"../media/v1-7ed250ce89e4a30bda41c931.mp3"},"say1uisxky":{"text":"놓을 곳을 다시 살펴봐요.","url":"../media/v1-fead5c3432df629694572514.mp3"},"say1wkmyuj":{"text":"이 차시의 답과 작품을 모두 지울까요?","url":"../media/v1-e740c3d2aea77bfadb1de2aa.mp3"},"sayxbbg":{"text":"비교","url":"../media/v1-b938b46a1698cf0ba83b6487.mp3"},"sayv6zk":{"text":"노래","url":"../media/v1-13c9c89cc59b861d730ade92.mp3"},"sayu3zzz":{"text":"자동차","url":"../media/v1-9cf2865c54ab8b26d15adec1.mp3"},"say1gxg2m7":{"text":"별의 밝기","url":"../media/v1-073783c45afc4c19c7e4110c.mp3"},"sayflmrtg":{"text":"빠르게 비교해요","url":"../media/v1-aa08cda9fa95ee2d33213a06.mp3"},"saybobh1w":{"text":"마음대로 바꿔요","url":"../media/v1-0e7541e0d59a95ed04b69cd2.mp3"},"sayo6ckgq":{"text":"금방 끝나요","url":"../media/v1-b19ada50c82bc9d5cf335839.mp3"},"saygbiybg":{"text":"오래 걸려요","url":"../media/v1-a3fbe2ed6dfd50cebe6a977a.mp3"},"saykwejn0":{"text":"우주 사진","url":"../media/v1-81636646e5acea43a3ebccc7.mp3"},"say1gxi3q8":{"text":"별의 위치","url":"../media/v1-aafa775c0d49fe4223c50347.mp3"},"saymldiks":{"text":"달 사진","url":"../media/v1-78bb455b9cd1b5b6110a46fc.mp3"},"say1oblyhk":{"text":"공룡 그림","url":"../media/v1-30a16a61218023e845fa10b6.mp3"},"say1b8sal6":{"text":"축구공 사진","url":"../media/v1-0648b0efc21d69fc51922cd6.mp3"},"sayywcs":{"text":"우주","url":"../media/v1-5345d4f32e2e51920118ccf5.mp3"},"saywyb7":{"text":"밝기","url":"../media/v1-eab13d189ff19c89b99758a4.mp3"},"sayyzf8":{"text":"위치","url":"../media/v1-a6d6ed1d18715be9affe5ae7.mp3"},"sayr98rw":{"text":"데이터","url":"../media/v1-d01bafa6b5dae34651ffc228.mp3"},"sayqdiz7":{"text":"과학자","url":"../media/v1-1007f81a9d93adf750c5237a.mp3"},"sayxa50":{"text":"변화","url":"../media/v1-35a298b9e0ae886939508ac5.mp3"},"saypw0wte":{"text":"인공지능","url":"../media/v1-1c90deecf291ab0441d1af5e.mp3"},"says6pta":{"text":"맞아요","url":"../media/v1-0ae725658e92c7cd93f83b6c.mp3"},"saypmuxmw":{"text":"아니에요","url":"../media/v1-e9419ac4fc5c0469cac810e6.mp3"}}
+;
+'use strict'
+
+// 104쪽 열 장은 103쪽 두 사진과 다른 하늘이다. 같은 위치와 색을 유지한다.
+const starCard = (() => {
+  const stars = [[34,17],[64,12],[24,43],[114,54],[58,83],[129,31],[132,65],[17,75],[82,80]]
+  const bright = {2:0,8:4,10:5}
+  function light(x,y,blue,changed) {
+    const tint = blue ? '#bde6ff' : '#ffda52'
+    return `<g transform="translate(${x} ${y})" fill="${tint}">
+      ${changed ? '<circle r="15" opacity=".11"/><circle r="11" opacity=".21"/>' : ''}
+      <path transform="scale(${changed ? 1.32 : .58})" d="M0 -8L2.4 -2.9L8 -2L4 2L5 7L0 4.5L-5 7L-4 2L-8 -2L-2.4 -2.9Z" stroke-linejoin="round" stroke="${changed?'#ffffe8':tint}" stroke-width="1.2"/>
+      ${changed ? '<circle fill="#fff" r="3.8"/>' : ''}
+    </g>`
+  }
+  return number => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 110" role="img" aria-label="${number}번 밤하늘">
+    <defs><linearGradient id="sky21night${number}" x2="0" y2="1"><stop stop-color="#41468b"/><stop offset="1" stop-color="#191438"/></linearGradient></defs>
+    <rect width="150" height="110" rx="8" fill="url(#sky21night${number})"/>
+    <path d="M0 96L17 97L36 94L53 101L79 96L105 100L130 95L150 84V102Q150 110 142 110H8Q0 110 0 102Z" fill="#131535"/>
+    <path d="M0 96L13 92L28 98L38 95L51 101L69 97L82 102L97 100L117 103L150 102Q150 110 142 110H8Q0 110 0 102Z" fill="#090f24"/>
+    ${stars.map(([x,y],i)=>light(x,y,i<5,bright[number]===i)).join('')}
+  </svg>`
+})()
+
+// 105~107쪽의 관찰 자료와 관찰자. 여러 장을 함께 놓아도 다른 그림을 참조하지 않는다.
+const spaceIcon = (() => {
+  const background = color => `<rect width="210" height="160" rx="14" fill="${color}"/>`
+  const night = background('#1b224e') + `<path d="M0 90Q60 118 104 82Q139 43 210 61V146Q210 160 196 160H14Q0 160 0 146Z" fill="#342f70"/>
+    ${Array.from({length:62},(_,i)=>`<circle cx="${9+(i*79)%191}" cy="${7+((i*17+13)*i)%147}" r="${i%4===0?1.7:1}" fill="#c4e7ff" opacity=".66"/>`).join('')}`
+  const spark = (x,y,s,color) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${color}">
+    <circle r="24" opacity=".18"/><circle r="15" opacity=".26"/>
+    <path d="M0 -36L4 -8L20 -20L9 -4L36 0L9 4L20 20L4 8L0 36L-4 8L-20 20L-9 4L-36 0L-9 -4L-20 -20L-4 -8Z"/>
+    <circle r="6" fill="white"/></g>`
+  const galaxy = `${night}<g transform="translate(105 79) rotate(-26) scale(1 .59)">
+    <ellipse rx="99" ry="81" fill="#6957ac" opacity=".37"/>
+    <ellipse rx="73" ry="65" fill="#b984d1" opacity=".34"/>
+    <g fill="none" stroke-linecap="round">
+      ${[0,120,240].map(a=>`<g transform="rotate(${a})"><path d="M-2 5C47 -5 32 -57 -20 -53C-68 -49 -91 12 -59 59" stroke="#767ce7" stroke-width="17"/>
+        <path d="M-2 5C47 -5 32 -57 -20 -53C-68 -49 -91 12 -59 59" stroke="#bcabff" stroke-width="6"/></g>`).join('')}
+    </g>
+    <ellipse rx="46" ry="35" fill="#ffabcc" opacity=".62"/><ellipse rx="31" ry="22" fill="#ffdbab"/><ellipse rx="20" ry="14" fill="#fff9d6"/>
+  </g>${spark(29,42,.39,'#fff9c5')}${spark(178,113,.48,'#ffda7c')}`
+  const brightness = night + spark(82,54,1.38,'#d6f4ff') + spark(34,110,.64,'#ffcf45') +
+    spark(156,112,.94,'#d5ddff') + spark(173,41,.68,'#ffdd5f')
+  const points = [[23,76],[55,38],[103,78],[145,23],[183,62],[153,121],[58,133],[31,116]]
+  const position = `${night}<path d="M23 76L55 38L103 78L145 23L183 62L153 121L103 78L58 133L31 116Z" fill="none" stroke="#d7efff" stroke-width="3"/>
+    ${points.map(([x,y])=>`<path transform="translate(${x} ${y})" d="M0 -11L3 -4L11 -3L5 2L7 10L0 6L-7 10L-5 2L-11 -3L-3 -4Z" fill="#ffdc42" stroke="#fff4a6" stroke-width="1.5"/>`).join('')}`
+  const moon = `${night}<circle cx="105" cy="80" r="67" fill="#a3afc7"/>
+    <path d="M163 45C196 149 34 185 38 79A67 67 0 0 1 163 45Z" fill="#e6edff"/>
+    ${[[67,51,15],[98,30,8],[128,57,20],[72,91,8],[101,99,14],[146,91,7],[87,121,6]].map(([x,y,r])=>
+      `<circle cx="${x}" cy="${y}" r="${r}" fill="#a8b6d0"/><circle cx="${x+2}" cy="${y+4}" r="${r*.89}" fill="#c3cde2"/>`).join('')}
+    <path d="M56 45Q73 21 105 20" stroke="#fff" fill="none" stroke-width="5" stroke-linecap="round"/>`
+  const field = `${background('#86dafa')}<path d="M0 66Q11 48 23 53C28 29 55 34 58 52Q70 52 77 67ZM141 54Q148 40 160 43C167 16 194 19 195 38Q207 40 210 54Z" fill="white"/>
+    <path d="M0 97Q31 84 75 95T145 93T210 89V146Q210 160 196 160H14Q0 160 0 146Z" fill="#8bd674"/>
+    <ellipse cx="105" cy="131" rx="67" ry="11" fill="#377856" opacity=".43"/>`
+  const dinosaur = `${field}<g stroke="#174c50" stroke-width="4">
+    <path d="M66 42L88 40L89 59L105 52L112 68L130 61L139 81L149 71L162 82L178 63L187 75L141 104L91 101Z" fill="#ffc05f"/>
+    <path d="M71 91L82 117L68 130Q62 137 74 137H100L111 98Z" fill="#22997d"/>
+    <path d="M66 39C98 36 74 70 111 70C136 70 145 108 194 58C194 93 149 118 120 111C76 127 52 88 56 65Z" fill="#24b18e"/>
+    <path d="M62 74Q64 104 112 113Q74 124 62 74Z" fill="#f6eb9a" stroke="none"/>
+    <path d="M105 88Q131 85 127 119L136 136H100Q91 134 109 122L99 111" fill="#3abf92"/>
+    <path d="M79 79Q61 90 46 81L44 90Q65 106 84 88" fill="#34bf92"/>
+    <path d="M71 67Q40 83 20 59Q7 34 38 34C54 9 94 23 84 53Q84 64 71 67Z" fill="#36c19f"/>
+    <path d="M21 54Q33 62 56 54" stroke-linecap="round" fill="none"/>
+    <circle cx="63" cy="41" r="10" fill="white" stroke="none"/><circle cx="61" cy="41" r="6" fill="#142d40" stroke="none"/>
+    <circle cx="29" cy="44" r="3" fill="#174c50" stroke="none"/>
+  </g>`
+  const soccer = `${field}<g transform="translate(105 76)" stroke="#182949" stroke-width="3">
+    <circle r="60" fill="#e3e9fa"/><circle cx="-4" cy="-7" r="51" fill="white" stroke="none"/>
+    <g fill="#192842">
+      <path d="M0 -21L21 -6L13 18H-13L-21 -6Z"/>
+      ${[0,72,144,216,288].map(a=>`<g transform="rotate(${a})"><path d="M-20 -55Q0 -63 20 -55L16 -44L0 -38L-16 -44Z"/><path d="M0 -38V-20M16 -44L35 -29" fill="none"/></g>`).join('')}
+    </g></g>`
+  const satellite = `${night}<path d="M0 146Q101 85 210 146Q210 160 196 160H14Q0 160 0 146Z" fill="#5dc1eb" stroke="#d0fbff" stroke-width="3"/>
+    <path d="M23 151Q56 130 80 139L99 160H36ZM123 137L149 133L190 149L171 158H140Z" fill="#66d08a"/>
+    <g transform="translate(105 64) rotate(-20)" stroke="#152850" stroke-width="4">
+      <path d="M-70 0H70" stroke="#e4eeff" stroke-width="10"/>
+      ${[-90,37].map(x=>`<g transform="translate(${x} -22)"><rect width="53" height="44" rx="4" fill="#3880de" stroke="#ffc45e"/>
+        <path d="M17 2V42M36 2V42M2 22H51" fill="none" stroke="#addeff" stroke-width="3"/></g>`).join('')}
+      <rect x="-25" y="-35" width="50" height="62" rx="8" fill="#ffcb71"/>
+      <rect x="-18" y="-27" width="36" height="25" rx="6" fill="#fff4df"/>
+      <path d="M-28 33Q0 -5 28 33Z" fill="white"/><path d="M0 33V50" stroke="white"/>
+      <path d="M-13 54Q0 64 13 54M-23 65Q0 79 23 65" fill="none" stroke="#81f7e7"/>
+    </g>`
+  const scientist = `${night}<rect x="105" y="20" width="96" height="84" rx="8" fill="#758dae" stroke="#10173c" stroke-width="4"/>
+    <rect x="111" y="27" width="84" height="66" rx="5" fill="#181f52"/>${spark(147,54,.62,'#fff3a9')}
+    <circle cx="147" cy="54" r="26" fill="none" stroke="#fb7898" stroke-width="4"/>
+    <path d="M164 74L185 91M152 104V127" stroke="#92b2d3" stroke-width="10"/>
+    <path d="M83 121H210V146Q210 160 196 160H83Z" fill="#eca166"/>
+    <g stroke="#352e50" stroke-width="4">
+      <path d="M12 158Q15 107 46 97H84Q102 98 111 122L142 117L149 139L112 146L114 160Z" fill="#fafcff"/>
+      <path d="M60 111L80 147L91 111" fill="#37b5bc"/>
+      <path d="M32 65C27 14 97 5 100 59L108 77L100 81Q94 113 64 107Q38 100 32 65" fill="#ffcea7"/>
+      <path d="M25 56C12 8 99 -4 102 43Q94 46 84 37Q74 56 49 60L46 96Q19 89 25 56Z" fill="#583648"/>
+      <circle cx="82" cy="66" r="16" fill="#ffefe0" stroke="#1365ae"/><circle cx="87" cy="66" r="4"/>
+      <path d="M67 67H43M78 90Q86 96 93 88" fill="none"/>
+      <path d="M140 119Q155 106 170 123L166 131L144 135Z" fill="#ffcea7"/>
+      <path d="M160 118L179 144" stroke-width="6"/>
+    </g>`
+  const ai = `${background('#d6f7fa')}<g stroke="#203c69" stroke-width="5">
+    <path d="M105 40V15"/><circle cx="105" cy="16" r="10" fill="#ffaf48"/>
+    <rect x="23" y="60" width="164" height="43" rx="14" fill="#37bdcc"/>
+    <rect x="65" y="111" width="80" height="43" rx="19" fill="#9cd6ff"/>
+    <rect x="41" y="30" width="128" height="98" rx="35" fill="#fff"/>
+    <rect x="53" y="50" width="104" height="63" rx="24" fill="#203c69"/>
+    <path d="M80 71V82M130 71V82M94 92Q105 105 116 92" stroke="#74fbe3" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <circle cx="105" cy="141" r="6" fill="#13a78c" stroke="none"/>
+  </g>${spark(27,30,.59,'#ffae19')}${spark(184,122,.46,'#ffae19')}`
+  const art = {
+    '우주 사진':galaxy,'별의 밝기':brightness,'별의 위치':position,'달 사진':moon,'공룡 그림':dinosaur,
+    '축구공 사진':soccer,'인공위성':satellite,'과학자':scientist,'인공지능':ai
+  }
+  return id => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 160" stroke-linejoin="round" role="img" aria-label="${id}">${art[id]}</svg>`
+})()
+
+;
+const key='sky'+number+'-v1',area=$('area'),popup=$('popup'),voice=new Audio()
+const blank=()=>({at:0,states:{},muted:false,first:{}})
+const clipsByText=new Map(Object.entries(local).map(([id,v])=>[v.text,id]))
+let book=blank(),playing=0,guide,autoGuide,activeDrag
+const cur=()=>pages[book.at], state=()=>book.states[cur().id]??={}, get=id=>book.states[id]||{}
+const card=(id,label,cls='',attr='')=>'<button class="card '+cls+'" data-id="'+id+'" '+attr+'>'+label+'</button>'
+const move=(id,label,cls='')=>card(id,label,cls,'data-move')
+const spot=(id,label,cls='')=>card(id,label,cls,'data-drop')
+const wrap=(c,html,style='')=>'<div class="'+c+'" style="'+style+'">'+html+'</div>'
+const grid=(cols,html)=>wrap('grid',html,'--cols:'+cols)
+const picture=html=>wrap('picture',html)
+const fmt=(v,s)=>typeof v==='function'?v(s):v
+function feedback(s,text,mode='',clip=''){
+ s.note=text;s.mode=mode;s.clip=clip||(mode==='retry'?'tryWrong':mode==='correct'&&cur().choices?'tryCorrect':'')
+}
+function decide(s,ok,text,choice,part=cur().id){
+ book.first[part]??=choice
+ s.wrong=ok?null:choice
+ feedback(s,text,ok?'correct':'retry')
+ if(ok)s.done=true
+}
+function quiz(id,title,art,options,correct,why,hint,help='내 생각과 같은 답을 골라요.',say=''){
+ return {id,title,help,say,choices:true,view:s=>wrap('stack',picture(fmt(art,s))+wrap('opts',options.map((v,i)=>card(i,fmt(v,s),s.done&&i===correct?'yes':s.wrong===i?'no':'')).join(''))),
+ act(s,id){if(!s.done)decide(s,+id===correct,+id===correct?why:hint,+id)}}
+}
+// 학습 기록과 소리 설정을 구분하고, 저장 직전에 다른 창의 최신 활동을 대조한다.
+let savedProgress,lastSound,pendingSound=false,damaged,saveNumber=0
+const progress=b=>JSON.stringify({...b,muted:undefined})
+function readBook(reset=false){
+ const raw=skyStore.getItem(key)
+ if(raw===null)return null
+ try{
+   const b=JSON.parse(raw)
+   if(b?.states&&b.first&&Number.isInteger(b.at)&&pages[b.at])return b
+ }catch{}
+ // 정상 자료는 절대 빈 기록으로 대체하지 않는다. 확인한 손상본만 명시적으로 초기화한다.
+ if(reset&&damaged===raw)return null
+ damaged=raw
+ throw Error('저장 기록 읽기 실패')
+}
+function loadBook(){
+ try{book=readBook()||blank()}catch{}
+ savedProgress=progress(book)
+ lastSound=book.muted
+}
+function save(soundOnly,reset){
+ try{
+   const latest=readBook(reset)
+   const changed=latest&&progress(latest)!==savedProgress
+   if(changed){
+     const muted=book.muted
+     book=latest
+     if(pendingSound)book.muted=muted
+   }else if(latest&&!pendingSound&&lastSound!==latest.muted)book.muted=latest.muted
+   // 충돌한 답이나 오래된 초기화는 버린다. 소리만 눌렀을 때도 옛 답을 복사하지 않는다.
+   if(!changed||pendingSound)skyStore.setItem(key,JSON.stringify(book))
+   savedProgress=progress(book)
+   lastSound=book.muted
+   pendingSound=false
+   damaged=undefined
+   $('notice').hidden=true
+   return changed
+ }catch{
+   $('notice').textContent='저장이 안 돼요. 이 창에서 계속해요.'
+   $('notice').hidden=false
+   return false
+ }
+}
+function scheduleSave(soundOnly,reset,done){
+ const ticket=++saveNumber
+ if(soundOnly)pendingSound=true
+ const write=()=>{
+   if(ticket!==saveNumber)return
+   const muted=book.muted,changed=save(soundOnly,reset)
+   done(changed,muted!==book.muted)
+ }
+ // 지원 브라우저에서 두 창의 읽기와 쓰기를 하나의 작업으로 묶는다.
+ if(navigator.locks?.request){
+   navigator.locks.request(key,write).catch(()=>{
+     if(ticket!==saveNumber)return
+     $('notice').textContent='저장이 안 돼요. 이 창에서 계속해요.'
+     $('notice').hidden=false
+   })
+ }else write()
+}
+function stop(){playing++;voice.pause();voice.onended=voice.onerror=null;$('replay').classList.remove('talking')}
+function speak(id){
+ stop()
+ if(book.muted||!id)return
+ const ids=(Array.isArray(id)?id:[id]).filter(k=>local[k]);if(!ids.length)return
+ const run=playing
+ voice.src=local[ids.shift()].url
+ $('replay').classList.add('talking')
+ voice.onended=()=>{if(run===playing){if(ids.length)speak(ids);else stop()}}
+ const fail=()=>{
+   if(run!==playing)return
+   const warning='소리가 안 나요. 글을 보고 에이를 다시 눌러요.'
+   stop();$('tip').textContent=warning
+   // 한 파일이 손상된 경우에만 별도 안내를 한 번 시도한다.
+   if(voice.error&&voice.getAttribute('src')!==local[clipsByText.get(warning)]?.url)speak(clipsByText.get(warning))
+ }
+ voice.onerror=fail
+ voice.play().catch(fail)
+}
+// 화면이 바뀌기 전에 끌기와 포인터 소유권을 함께 정리한다.
+function cancelDrag(){
+ const d=activeDrag
+ if(!d)return
+ activeDrag=null
+ area.querySelectorAll('.wordTrail').forEach(el=>el.classList.remove('wordTrail'))
+ d.ghost?.remove()
+ d.hot?.classList.remove('hot')
+ if(d.b.hasPointerCapture(d.id))d.b.releasePointerCapture(d.id)
+}
+function paint(auto=true,soundOnly=false,reset=false){
+ stop()
+ render()
+ if(auto)speak(autoGuide)
+ scheduleSave(soundOnly,reset,(changed,volume)=>{
+   if(changed||volume){
+     stop()
+     render()
+     if(changed&&!soundOnly)$('tip').textContent='다른 창에서 한 활동을 열었어요. 여기서 다시 해 봐요.'
+     else if(auto)speak(autoGuide)
+   }
+   if(auto&&!$('notice').hidden)speak(clipsByText.get($('notice').textContent))
+ })
+}
+function render(){
+ cancelDrag()
+ const p=cur(),s=state(),done=!!s.done
+ area.innerHTML=p.view(s)
+ $('task').textContent=fmt(p.title,s)
+ $('menu').innerHTML=icon('grid')+'<span>'+number+'차시 · '+title+'</span><small>'+(book.at+1)+' / '+pages.length+'</small>'
+ $('back').disabled=!book.at
+ $('go').hidden=!done||book.at===pages.length-1
+ $('go').innerHTML='다음'+icon('right')
+ $('tip').className=s.mode||''
+ $('tip').textContent=s.note||fmt(p.help,s)
+ $('audio').innerHTML=$('replay').querySelector('span').innerHTML=icon(book.muted?'mute':'sound')
+ $('audio').setAttribute('aria-pressed',String(book.muted))
+ $('audio').setAttribute('aria-label',book.muted?'소리 켜기':'소리 끄기')
+ const materials=Array.from(area.querySelectorAll('.panel,.opts .card,[data-line]'),v=>clipsByText.get(v.innerText.trim())).filter(Boolean)
+ const prompt=[clipsByText.get($('task').textContent),clipsByText.get($('tip').textContent),p.say,...materials].filter(Boolean)
+ const response=clipsByText.get(s.note)
+ const spoken=s.note?[...(p.read?materials:[]),response||s.clip||prompt[0],done&&p.id==='finish'?prompt[0]:null].filter(Boolean):prompt
+ autoGuide=spoken.length?[...new Set(spoken)]:null
+ 
+ guide=autoGuide
+ if(s.note&&(p.id==='data'||p.id==='wordTop'||p.id==='wordBottom')){
+   // 평소에는 선택 결과만 읽고, 에이를 눌렀을 때 질문과 보기 전체를 이어서 읽는다.
+   guide=[...new Set([...spoken,clipsByText.get(fmt(p.title,s)),clipsByText.get(fmt(p.help,s)),p.say,...materials].filter(Boolean))]
+ }
+ $('replay').setAttribute('aria-label',!book.muted&&guide?'에이의 안내 다시 듣기':'안내 다시 보기')
+ if(p.mount)p.mount(s)
+
+}
+function action(id,from){
+ if(popup.open||activeDrag)return
+ const p=cur(),s=state()
+ if(id==='miss'){feedback(s,'놓을 곳을 다시 살펴봐요.','retry','pieceRetry')}
+ else p.act(s,id,from)
+ paint()
+}
+function goto(i){if(!pages[i])return;book.at=i;paint();$('task').focus()}
+function startLesson(){
+ loadBook()
+ $('back').innerHTML=icon('back');$('reset').innerHTML=icon('reset')
+ $('back').onclick=()=>{if(!activeDrag)goto(book.at-1)}
+ let last=-Infinity
+ $('go').onclick=()=>{if(activeDrag||performance.now()-last<180||!state().done)return;last=performance.now();goto(book.at+1)}
+ $('audio').onclick=()=>{book.muted=!book.muted;paint(true,true)}
+ $('replay').onclick=()=>{
+   if(guide&&!book.muted){$('tip').textContent=state().note||fmt(cur().help,state());speak(guide)}
+   else {$('tip').textContent=state().note||fmt(cur().help,state());$('tip').animate([{transform:'scale(.95)'},{transform:'scale(1)'}],260)}
+ }
+ const modal=(heading,body)=>{
+   cancelDrag()
+   stop()
+   popup.innerHTML='<h2 id="dialogName">'+heading+'</h2>'+body+'<button class="quiet" id="cancel">닫기</button>'
+   popup.showModal();speak(clipsByText.get(heading==='내 활동 보기'?title:heading));const opening=playing;popup.onclose=()=>{if(playing===opening)stop()};$('cancel').onclick=()=>popup.close()
+ }
+ $('reset').onclick=()=>{
+   modal('이 차시의 답과 작품을 모두 지울까요?','<button class="blue" id="erase">지우고 처음부터</button> ')
+   $('erase').onclick=()=>{popup.close();const muted=book.muted;book=blank();book.muted=muted;paint(false,false,true)}
+ }
+ $('menu').onclick=()=>{
+   let open=true
+   modal('내 활동 보기',grid(3,pages.map((p,i)=>{
+     const done=get(p.id).done,ok=open
+     open=open&&done
+     return card(i,(i+1)+' '+p.name,done?'yes':'',ok?'':'disabled')
+   }).join('')))
+   popup.insertAdjacentHTML('beforeend','<div class="credit">이 콘텐츠의 음성은 인공지능 가상 연기자 서비스 타입캐스트의 서연으로 제작했습니다. <span>https://typecast.ai</span></div>')
+   popup.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{popup.close();goto(+b.dataset.id)})
+ }
+ area.onclick=e=>{
+   const b=e.target.closest('[data-id]')
+   if(b&&!b.disabled&&!b.hasAttribute('data-move'))action(b.dataset.id)
+   else if(b&&e.detail===0&&!b.disabled)action(b.dataset.id)
+ }
+ area.onpointerdown=e=>{
+   const b=e.target.closest('[data-move]')
+   if(!b||b.disabled||activeDrag||e.button!==0||!e.isPrimary)return
+   e.preventDefault();b.setPointerCapture(e.pointerId)
+   activeDrag={b,id:e.pointerId,x:e.clientX,y:e.clientY}
+ }
+ const dropAt=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]')
+ area.onpointermove=e=>{
+   const d=activeDrag
+   if(!d||d.id!==e.pointerId)return
+   if(!d.ghost&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>8){
+     d.ghost=document.createElement('div');d.ghost.className='ghost';d.ghost.innerHTML=d.b.innerHTML
+     d.ghost.style.width=d.ghost.style.height='84px';document.body.append(d.ghost)
+   }
+   if(d.ghost){Object.assign(d.ghost.style,{left:e.clientX+'px',top:e.clientY+'px'});d.hot?.classList.remove('hot');d.hot=dropAt(e);d.hot?.classList.add('hot')}
+ }
+ area.onpointerup=area.onpointercancel=area.onlostpointercapture=e=>{
+   const d=activeDrag
+   if(!d||d.id!==e.pointerId)return
+   cancelDrag()
+   if(e.type!=='pointerup')return
+   if(!d.ghost)action(d.b.dataset.id)
+   else action(dropAt(e)?.dataset.id||'miss',d.b.dataset.id)
+ }
+ window.addEventListener('blur',cancelDrag)
+ window.addEventListener('pagehide',()=>{cancelDrag();stop()})
+ paint(false)
+}
+
+;
+const skyWordPage=(()=>{
+  const css=document.createElement('style')
+  css.textContent=[
+    '.skyWords{display:grid;grid-template:minmax(0,1fr)/69% minmax(0,1fr);gap:2.1cqw;align-self:center;height:min(100%,40cqw)}',
+    '.skyWordGrid{display:grid;grid-template:repeat(5,minmax(48px,1fr))/repeat(9,minmax(48px,1fr));gap:clamp(8px,1.8cqh,14px);padding:2px}',
+    '.skyWordGrid .card{padding:0;gap:0;border-width:2px;border-radius:clamp(10px,1.3cqw,18px);font-size:clamp(25px,min(3.3cqw,9.2cqh),46px);line-height:1;box-shadow:0 3px #c5deeb}',
+    '.skyWordGrid .wordStart{background:var(--blue);border-color:var(--deep);color:white;box-shadow:0 0 0 2px var(--deep)}',
+    '.skyWordGrid .wordBad{border:3px dashed #a4510c;background:#ffe8b0;color:#713600}',
+    '.skyWordGrid .wordFound{background:#b9f4d5;border-color:var(--green);color:#064b37;box-shadow:0 3px var(--green)}',
+    '.skyWordGrid .wordTrail:not(.wordFound){background:#eaeaff;box-shadow:inset 0 0 0 3px var(--blue);color:var(--deep)}',
+    '.skyWordList{display:grid;grid-template-rows:auto minmax(0,1fr);gap:2cqh;padding:2.6cqh 1.5cqw}',
+    '.skyWordList header{display:flex;justify-content:space-between;gap:4px;font-size:clamp(21px,2.4cqw,36px);color:var(--deep)}',
+    '.skyWordList ol{display:grid;grid-auto-rows:minmax(0,1fr);list-style:none;padding:0;margin:0;gap:1.5cqh}',
+    '.skyWordList li{display:flex;align-items:center;justify-content:flex-start;gap:1cqw;background:#f0f6ff;border-radius:12px;padding:0 1.25cqw;font-size:clamp(21px,min(2.65cqw,8cqh),38px)}',
+    '.skyWordList li i{display:grid;place-items:center;width:1.08em;height:1.08em;border-radius:50%;border:2px solid #82a2c4;background:white;font:normal 1em/1 sans-serif}',
+    '.skyWordList .wordRead{background:#d7f9e7;color:#085336}',
+    '.skyWordList .wordRead i{color:white;border-color:var(--green);background:var(--green)}',
+    '.ghost:has(.wordUnit){width:48px!important;height:48px!important;font-size:26px}'
+  ].join('\n')
+  document.head.append(css)
+
+  // 106쪽 원판. 칸 번호는 왼쪽 위 0부터 아래쪽 마지막 칸 89까지 이어진다.
+  const letters=[
+    "우주놀이터료별새가",
+    "사면관측비교규소과",
+    "은치수별만위치트학",
+    "그리프표데이토숫자",
+    "천추망원밝기주자료",
+    "변화데아터무관찰표",
+    "분석인공지능정보창",
+    "광도측정별유기록표",
+    "우준지도그림모형수",
+    "자진화상변후데이터"
+  ].join('')
+  const solutions={
+    우주:[0,1],밝기:[40,41],위치:[23,24],데이터:[87,88,89],
+    과학자:[17,26,35],비교:[13,14],변화:[45,46],인공지능:[56,57,58,59]
+  }
+  const read={
+    우주:'우주를 찾았어요.',밝기:'밝기를 찾았어요.',위치:'위치를 찾았어요.',데이터:'데이터를 찾았어요.',
+    과학자:'세로로 이어진 과학자를 찾았어요.',비교:'비교를 찾았어요.',변화:'변화를 찾았어요.',인공지능:'인공지능을 찾았어요.'
+  }
+  function segment(a,b){
+    const lo=Math.min(a,b),hi=Math.max(a,b)
+    const step=Math.floor(a/9)===Math.floor(b/9)?1:a%9===b%9?9:0
+    if(!step)return []
+    return Array.from({length:(hi-lo)/step+1},(_,i)=>lo+step*i)
+  }
+  function mount(){
+    const board=area.querySelector('.skyWordGrid')
+    const clean=()=>board.querySelectorAll('.wordTrail').forEach(el=>el.classList.remove('wordTrail'))
+    for(const button of board.querySelectorAll('[data-move]')){
+      button.onpointermove=e=>{
+        if(activeDrag?.b!==button||activeDrag.id!==e.pointerId)return
+        clean()
+        const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.skyWordGrid [data-drop]')
+        if(!target)return
+        for(const i of segment(+button.dataset.id.slice(1),+target.dataset.id.slice(1))){
+          board.querySelector('[data-id="w'+i+'"]').classList.add('wordTrail')
+        }
+      }
+      button.onpointercancel=button.onlostpointercapture=clean
+    }
+  }
+  return (id,start)=>{
+    const words=Object.keys(solutions).filter(w=>solutions[w][0]>=start&&solutions[w][0]<start+45)
+    return {
+      id,mount,
+      title:'낱말의 첫 글자와 끝 글자를 이어요.',
+      help:'한 줄로 끌거나 두 글자를 차례로 눌러요.',
+      view(s){
+        const found=s.found||[]
+        const painted=new Set(found.flatMap(w=>solutions[w]))
+        const tiles=Array.from(letters.slice(start,start+45),(letter,index)=>{
+          const i=start+index
+          const cls=painted.has(i)?'wordFound':s.pick===i?'wordStart':s.wrong?.includes(i)?'wordBad':''
+          return card('w'+i,'<span class="wordUnit">'+letter+'</span>',cls,
+            'data-move data-drop aria-pressed="'+(s.pick===i||painted.has(i))+'" aria-label="'+(Math.floor(i/9)+1)+'줄 '+(i%9+1)+'칸 '+letter+'"')
+        }).join('')
+        const list=words.map(w=>'<li'+(found.includes(w)?' class="wordRead"':'')+'><i aria-hidden="true">'+
+          (found.includes(w)?'✓':'')+'</i><span data-line>'+w+'</span></li>').join('')
+        const heading='<header><span>'+'찾을 낱말'+'</span><span>'+found.length+' / '+words.length+'</span></header>'
+        return wrap('skyWords',wrap('skyWordGrid',tiles)+wrap('sheet skyWordList',heading+'<ol>'+list+'</ol>'))
+      },
+      act(s,key,from){
+        if(s.done)return
+        const a=from?+from.slice(1):s.pick,b=+key.slice(1)
+        s.pick=null
+        s.wrong=null
+        if(a===b)return feedback(s,'고른 글자를 지웠어요. 다시 시작해요.')
+        const found=s.found??=[]
+        if(found.some(w=>solutions[w].includes(b)||solutions[w].includes(a)))
+          return feedback(s,'이미 찾은 글자예요. 다른 낱말을 찾아요.')
+        if(a==null){
+          s.pick=b
+          return feedback(s,'반대쪽 끝 글자를 눌러요. 같은 칸을 누르면 취소돼요.')
+        }
+        book.first[id]??=[a,b]
+        const path=segment(a,b)
+        const word=words.find(w=>solutions[w][0]===path[0]&&solutions[w].at(-1)===path.at(-1))
+        if(!word){
+          s.wrong=path.length?path:[a,b]
+          return feedback(s,path.length?'칠한 글자를 읽어 봐요. 오른쪽 낱말과 같은가요?':'가로나 세로로 곧게 이어요. 두 칸을 다시 골라요.','retry')
+        }
+        found.push(word)
+        s.done=found.length===words.length
+        feedback(s,s.done?'이 글자판의 낱말을 모두 찾았어요.':read[word],'correct')
+      }
+    }
+  }
+})()
+const wordTop=skyWordPage('wordTop',0)
+const wordBottom=skyWordPage('wordBottom',45)
+
+;
+const title='달라진 별을 찾아라!'
+const stars=[[15,15],[34,10],[72,24],[89,30],[20,39],[70,49],[88,56],[10,62],[53,64],[32,71]]
+// 이미 밝던 별도 남겨 새 사진의 밝은 점만으로 답을 고를 수 없게 한다.
+const glow=[0,2,9],steady=[3,4,7]
+function sky(newer,s={},live=false){
+ const mountain='<svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#151a45" d="M0 60L40 35 130 75 176 55 248 76 352 30 400 54V100H0Z"/><path fill="#080f31" d="M0 36L31 45 70 32 122 57 159 68 186 60 212 73 300 57 335 64 400 35V100H0Z"/></svg>'
+ const points=stars.map(([x,y],i)=>{
+  const cls='spark '+(steady.includes(i)||newer&&glow.includes(i)?'glow ':'')+(s.other===i&&!newer?'crossed ':s.got?.includes(i)?'marked ':s.wrong===i?(s.review?'crossed ':'paired '):s.chosen===i&&newer?'cursorStar ':'')+([0,2,6,7,8].includes(i)?'golden':'cold')
+  const style='left:'+x+'%;top:'+y+'%'
+  const mark='<i></i>'
+  return live?card((newer?'star':'base')+i,mark,cls,'style="'+style+'" aria-label="별 '+(i+1)+'"'):wrap(cls,mark,style)
+ }).join('')
+ return wrap('skyStage',mountain+points)
+}
+function pair(s,mode){
+ const match=mode==='pick'&&!s.review&&!s.done
+ const first=match&&s.chosen!=null
+ const label=(v,ready)=>'<span class="skyLabel'+(ready?' activeSky':'')+'">'+v+'</span>'
+ return wrap('split',wrap('stack',label(first?(s.other!=null?'자리가 달라요. 다시 짚어요':'처음 사진에서 같은 자리를 짚어요'):'처음 사진',first)+sky(false,s,first))+
+ wrap('stack',label(match&&!first?'새 사진에서 찾아요':'새 사진',match&&!first)+(mode==='closed'?card('open',icon('star')+'열기','coverSky'):sky(true,s,mode==='pick'))))
+}
+const revealSky={id:'reveal',title:'해나의 새 하늘을 열어요.',help:'같은 곳에서 본 하늘 그림이에요. 수업 예시예요.',
+ view:s=>pair(s,s.done?'shown':'closed'),
+ act(s){s.done=true;feedback(s,'사진이 아주 많아지면 하나씩 보기가 어떨까요?','correct','tryNext')}}
+function markSky(s,n,correct){
+ if(s.done)return
+ const isTen=cur().id==='album'
+ book.first[cur().id]??=n
+ if(!correct.includes(n)){
+   s.wrong=n
+   return feedback(s,isTen?'다른 사진의 같은 자리를 봐요. 더 크게 빛난 별이 있나요?':'두 테두리 안을 비교해요. 별의 밝기가 달라졌나요?','retry')
+ }
+ if(!(s.got??=[]).includes(n))s.got.push(n)
+  s.wrong=null;s.done=s.got.length===3
+ feedback(s,isTen?(s.done?'세 장을 찾았어요. 사진마다 다른 자리가 밝아졌어요.':'더 크게 빛난 별이 있어요. 다른 사진도 봐요.'):(s.done?'세 곳을 찾았어요. 같은 자리의 별이 더 밝아졌어요.':'같은 자리에서 더 밝아졌어요. 다른 별도 찾아요.'),'correct','tryCorrect')
+}
+const compareSky={id:'compare',title:'새 사진에서 더 밝아진 별 세 개를 찾아요.',help:'왼쪽과 같은 자리를 보며 오른쪽의 별을 짚어요.',
+ view:s=>pair(s,'pick'),act(s,id){
+   if(s.done)return
+   const n=+id.slice(4)
+   s.wrong=s.other=null
+   if(id.startsWith('star')){
+     book.first.compare??=n
+     if(s.got?.includes(n)){s.chosen=null;return markSky(s,n,glow)}
+     s.chosen=n
+     return feedback(s,'다른 사진의 같은 자리를 봐요. 더 크게 빛난 별이 있나요?')
+   }
+   if(n!==s.chosen){
+     s.other=n
+     return feedback(s,'다른 사진의 같은 자리를 봐요. 더 크게 빛난 별이 있나요?','retry')
+   }
+   s.chosen=null
+   markSky(s,n,glow)
+ }}
+const album={id:'album',title:'별이 더 밝아진 사진 세 장을 찾아요.',help:'이번에는 별이 아홉 개씩 있어요. 더 크게 빛난 별을 찾아요.',
+ view:s=>grid(5,Array.from({length:10},(_,k)=>card('photo'+(k+1),starCard(k+1)+'<span>'+(k+1)+'번</span>','miniSky '+(s.got?.includes(k+1)?'yes':s.wrong===k+1?'no':''))).join('')),
+ act(s,id){markSky(s,+id.slice(5),[2,8,10])}}
+
+// 흐린 글씨를 쓸 자리만 확인한다. 글자의 뜻과 글씨 모양은 판정하지 않는다.
+function handwriting(id,title,model,after){
+ const step=180
+ const slots=Array.from(model,(ch,i)=>({ch,x:450+(i-model.length/2)*step+8})).filter(v=>v.ch!==' ')
+ const moved=line=>line.some((v,i)=>i>1&&Math.abs(v-line[i%2])>=12)
+ function used(s,x){
+   let left=900,right=0,top=240,bottom=0
+   for(const line of s.ink||[]){
+     if(!moved(line))continue
+     // 칸을 한 번에 가로지른 선과 여백의 점은 제외한다.
+     if(line.some((v,i)=>i%2?v<20||v>220:v<x-12||v>x+176))continue
+     for(let i=0;i<line.length;i+=2){
+       left=Math.min(left,line[i]);right=Math.max(right,line[i])
+       top=Math.min(top,line[i+1]);bottom=Math.max(bottom,line[i+1])
+     }
+   }
+   return right-left>20&&bottom-top>20
+ }
+ const ready=s=>slots.length?slots.every(v=>used(s,v.x)):(s.ink||[]).some(moved)
+ function background(s){
+   if(!slots.length)return '<path d="M35 176H865" stroke="#c6dbed" stroke-dasharray="16 10" stroke-width="3"/>'
+   return slots.map(({ch,x})=>'<rect data-letter="'+ch+'" x="'+x+'" y="38" width="164" height="164" rx="16" stroke="'+(used(s,x)?'#13866a':'#8ca8dd')+'" stroke-width="3" fill="'+(used(s,x)?'#e7faf0':'#f4f9ff')+'"/>'+
+      '<text x="'+(x+82)+'" y="164" fill="#94abd0" stroke="none" text-anchor="middle" font-size="134">'+ch+'</text>').join('')
+ }
+ return {id,title,model,help:'손가락이나 펜으로 써요. 고치려면 한 획씩 지워요.',
+ view:s=>wrap('stack',wrap('split',
+   '<svg class="paper" preserveAspectRatio="none" aria-label="내 글씨" viewBox="0 0 900 240" fill="none" stroke="#243d75" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">'+background(s)+
+   (s.ink||[]).map(line=>'<path d="M'+line.map(Number).join(' ')+'l0 0"/>').join('')+'<path/></svg>'+
+   wrap('stack',card('undo',icon('undo')+'한 획 지우기','',s.ink?.length?'':'disabled')+card('read','내 글 읽기',ready(s)?'picked':'',ready(s)?'':'disabled')),'width:100%;grid-template-columns:1fr 22%')),
+ act(s,key){
+   if(key==='undo'&&s.ink?.length)s.ink.pop()
+   s.done=key==='read'&&ready(s)
+   feedback(s,s.done?after:this.help,s.done?'correct':'')
+ },
+ mount(s){
+   const el=area.querySelector('.paper')
+   let pointer,pts
+   const draw=e=>{
+     if(pointer!==e.pointerId||!el.isConnected)return
+     const v=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse())
+     if(v.x<0||v.x>900||v.y<0||v.y>240)return
+     const x=Math.round(v.x),y=Math.round(v.y)
+     if(pts.at(-2)===x&&pts.at(-1)===y)return
+     pts.push(x,y);el.lastElementChild.setAttribute('d','M'+pts.join(' ')+'l0 0')
+   }
+   el.onpointerdown=e=>{if(!e.isPrimary||e.button||pointer!=null)return;e.preventDefault();el.setPointerCapture(e.pointerId);pointer=e.pointerId;pts=[];draw(e)}
+   el.onpointermove=draw
+   el.onpointerup=el.onlostpointercapture=el.onpointercancel=e=>{
+     if(pointer!==e.pointerId||!el.isConnected)return
+     draw(e);pointer=null
+     if(e.type==='pointerup'&&pts.length){
+       (s.ink??=[]).push(pts);s.done=false
+       const next=slots.find(v=>!used(s,v.x))
+       feedback(s,ready(s)?'다 썼으면 내 글 읽기를 눌러요.':next?'‘'+next.ch+'’ 칸에도 글씨를 써요.':this.help,'',clipsByText.get(title))
+     }
+     paint(false)
+   }
+ }}
+}
+
+function finish(art,summary){
+ return {id:'finish',title:s=>s.done?'오늘의 딱지를 붙였어요!':'딱지를 눌러 붙여요.',help:summary,
+ view:s=>wrap('split',picture(fmt(art,s)), 'grid-template-columns:1.6fr 1fr').replace(/<\/div>$/,wrap('panel',card('badge',icon('star')+(s.done?'참 잘했어요':'내 딱지'),'prize '+(s.done?'yes':''))+'<span>'+summary+'</span>')+'</div>'),
+ act(s){s.done=true;feedback(s,'위에서 내 활동을 다시 볼 수 있어요.','correct','')}}
+}
+
+const choices=['비교','노래','자동차','별의 밝기']
+function missing(id,before,after,ix,why,hint){
+ const line=ix===0?'나는 두 장의 우주 사진을 어떻게 했나요?':'새 우주 사진에서 무엇이 더 밝게 보였나요?'
+ return quiz(id,'빈칸에 들어갈 말을 골라요.',s=>wrap('fillLine',before+'<b class="fillGap">'+(s.done?choices[ix]:'')+'</b>'+after),choices,ix,why,hint,'네 가지 보기에서 찾아요.',clipsByText.get(line))
+}
+const blank1=missing('blank1','나는 두 장의 우주 사진을 ','했어요.',0,'두 사진을 나란히 놓고 비교했어요.','두 장을 놓고 같은 곳과 다른 곳을 살폈지요.')
+const blank2=missing('blank2','새 우주 사진에서 ','가 더 밝게 보이는 곳을 찾았어요.',3,'같은 자리에서 별의 밝기가 달라졌어요.','새 사진에서 무엇이 더 밝아졌는지 떠올려요.')
+const signs=[...'◇●★♡■▲◎▽'],letters=[...'기라별밝달가의요'],secret=[2,6,3,0,5,4,1,7]
+const cipher={id:'cipher',title:'기호표에서 같은 모양을 찾아요.',help:'아래 보라색 칸의 모양을 위에서 눌러요.',
+ view(s){
+  const at=s.at||0
+  const cell=(j,reveal)=>'<i>'+signs[j]+'</i><span>'+(reveal?letters[j]:'　')+'</span>'
+  return wrap('stack',wrap('codeRow',signs.map((_,j)=>card('code'+j,cell(j,true),'codeTile '+(s.wrong===j?'no':''),'aria-label="'+letters[j]+'"')).join(''))+
+   wrap('codeRow',secret.map((j,i)=>wrap('codeTile '+(i===at?'now':i<at?'read':''),cell(j,i<at))).join('')))
+ },
+ act(s,id){
+  if(s.done)return
+  const i=s.at||0,j=+id.slice(4)
+  book.first['cipher'+i]??=j
+  if(j!==secret[i]){s.wrong=j;return feedback(s,'보라색 칸을 봐요. 테두리와 안쪽도 같나요?','retry')}
+  s.wrong=null;s.at=i+1;s.done=s.at===secret.length
+  feedback(s,s.done?'별의 밝기가 달라요. 문장을 다 풀었어요!':'글자가 나타났어요. 다음 모양을 찾아요.','correct','tryCorrect')
+ }}
+const picSet=(...ids)=>wrap('collection',ids.map(id=>starCard(id)).join(''))
+const aboutAI=quiz('fast','인공지능은 많은 사진을 어떻게 살필까요?',()=>picSet(1,2,3,4),['빠르게 비교해요','마음대로 바꿔요'],0,'같은 자리의 빛이 달라졌는지 빠르게 비교해요.','원래 사진을 바꾸면 달라진 곳을 찾을 수 있을까요?')
+const time=quiz('time','해나가 한 장씩 비교하면 시간이 얼마나 걸릴까요?',()=>picSet(5,6,7,8,9,10),['금방 끝나요','오래 걸려요'],1,'사진이 많으면 한 장씩 보는 데 오래 걸려요.','사진이 백 장, 천 장이라면 어떨까요?')
+const line='인공지능은 많은 우주 사진을 빠르게 비교해 별의 밝기가 달라진 곳을 찾는 데 도움을 줘요.'
+const traceOne=handwriting('traceOne','인공지능을 따라 써요.','인공지능','인공지능은 어떤 자료를 비교했나요?')
+const traceTwo=handwriting('traceTwo','우주 사진을 따라 써요.','우주 사진',line)
+function discuss(id,title,help,label,why){
+ return {id,title,help,view:s=>wrap('stack',picture(spaceIcon(label))+card('said','말했어요',s.done?'yes':'')),act(s){s.done=true;feedback(s,why,'correct')}}
+}
+const more=discuss('more','인공지능이 우주를 살필 때 또 어떤 도움을 줄까요?','내 생각을 소리 내어 말해요.','인공지능','달의 모양이 언제 달라지는지도 살펴볼 수 있어요.')
+const phases=['인공위성','우주 사진','인공지능']
+const speech=['인공위성이 우주 사진을 찍어요.','사진과 별의 위치, 밝기를 모아요.','인공지능이 자료를 비교해 달라진 곳을 찾아요.']
+const observe={id:'observe',title:'자료를 모아 어떻게 쓰는지 살펴봐요.',help:'인공위성부터 한 장씩 눌러요.',
+ view:s=>grid(3,phases.map((name,i)=>card('step'+i,spaceIcon(name)+'<span>'+(i+1)+' · '+name+'</span>','illustration '+(i<s.n?'yes':''),i>(s.n||0)?'disabled':'')).join('')),
+ act(s,id){let n=+id.slice(4);s.n=Math.max(s.n||0,n+1);s.done=s.n===3;feedback(s,speech[n],'correct')}}
+const records=['우주 사진','별의 밝기','별의 위치','달 사진','공룡 그림','축구공 사진']
+const dataChoice={id:'data',title:'우주를 살필 자료를 모두 칠해요.',help:'관찰에 도움이 되는 그림을 하나씩 눌러요.',
+ view:s=>grid(3,records.map((v,i)=>card('data'+i,spaceIcon(v)+'<span data-line>'+v+'</span>','illustration colorMe '+(s.mark?.includes(i)?'yes':s.wrong===i?'no':''))).join('')),
+ act(s,id){
+  const n=+id.slice(4)
+  if(s.done)return
+  book.first.data??=n
+  if(n>3){s.wrong=n;return feedback(s,n===4?'공룡이 살던 곳은 어디인가요? 우주를 살필 자료를 찾아요.':'축구공 사진으로 별이나 달을 살필 수 있을까요?','retry')}
+  if(!(s.mark??=[]).includes(n))s.mark.push(n)
+  s.wrong=null;s.done=s.mark.length===4
+  feedback(s,s.done?'네 가지를 칠했어요. 계속 보면 어떤 변화를 찾을까요?':'우주를 살피는 데 도움이 돼요. 다른 자료도 찾아요.','correct','tryCorrect')
+ }}
+const other=discuss('other','우주를 살피려면 또 어떤 자료가 필요할까요?','사진, 그림, 숫자 말고 또 무엇이 있으면 좋을지 말해요.','인공위성','별을 본 날의 날씨를 글로 적어 두는 방법도 있어요.')
+function sample(){
+ const positions=[[38,31],[99,62],[167,34],[214,93],[312,46],[264,155],[64,172],[164,148],[48,109],[230,27],[318,120],[121,118]]
+ return '<svg aria-label="새 하늘 예시" viewBox="0 0 360 200"><rect width="360" height="200" rx="17" fill="#24245e"/>'+positions.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(i<8?10:i<11?7:5)+'" fill="'+(i<8?'#ffde76':i<11?'#a3c9ff':'#798abb')+'"/>').join('')+'</svg>'
+}
+const table={id:'table',title:'새 표에서 가장 많은 별을 짚어요.',help:'별 열두 개를 센 다른 하늘이에요. 밝기마다 몇 개인지 봐요.',say:clipsByText.get('밝음 여덟 개, 보통 세 개, 어두움 한 개예요.'),
+ view:s=>wrap('split',picture(sample())+wrap('stack census',['밝음','보통','어두움'].map((word,i)=>card('row'+i,'<span>'+word+'</span><span>'+[8,3,1][i]+'개</span>',s.done&&i===0?'yes':s.wrong===i?'no':'')).join(''))),
+ act(s,id){if(!s.done){const i=+id.slice(3);decide(s,i===0,i===0?'밝은 별이 여덟 개로 가장 많아요.':'오른쪽의 개수를 비교해요. 가장 큰 수는 무엇일까요?',i)}}}
+const look={id:'look',title:'과학자가 다시 볼 별을 짚어요.',help:'인공지능이 찾은 곳이에요. 새 사진의 동그라미 안을 봐요.',
+ view:s=>pair({review:true,got:[9],wrong:s.wrong},'pick'),
+ act(s,id){if(s.done)return;const i=+id.slice(4);decide(s,i===9,i===9?'이곳의 별이 더 밝아졌어요. 과학자가 두 사진을 다시 살펴요.':'오른쪽 사진에서 동그라미를 찾아요.',i)}}
+const verifyData=quiz('verifyData','우주 사진, 별의 밝기와 위치는 관찰에 도움이 되나요?',()=>wrap('collection',records.slice(0,3).map(v=>spaceIcon(v)).join('')),['○ <span data-line>맞아요</span>','× <span data-line>아니에요</span>'],0,'사진과 밝기, 위치를 함께 보면 달라진 별을 찾을 수 있어요.','처음 사진과 새 사진에서 무엇을 비교했나요?')
+const verifyPerson=quiz('verifyPerson','인공지능이 알려 주면 과학자는 다시 보지 않아도 되나요?',()=>spaceIcon('과학자'),['○ <span data-line>맞아요</span>','× <span data-line>아니에요</span>'],1,'알려 준 곳이 정말 달라졌는지 과학자가 확인해요.','인공지능이 고른 곳이 정말 달라졌는지 누가 살폈나요?')
+const pages=[revealSky,compareSky,blank1,blank2,cipher,album,aboutAI,time,traceOne,traceTwo,more,observe,dataChoice,wordTop,wordBottom,other,table,look,verifyData,verifyPerson,finish(()=>spaceIcon('과학자'),'인공지능이 찾은 곳을 누가 다시 보는지 말해 봐요.')]
+pages.forEach((p,i)=>p.name=['새 하늘','두 사진','빈칸 하나','빈칸 둘','암호','열 사진','비교','걸린 시간','인공지능','우주 사진','더 도울 일','관찰 순서','자료 칠하기','낱말 위','낱말 아래','다른 자료','별 개수','다시 보기','자료 확인','사람 확인','내 딱지'][i])
+
+;
+startLesson()</script><script src="../lesson-ui.js"></script></body></html>

@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>에이랑 아이랑 · 12차시 내 기분을 알아주는 인공지능 친구 · 수업 예시 1판</title>
+<style>/* 강원교육모두체 Bold · 강원특별자치도교육청 https://www.gwe.go.kr/main/content.do?key=m2307211207715 */
+@font-face{font-family:GangwonEduAllBold;src:url('../GangwonEduAllBold.woff') format('woff');font-display:swap}
+:root{
+ --paper:#eaf6ff;--ink:#1c2c58;--blue:#4147bd;--deep:#302f90;--soft:#eaeaff;--line:#7074be;
+ --accent:#64f0e1;--trim:#128780;--cloud:#ccf8f3;--cue:#064c53;
+ --rim:#c6dbed;--shadow:#c7deef;--tile:#f0f5fc;--tag:#243d75;
+ --green:#067662;--size:clamp(50px,8vh,68px);--elev:0 4px 0 var(--shadow);--type:clamp(21px,2.05vw,32px);color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--ink);background:var(--paper);font:400 var(--type)/1.3 GangwonEduAllBold,sans-serif;word-break:keep-all;user-select:none;overscroll-behavior:none}
+button{display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font:inherit;color:inherit;border:0;padding:0;background:none;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible,canvas:focus-visible{outline:4px solid #f28f00;outline-offset:3px}
+button:active:enabled{filter:brightness(.94)}
+button svg{pointer-events:none}
+[hidden]{display:none!important}
+.ico{width:1.18em;height:1.18em;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+#board{height:100vh;height:100dvh;max-width:1840px;margin:auto;display:grid;grid-template-rows:calc(var(--size) + 2vh) 10vh minmax(0,1fr) 15vh;gap:.9vh;padding:1.5vh 4vw .8vh}
+header,footer,.options,#menu{display:flex;align-items:center;gap:clamp(12px,1.4vw,26px)}
+header{position:relative;justify-content:space-between}
+.round,#menu{height:var(--size);border-radius:99px;background:white;box-shadow:var(--elev);color:#284471;border:2px solid #ebe5d6}
+.round{width:var(--size);font-size:calc(var(--size)*.42)}
+#menu{position:absolute;left:50%;transform:translateX(-50%);padding:0 1.7vw;font-size:clamp(20px,2vw,30px);gap:1.2vw}
+#menu .ico{color:var(--blue)}
+#menu .progress{display:flex;gap:.6vw;align-items:center}
+.progress i{width:clamp(13px,1.25vw,22px);aspect-ratio:1;background:#dde3ec;border-radius:50%;display:grid;place-items:center}
+.progress i.on{background:var(--blue);width:clamp(28px,2.7vw,48px);aspect-ratio:2.15;border-radius:40px}
+.progress i.past{background:var(--green)}
+#menu .progress i.past .ico{width:85%;height:85%;color:white;stroke-width:4}
+#task{align-self:center;text-align:center;font-size:clamp(29px,min(3.45vw,5.7vh),54px);letter-spacing:-.02em;line-height:1.25;margin:0;font-weight:400;outline:none;text-wrap:balance}
+#area{position:relative;container-type:size;min-height:0;min-width:0}
+footer{gap:1.2vw;padding:0 .3vw;position:relative}
+#replay{position:relative;height:clamp(64px,13vh,145px);width:clamp(76px,9vw,155px);flex:none}
+#replay img{object-fit:contain;width:100%;height:96%;filter:drop-shadow(0 3px 0 #e3d9c6)}
+#replay span{position:absolute;right:0;bottom:2%;display:grid;place-items:center;width:3.1vw;max-width:44px;min-width:30px;aspect-ratio:1;border:2px solid white;border-radius:50%;background:var(--blue);color:white;font-size:.72em}
+#replay.talking img{animation:nod .65s alternate infinite}
+@keyframes nod{to{rotate:4deg;translate:0 -3px}}
+#tip{position:relative;max-width:64%;border-radius:25px;padding:1.25vh 1.7vw;background:#f1e9d7;color:#4f462f;font-size:clamp(19px,1.92vw,31px);text-wrap:balance;line-height:1.22}
+#tip:before{content:"";position:absolute;left:-9px;top:calc(50% - 10px);width:20px;height:20px;rotate:45deg;background:inherit;border-radius:4px}
+#tip.correct{background:#d7f4e8;color:#05604b}
+#tip.retry{background:#ffebbc;color:#744405}
+#meter{margin-left:auto;display:flex;align-items:center;gap:.5vw}
+#meter .ico{stroke:#d5c7a3;fill:#f1e8cd;width:3.15vw;height:3.15vw;stroke-width:1.6}
+#meter .lit{fill:#ffd343;stroke:#af6d03}
+.blue,.quiet{min-height:var(--size);padding:0 2vw;border-radius:100px;min-width:11vw}
+.blue{background:var(--blue);color:#fff;box-shadow:0 5px 0 #1246ab}
+.quiet{background:#ebeff5}
+#go{flex:none}
+@media(hover:hover){.round:hover,#menu:hover,.quiet:hover{background:#edf5ff}.blue:hover{background:#114fca}}
+#notice{position:absolute;z-index:5;left:11vw;top:1vw;max-width:21vw;background:#ffefc9;color:#663703;border-radius:15px;font-size:clamp(18px,1.5vw,22px);padding:6px 12px;margin:0}
+#rotate{display:none}
+@media(orientation:portrait){#board{display:none}#rotate{height:100dvh;display:grid;place-items:center;padding:6vw}}
+dialog{border:0;border-radius:32px;padding:clamp(20px,3vw,45px);width:min(74vw,940px);max-height:90dvh;background:#fffdf6;color:inherit;text-align:center;box-shadow:0 20px 80px #19274b33}
+dialog::backdrop{background:#101f46aa}
+dialog h2{font-weight:400;font-size:1.35em;margin:0 0 3.6vh}
+#close{position:absolute;right:2vw;top:2vh}
+.places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6vw}
+.places button{position:relative;display:grid;place-items:center;min-height:19vh;align-content:center;gap:1vh;background:#f4edde;border:3px solid transparent;border-radius:25px;font-size:.95em}
+.places button[aria-current=true]{background:#e4efff;border-color:var(--blue)}
+.places button>.ico{position:absolute;top:9px;right:9px;color:var(--green)}
+.places button>svg:first-child{height:9vh;width:10vw}
+.places button:hover{border-color:var(--blue)}
+.promptActions{display:flex;justify-content:center;gap:24px}
+#area.nudge :is(.now,.petal,.answerPair button,.ex-question button,.mv-row:first-child .mv-scene,.mv-tray){animation:bright 1.1s 2}
+#area.nudge .now{outline:4px solid #ffbd35;outline-offset:3px}
+#area.nudge .observed .petal{animation:none}
+@keyframes bright{50%{filter:drop-shadow(0 0 7px #ffc744)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+
+.skies{display:grid;grid-template-columns:1fr 1fr;height:100%;gap:2cqw}
+.night{overflow:hidden;position:relative;border-radius:3cqw;background:linear-gradient(170deg,#111943,#193a74 46%,#466bbe 71%,#b4dcfb 95%);box-shadow:0 6px #e8dfce}
+.horizon{position:absolute;width:100%;height:100%;inset:0}
+.skyName{position:absolute;left:4%;top:5%;background:#ffffff21;border:1px solid #ffffff40;padding:.6vh 1.45vw;border-radius:30px;color:#fff;font-size:clamp(19px,1.8vw,32px)}
+.pin{display:grid;place-items:center;position:absolute;translate:-50% -50%;width:clamp(56px,min(8cqw,22cqh),130px);aspect-ratio:1;border-radius:50%}
+.pin>svg:first-child{width:61%;overflow:visible}
+.pin.bright{color:#ffde51;background:radial-gradient(#ffe67877,transparent 70%)}
+.bright>svg:first-child{filter:drop-shadow(0 0 8px #ffc933a8)}
+.bright>svg:first-child path:first-child{stroke:#fff2a1;stroke-width:4px}
+.pin.dim{color:#c3c9ef;filter:drop-shadow(0 2px 2px #212355)}
+.pin.dim>svg:first-child{width:53%}
+.pin.caught,.pin.same{box-shadow:inset 0 0 0 4px #72ffdf}
+.pin.same{box-shadow:inset 0 0 0 4px white;animation:pairHint .66s 2 alternate}
+.pin>.ico{position:absolute;bottom:-2%;right:-2%;background:#77fde2;padding:4%;width:33%;height:33%;stroke-width:4;stroke:#103750;border-radius:50%}
+@keyframes pairHint{50%{background-color:#ffffff3b}}
+.now .pin:enabled:hover{background-color:#ffffff24}
+#meter .won .ico{fill:#ffcc39;stroke:#b66c02}
+.botany,.petal,.bouquet,.petal>span,.answerPair{display:flex;align-items:center;justify-content:center}
+.botany{height:100%;flex-direction:column;gap:5cqh}
+.bouquet{gap:2.4cqw}
+.petal{flex-direction:column;padding:1.05cqw;border-radius:2.5cqw;background:white;box-shadow:0 5px #e2ddcc;border:3px solid #e5dcc9;gap:2.4cqh;font-size:clamp(20px,2.2cqw,35px)}
+.leafPhoto{width:min(25cqw,67cqh);aspect-ratio:1;background-size:302% 302%;border-radius:1.85cqw}
+.observed .leafPhoto{width:min(23cqw,44cqh)}
+.petal>span{gap:10px}
+.petal .ico{color:var(--blue)}
+.petal.highlight{border-color:var(--blue);box-shadow:0 4px var(--blue)}
+.answerPair{gap:2cqw}
+.answerPair button{background:white;border:3px solid var(--blue);color:var(--blue);padding:0 2vw;min-height:var(--size);border-radius:22px;min-width:24cqw}
+.answerPair button.rightAnswer{background:var(--green);color:white;border-color:var(--green)}
+.answerPair button:disabled:not(.rightAnswer){color:#526077;border-color:#cfd4dd}
+
+
+/* 하늘색 바탕, 조작할 곳은 민트색, 선택과 진행은 보라색 */
+.round,#menu{color:var(--tag);border-color:var(--rim)}
+.progress i:not(.on,.past){background:#aebbd2}
+#tip:not(.retry,.correct){color:var(--cue);background:var(--cloud);box-shadow:inset 0 0 0 2px var(--trim)}
+#tip:not(.retry,.correct)::before{border-left:2px solid var(--trim);border-bottom:2px solid var(--trim)}
+#tip.correct{background:#d4f7de;color:#135230}
+#tip.retry{background:#ffe8a6;color:#6d3900}
+.night{box-shadow:0 5px 0 var(--shadow)}
+.skyName{background:#17214d;border:1px solid #96a7d1}
+.now:has(.pin:enabled){box-shadow:0 0 0 4px var(--accent),0 0 0 6px var(--trim),0 10px 0 var(--shadow)}
+.now:has(.pin:enabled) .skyName{background:var(--accent);color:#112449;border-color:var(--accent)}
+#meter .ico{stroke:#68799c;fill:white}
+#meter .won .ico{stroke:#995306;fill:#ffce40}
+.blue,.ex-jobs button[data-act=finish],:is(.ex-question,.ex-jobs) button[aria-pressed=true]{box-shadow:0 5px 0 var(--deep)}
+.blue:hover{background:var(--deep)}
+dialog{background:white}
+.places button{background:var(--tile)}
+.places button[aria-current=true],.mv-tray[aria-pressed=true]{background:var(--soft);border-color:var(--blue)}
+.places button:hover{border-color:var(--blue)}
+.petal:not(.highlight){border-color:var(--trim);box-shadow:0 4px 0 var(--shadow)}
+.answerPair button:not(:disabled),:is(.ex-question,.ex-jobs) button:not([aria-pressed=true],[data-act=finish]){border-color:var(--blue);color:var(--blue);box-shadow:0 4px 0 var(--shadow)}
+.mv-zone,.mv-slot{border-color:var(--line);color:var(--ink);background:white}
+.mv-zone.mv-hover,.mv-current{background:var(--cloud);border-color:var(--trim);color:var(--cue)}
+.mv-bin.mv-ready .mv-zone{background:var(--cloud);color:var(--cue);border-color:var(--trim)}
+.mv-bin.mv-hover .mv-zone{background:var(--accent);color:#14213e}
+.mv-row:first-child .mv-scene{border-color:var(--trim);box-shadow:0 4px 0 var(--shadow)}
+.mv-placed .mv-tray{background:white}
+.ex-draw:not(.ex-preview) .ex-paper{box-shadow:0 0 0 3px var(--trim),0 6px 0 var(--shadow)}
+.ex-question small{color:var(--tag)}
+
+#board{--size:clamp(50px,9vh,66px)}
+#task{font-size:clamp(25px,min(3.2vw,5.3vh),48px)}
+#area{background:white;border-radius:28px;box-shadow:var(--elev);padding:clamp(12px,2.5vh,24px);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+#replay img{display:none}
+#replay{background:center 0/auto 165% no-repeat; border-radius:45%}
+#replay.talking{box-shadow:0 0 0 3px var(--blue)}
+#replay{overflow:visible}
+#replay span{right:0}
+#go{margin-left:auto}
+#tip{max-width:65%}
+#meter{display:none}
+#back:disabled{opacity:.45}
+#menu{width:max-content;max-width:53vw}
+#menu em{font-style:normal;color:var(--green)}
+#notice{top:14%;left:1%;max-width:none}
+.split,.cols{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(12px,2vw,32px);min-width:0;min-height:0}
+.split{height:100%;grid-template-rows:minmax(0,1fr)}
+.split>*{min-width:0;min-height:0;max-height:100%}
+.stack,.row{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vh,20px);text-align:center;min-height:0}
+.stack{flex-direction:column}
+.row{flex-wrap:wrap}
+.stack>.tile{width:min(100%,420px)}
+.well{background:var(--tile);padding:clamp(12px,2vh,24px);border-radius:20px}
+.tile,select,input,textarea{border:3px solid var(--trim);background:#fff;border-radius:18px;padding:6px 16px;min-height:var(--size);color:var(--ink);font:inherit;max-width:100%;box-shadow:0 3px var(--shadow)}
+select,input,textarea{user-select:text;resize:none}
+.tile:enabled:active,.tile.on,.tile[aria-pressed=true]{background:var(--soft);border-color:var(--blue);color:var(--deep)}
+.tile.ok,.ok{background:#d4f7de;border-color:var(--green);color:#105133}
+.tile.no{background:#fff0c0;border-color:#c07108}
+.tile:disabled:not(.ok,.no,.on){background:var(--tile);border-color:var(--rim)}
+.big{font-size:clamp(28px,3vw,48px);line-height:1.23}
+.small{font-size:clamp(18px,1.75vw,29px)}
+.art{width:100%;height:100%;min-height:0;object-fit:contain;border-radius:16px;pointer-events:none}
+.photo{border-radius:18px;overflow:hidden;display:block;height:100%;width:100%;min-height:0;padding:0}
+.photo img{display:block}
+.badge{display:inline-block;background:var(--cloud);color:var(--cue);border-radius:24px;padding:4px 14px}
+#popup .row{padding:8px}
+#popup .tile{min-width:142px}
+#tip.repeat{box-shadow:inset 0 0 0 3px var(--blue)}
+.paper{touch-action:none;background:#fff;box-shadow:inset 0 0 0 3px var(--trim);border-radius:18px;width:100%;height:100%;min-height:0}
+.grip{touch-action:none}
+.over{outline:4px solid var(--blue)}
+@media(max-height:500px){#board{height:520px}body{overflow:auto}}
+.grip{z-index:2}
+#seal{min-height:clamp(120px,26vh,250px);aspect-ratio:1;width:auto;border-radius:50%;flex-direction:column}
+#seal .ico{width:2em;height:2em;fill:#ffcf51;stroke:#985409}
+textarea{width:96%;padding:14px}
+
+.face{width:100%;height:clamp(146px,36vh,400px);display:block}
+.mine{max-width:100%;max-height:30vh;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap}
+.songFaces{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%}
+.songFaces .tile{padding:8px;height:min(33vh,20vw);min-width:0}
+.songFaces .art{display:block}
+[data-scene=toy] .stack{gap:8px}
+[data-scene^=link] .face{height:22vh}
+[data-scene^=link] .grip{height:clamp(48px,8.6vh,64px);min-height:48px;font-size:clamp(19px,1.8vw,30px);padding:3px 10px}
+[data-scene^=link] .stack{gap:clamp(8px,1.3vh,15px)}
+[data-scene^=link] .well{padding:10px}
+[data-scene=learn] .stack{height:100%}
+[data-scene=learn] .photo{min-height:0}
+.faces{display:grid;grid-template-columns:repeat(3,1fr);width:100%;place-items:center;gap:6px}
+.faces svg{width:100%;height:clamp(60px,11vh,122px)}
+[data-scene=end] .mine{max-height:19vh;line-height:1.22;white-space:normal}
+[data-scene=end] .stack{gap:7px}
+[data-scene=end] .faces svg{height:10vh}
+[data-scene=q2] .face{height:28vh}
+
+.ink{height:clamp(48px,8vh,66px);width:clamp(48px,8vh,66px);padding:0;border:none;color:white;border-radius:50%}
+.ink[data-a=undo]{background:var(--cloud);color:var(--cue)}
+.differentFace .face{height:clamp(108px,24vh,300px)}
+.differentFace [aria-pressed]{min-width:clamp(142px,16vw,240px);padding:4px 8px}
+.differentFace [aria-pressed] svg{width:1em;height:1em;vertical-align:middle}
+.pointedFace{font-size:clamp(18px,1.8vw,28px);line-height:1.2;color:var(--deep)}
+.padSlot{width:100%;height:100%;min-width:0;min-height:0;display:grid;place-items:center;container-type:size}
+.padSlot #pad{display:block;width:100%;height:auto;max-height:100%;aspect-ratio:4/3;border-radius:6px}
+@supports (width:1cqw){
+  .padSlot #pad{width:min(100cqw,133.3333cqh);height:min(100cqh,75cqw)}
+}
+</style><link rel="stylesheet" href="../lesson-ui.css"></head>
+<body>
+<main id="board">
+  <header>
+    <button class="round" id="back" aria-label="이전 활동"></button>
+    <button id="menu" aria-label="활동 고르기" aria-haspopup="dialog"></button>
+    <div class="options">
+      <button id="reset" class="round" aria-label="이 차시 처음부터 하기"></button>
+      <button id="audio" class="round" aria-label="소리 끄기" aria-pressed="false"></button>
+    </div>
+  </header>
+  <h1 id="task" tabindex="-1"></h1>
+  <section id="area" aria-labelledby="task"></section>
+  <footer>
+    <button id="replay" aria-label="에이의 안내 다시 듣기"><img src="../media/v1-190d9634998175df5b7067fc.webp" alt=""><span></span></button>
+    <div id="tip" role="status"></div>
+    <div id="meter"></div>
+    <button id="go" class="blue" hidden></button>
+  </footer>
+</main>
+<p id="notice" role="alert" hidden></p>
+<dialog id="popup" aria-labelledby="dialogName"></dialog>
+<div id="rotate">태블릿을 가로로 돌려 주세요.</div>
+<script src="../records.js"></script><script src="../lesson-store.js" data-lesson="12"></script><script>// 원본 실행 전, 연습 창에만 일회용 저장소와 선택한 활동의 시작 위치를 준다.
+;(()=>{
+ const args=new URLSearchParams(location.search)
+ const practice=args.has('practice')||location.pathname.includes('/home/practice/')
+ const n=typeof skyStore==='undefined'?Number(args.get('lesson')):skyStore.n
+ const i=Number(args.get('practice'))||0
+ const ids=['hello','try','ask','cats','draw','finish']
+ const state=n===1?{id:ids[i],states:{}}:
+   n<=5?{pos:i,limit:i,first:{},answers:{}}:
+   n<=9?{at:i,first:{},answers:{}}:
+   n<=13?{i,seen:i,work:{}}:
+   n<=17?{idx:i,states:{}}:
+   n<=21?{at:i,first:{},states:{}}:{index:i,book:{}}
+ if(!practice){window.skyInitial=state;return}
+ state.muted=args.get('silent')==='1'
+ const prefix='sky'+String(n).padStart(2,'0')
+ const store=new Map([[prefix+'-v1',JSON.stringify(state)]])
+ let first=i,furthest=i,current=state
+ const position=d=>n===1?ids.indexOf(d.id):d.pos??d.at??d.i??d.idx??d.index
+ function save(k,value){
+   store.set(k,String(value))
+   if(k!==prefix+'-v1')return
+   current=JSON.parse(value)
+   const at=position(current)
+   if(first>0&&at===0)first=furthest=0 // 차시 처음부터 다시 한 경우
+   furthest=Math.max(furthest,at)
+ }
+ Object.defineProperty(window,'localStorage',{value:{
+   getItem:k=>store.get(k)??null,setItem:save,
+   removeItem:k=>store.delete(k),clear:()=>store.clear()
+ }})
+ window.skyPractice={n,i}
+ window.addEventListener('storage',e=>e.stopImmediatePropagation(),true)
+ if(!i)return
+ // 앞선 작품이 없는 장면으로 역행하지 않는다. 1차시 활동 내부의 이전 단계는 유지한다.
+ document.addEventListener('click',e=>{
+   if(!first||!e.target.closest('#back')||position(current)!==first)return
+   if(n===1){
+     const s=current.states[current.id]||{}
+     if(current.reading||s.n||s.page==='quiz'||s.step||s.compare)return
+   }
+   e.stopImmediatePropagation()
+   e.preventDefault()
+   if(window!==parent)parent.postMessage(prefix+'-practice-list','*')
+ },true)
+ // 차시의 원래 목록에서 이번에 실제 방문한 범위만 이동할 수 있게 한다.
+ document.addEventListener('DOMContentLoaded',()=>{
+   const selectors=n===1?'[data-open]':n<=5?'[data-jump]':n<=9?'.choices [data-act]':
+     n<=13?'[data-a^="at"]':n>=18&&n<=21?'[data-id]':'#jump option'
+   for(const dialog of document.querySelectorAll('dialog')){
+     new MutationObserver(()=>{
+       if(!first||!dialog.open)return
+       for(const el of dialog.querySelectorAll(selectors)){
+         const d=el.dataset
+         const at=n===1?ids.indexOf(d.open):Number(d.jump??d.act??d.a?.slice(2)??d.id??el.value)
+         if(!Number.isInteger(at))continue
+         // 2~13차시는 답을 고쳐 지운 뒤의 잠금도 지킨다.
+         el.disabled=at<first||at>furthest||(n>=2&&n<=13&&el.disabled)
+       }
+     }).observe(dialog,{childList:true,subtree:true,attributeFilter:['open']})
+   }
+ })
+})()
+
+</script><script>"use strict";
+const {id,audio,images,scripts}={"id":"sky12","audio":{"tryWrong":"../media/v1-e3c37052cb82824eeeeede71.mp3","tryCorrect":"../media/v1-f65a5eecc4573f95e2769552.mp3","retry":"../media/v1-00739f11fff74017ab881cd4.mp3","finishNow":"../media/v1-183a5db2ab76a85173627901.mp3","welcome":"../media/v1-5f44b91be74e66c7ba751852.mp3","h15":"../media/v1-d6ff89e284e2b54356ffd6c5.mp3","askWhen":"../media/v1-7e7528cdaa0f634047c8a941.mp3","tyGood1":"../media/v1-fbef5863aeafa91b166c802c.mp3","tryChoice":"../media/v1-025174ec608cc47b118660a1.mp3","tryNext":"../media/v1-8eacb1b953a2acb09d1ba9b4.mp3","new_look":"../media/v1-7463a0c5739edcac6790254d.mp3","new_eyes":"../media/v1-f52305c48ae2fe55eb437401.mp3","new_mouth":"../media/v1-bc67e3fbe8146cfb41ae7807.mp3","new_whole":"../media/v1-f3a565831e005427c7a9f17a.mp3","new_hint":"../media/v1-1a6606d0f64adee4a8b40c73.mp3","new_ask":"../media/v1-87cd6d182af5456995d021da.mp3","new_check":"../media/v1-d2a3fd7c71e4988da753d544.mp3","new_real":"../media/v1-63202d09c21bb59bfb285abb.mp3","new_compare":"../media/v1-740256adf38355806da1568f.mp3","new_intro":"../media/v1-1953977f52a40b819d071905.mp3","new_start":"../media/v1-872741aeaa700e5a787e24e7.mp3","new_make":"../media/v1-012aa4a459800fac69678d26.mp3","new_line3280145408":"../media/v1-a997b8ecf6f69a9ec97703cb.mp3","new_line2702427215":"../media/v1-eb7ac98561669ffd5036a2cf.mp3","new_line3743675413":"../media/v1-8b41360cdbab5c27b65af016.mp3","new_line383438000":"../media/v1-6c133d13e1fa6df371596bf8.mp3","new_line4092452792":"../media/v1-4d558d213ee3bbba7e06619e.mp3","new_line4129213768":"../media/v1-b762b9c65a9f91f35e09d879.mp3","new_line1032428872":"../media/v1-66e04d9cefb89d24cbf36ea0.mp3","new_line1985847386":"../media/v1-c874c70f201476f603128f7a.mp3","new_line3051490176":"../media/v1-17988564e1104a78106e591e.mp3","new_line1442176987":"../media/v1-4f5a53696704503ddf61dc95.mp3","new_line2081025730":"../media/v1-635b8a35eb26231fa70129ce.mp3","new_line1471628109":"../media/v1-346a0253a923879cf7ee4813.mp3","new_line96226541":"../media/v1-667a0763449013a3ebb24143.mp3","new_line835445987":"../media/v1-bc7fcfec408b6b2f6c99cc36.mp3","new_line2107861873":"../media/v1-8be36bd26729097ae4f7bba9.mp3","new_line4216424973":"../media/v1-17aa1478e6550116cc7b0775.mp3","new_line2593369175":"../media/v1-ae2e4fd96d3b4279843baa80.mp3","new_line2975312892":"../media/v1-18d4e88f7f2eaee34713fffe.mp3","new_line2497592069":"../media/v1-edab5fe8103f1727846a904d.mp3","new_line2579773707":"../media/v1-cf2befbb490f05f67c8cb609.mp3","new_line3007715189":"../media/v1-e4b6b24c2797b412a8529648.mp3","new_line4257153304":"../media/v1-9ab1a89f7493c80ce7124004.mp3","new_line3569119855":"../media/v1-c6ecadd58cbfd0ec3effcb78.mp3","new_line2690995556":"../media/v1-02fca7fab73fd5fcff6afbec.mp3","new_line3016149186":"../media/v1-aff0579e58a02f8db4cef42e.mp3","new_line2693635139":"../media/v1-193f6aded684047d2802b053.mp3","new_line3184264356":"../media/v1-a2b0199c0ad6bf2d764312ab.mp3","new_line4229956187":"../media/v1-38e495eadaf66b9c1963a990.mp3","new_line3985169783":"../media/v1-591097eccfb6c8fd0e7d4003.mp3","new_line1571161782":"../media/v1-3557ef19518e669321953b4f.mp3","new_line1858750730":"../media/v1-a7786f8e226ba5048d22a582.mp3","new_line2238408609":"../media/v1-1b99000c1e3673d5de64c587.mp3","new_line2228044773":"../media/v1-8958c0975ce44671fbab12a4.mp3","new_line2986845738":"../media/v1-c7084ce843919aeb6e88d1a5.mp3","new_line1945163420":"../media/v1-e322e4377434757364b3d043.mp3","new_line3924942321":"../media/v1-930bbd52d3313fad6312104a.mp3","new_line4114117136":"../media/v1-bd61dd8a6c8a951f7664de9a.mp3","new_line1113182299":"../media/v1-eb6ece0412cb15361424eee0.mp3","new_line898286732":"../media/v1-76bef61e97f67758978bcc16.mp3","new_line2847534531":"../media/v1-f128224e7ed57c5003d35658.mp3","new_line518811297":"../media/v1-8a18173be44b46ff023d0fb3.mp3","new_line2778026205":"../media/v1-ea526746a27158358788096a.mp3","new_line3869456305":"../media/v1-fc6a4ad8446347cdb9123ccb.mp3","new_line2032445899":"../media/v1-21158a50f66636c59c551fc7.mp3","new_line3310180363":"../media/v1-b42fcf9ac4a8932107fa504b.mp3","new_line1556761473":"../media/v1-5df77443808ad6f730814ff6.mp3","new_line1193798362":"../media/v1-e5b4b7a08269339be27319a9.mp3","new_line3765357928":"../media/v1-990c34d6372585fa78dced90.mp3","new_line692618200":"../media/v1-b900b20614d6cd4d77346153.mp3","new_line4005721486":"../media/v1-4fdabc6e746fbb19551477ca.mp3","new_line3772662608":"../media/v1-196e630f065df033f7c874d6.mp3","new_line1843126164":"../media/v1-6c22b7ebf4d3e503aec23b57.mp3","new_line495643049":"../media/v1-588bd99a083fac8a034e52d6.mp3","new_line2970746987":"../media/v1-dc437a7ebbf237847d7dba97.mp3","new_line2765519028":"../media/v1-b0d057ae204888b7df2314d1.mp3","new_line1811523277":"../media/v1-681c3224f538edd6dfbf95b5.mp3","new_line616896435":"../media/v1-b4969fa53450eecbbfe58049.mp3","new_line2964199315":"../media/v1-ecee1aa3a40124005584677c.mp3","new_line1287438472":"../media/v1-22c86c6365469f88ff4fc595.mp3","new_line3969780211":"../media/v1-12fde0b5a2b26ab70e6fe133.mp3","new_line2054951357":"../media/v1-f5ecb47d9d62866be4061243.mp3","new_line3976966040":"../media/v1-2e8d236d085d787b9938a470.mp3","new_line2798811506":"../media/v1-c0da2537b12a33cde10fe412.mp3","new_line3377855457":"../media/v1-9ff17bcb6bb387f32eeb97da.mp3","new_line3077033617":"../media/v1-6f70cf493690da3e1feff218.mp3","new_line4211265161":"../media/v1-1defeb3245ec9fef974ab52b.mp3","new_line4054783022":"../media/v1-eaac1d0f27f24cb360140bb0.mp3","new_line1602141718":"../media/v1-eb41d43f018ef754abb3400d.mp3","new_line3924432036":"../media/v1-50b6de5d8047e99feb5c2639.mp3","new_line1828005619":"../media/v1-d0316dd128e6252c8b502e7e.mp3","new_line668676789":"../media/v1-20cda83394b1411887cb7557.mp3","new_line681272284":"../media/v1-a6ff12a14ca8ad51b53bf367.mp3","new_line2576934330":"../media/v1-35b37aeda77f6d0e09d4e2d0.mp3","new_line3345100952":"../media/v1-56050c807d574ed3a2d581c6.mp3"},"images":{"angry":"../media/v1-1e8bdb243f7873f3341a0bd3.webp","bright":"../media/v1-f050baac5dee08561d786c6b.webp","happy":"../media/v1-9d4e224d6219085532958dff.webp","sad":"../media/v1-65322627699ea4592fe8fd1a.webp","toy":"../media/v1-2063539d97159b04b2cf55a8.webp"},"scripts":{"tryWrong":"다시 생각해 봐요.","tryCorrect":"맞았어요!","retry":"다시 생각해 보고 내 답을 골라요.","finishNow":"인공지능 친구와 만났어요! 내가 가장 잘 기억하는 장면을 이야기해 봐요.","welcome":"안녕! 우리는 너를 도와줄 인공지능 친구야.","h15":"맞으면 동그라미, 아니면 가위표를 골라요.","askWhen":"언제 그 도움이 필요할까요? 내 생각을 말해 봐요.","tyGood1":"슬픈 목소리를 흉내 내도 진짜 슬픔을 느끼지는 않아요.","tryChoice":"네, 또는 아니요를 골라요.","tryNext":"이제 문제를 풀어 볼까요?","new_look":"입만 보기를 눌러요.","new_eyes":"얼굴 전체를 살펴봐요.","new_mouth":"입꼬리가 올라갔어요. 행복해 보여요.","new_whole":"웃는 입과 눈물이 함께 보여요.","new_hint":"입만 볼 때와 눈까지 볼 때가 달라요.","new_ask":"마음을 알려면 어떻게 할까요?","new_check":"친구의 말을 눌러 읽어 봐요.","new_real":"내가 아끼던 인형을 다시 찾아서 기뻐. 눈물도 났어.","new_compare":"얼굴만 보고 속마음을 정할 수는 없어요.","new_intro":"태풍이의 로봇을 눌러요.","new_start":"표정을 따라 해 봐요.","new_make":"슬픈 친구에게 해 줄 말을 써요.","new_line3280145408":"표정과 친구의 말을 견주어 봐요.","new_line2702427215":"표정만 믿어요.","new_line3743675413":"직접 물어봐요.","new_line383438000":"어디를 살펴볼까요?","new_line4092452792":"촬영하지 않아요. 얼굴 그림을 살펴봐요.","new_line4129213768":"태풍이의 얼굴을 견주어 봐요.","new_line1032428872":"슬퍼 보여. 무슨 일 있어?","new_line1985847386":"아이가 신나는 노래를 들려주니 태풍이 얼굴이 환해졌어요.","new_line3051490176":"아끼던 로봇 장난감이 망가졌어.","new_line1442176987":"아이는 태풍이의 어디를 보았을까요?","new_line2081025730":"아이는 태풍이를 어떻게 위로했나요?","new_line1471628109":"기분 좋아지는 음악을 틀어 줄게.","new_line96226541":"내가 옆에 있어 줄게.","new_line835445987":"심심하다면 산책을 갈까?","new_line2107861873":"밝게 웃으니 보기 좋아!","new_line4216424973":"후 하고 숨을 크게 내쉬어 봐.","new_line2593369175":"로봇이 망가져서 슬퍼.","new_line2975312892":"태풍이에게 들려준 노래를 떠올려요.","new_line2497592069":"혼자 있으니 무서워.","new_line2579773707":"혼자 있지 않도록 해 줄까요?","new_line3007715189":"할 일이 없어 심심해.","new_line4257153304":"얼굴만 보고 심심하다고 정할 수는 없어요. 친구의 말을 봐요.","new_line3569119855":"좋아하는 놀이를 해서 행복해!","new_line2690995556":"활짝 웃는 모습을 보고 할 말을 찾아요.","new_line3016149186":"속에서 화가 나.","new_line2693635139":"후 하고 바람을 불듯이 해 볼까요?","new_line3184264356":"얼굴에서 무엇을 보았는지 써요.","new_line4229956187":"표정을 그릴 때 어디를 다르게 그렸나요?","new_line3985169783":"나는 눈 모양과 입꼬리를 보았어요.","new_line1571161782":"친구의 말에 어울리는 답을 이어요.","new_line1858750730":"이렇게 말할 수도 있어요. 다른 위로도 생각해 봐요.","new_line2238408609":"속상한 친구를 위로한 일은 무엇인가요?","new_line2228044773":"마음을 듣고 따뜻한 말을 건넸어요.","new_line2986845738":"슬픈 친구에게 어떤 말을 건넬까요?","new_line1945163420":"나만의 인공지능 친구에게 어떤 말을 가르쳐 줄까요?","new_line3924942321":"위로하는 말을 여기에 써요.","new_line4114117136":"많이 속상했지? 내가 옆에 있을게.","new_line1113182299":"내가 만든 친구를 눌러요.","new_line898286732":"어떤 말을 할까요?","new_line2847534531":"이전으로 가서 다시 고쳐도 돼요.","new_line518811297":"어떤 마음으로 이 말을 골랐는지 소개해요.","new_line2778026205":"두 표정을 하나씩 눌러 봐요.","new_line3869456305":"환하게 웃는구나!","new_line2032445899":"화났구나. 후 하고 숨을 쉬어 봐.","new_line3310180363":"사람들에게 배운 말로 위로할 수 있어요.","new_line1556761473":"속상할 때는 가족, 친구, 선생님께 이야기해요.","new_line1193798362":"다른 표정도 눌러요.","new_line3765357928":"이 말이 맞나요?","new_line692618200":"많은 표정과 따뜻한 말을 배운 인공지능은 위로와 응원의 말을 할 수 있어요.","new_line4005721486":"사람들이 알려 준 따뜻한 말을 배웠어요.","new_line3772662608":"내가 만든 친구에게 어떤 말을 알려 줬나요?","new_line1843126164":"로봇이 정말 슬퍼서 한 말일까요?","new_line495643049":"로봇이 “힘내세요.”라고 했어요.","new_line2970746987":"위로할 수 있어도 사람처럼 진짜 슬픔을 느끼지는 않아요.","new_line2765519028":"따뜻한 말을 배운 것과 슬픔을 느끼는 것은 같을까요?","new_line1811523277":"무엇이 달라졌나요?","new_line616896435":"그림을 누르면 이야기가 이어져요.","new_line2964199315":"내 생각을 먼저 써요. 이름이나 전화번호는 쓰지 않아요.","new_line1287438472":"내 글과 견주어 보고 고쳐도 좋아요.","new_line3969780211":"도움말을 끌거나, 도움말과 이을 자리를 차례로 눌러요.","new_line2054951357":"오른쪽 이을 자리에 놓아요.","new_line3976966040":"왼쪽에서 먼저 골라요.","new_line2798811506":"인공지능 친구와 만났어요!","new_line3377855457":"만남 딱지를 붙여요.","new_line3077033617":"오늘 기억에 남은 장면을 떠올려요.","new_line4211265161":"표정 놀이를 시작해요.","new_line4054783022":"내가 따라 한 표정과 비슷한가요?","new_line1602141718":"눈과 입을 직접 그려요.","new_line3924432036":"실제 카메라는 어른과 함께 써요. 여기서는 촬영하지 않아요.","new_line1828005619":"표정을 지어 본 뒤 짐작을 열어 봐요.","new_line668676789":"친구의 실제 마음은 친구에게 물어봐요.","new_line681272284":"색을 바꾸거나 한 획씩 되돌릴 수 있어요.","new_line2576934330":"그림 속 표정을 보고 짐작했어요.","new_line3345100952":"나는 어떤 얼굴이 될까요?"}};
+'use strict'
+const $ = id => document.getElementById(id)
+
+const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))
+const paths = {
+  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+  record:'M8 5H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3 M8 3h8v4H8z M8 14l3 3 5-6',
+  right:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',close:'M6 6l12 12M6 18 18 6',
+  sound:'M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6M19 5q7 7 0 14',
+  star:'M12 2l3.3 6.4 7 1-5.1 5 1.2 7L12 18l-6.4 3.4 1.2-7-5.1-5 7-1Z',
+  check:'M4 12l5 5L20 6', play:'M7 4l12 8-12 8z', home:'M2 11l10-9 10 9M5 9v12h14V9M10 21v-7h4v7',
+  print:'M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11h1',
+  reset:'M4 4v6h6M4 10a8.3 8.3 0 1 1 .5 6'
+}
+function icon(k) {
+  return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`
+}
+paths.mute='M3 9h4l5-4v14l-5-4H3z M16 9l6 6m0-6-6 6'
+paths.grid='M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'
+paths.undo='M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3'
+
+const key=id+'-v1',area=$('area'),pop=$('popup'),speaker=new Audio()
+const fresh=()=>({i:0,seen:0,work:{},muted:false})
+let book=fresh(),s,screen,epoch=0,lastStep=-1000,drag=null
+// 같은 skyNN-v1의 다른 탭이 먼저 저장했다면 그 답과 작품이 우선이다.
+let saved
+function readBook(raw){
+  if(raw==null)return fresh()
+  const data=JSON.parse(raw)
+  if(!data?.work||!Number.isInteger(data.i)||!steps[data.i])throw Error('저장 기록')
+  return data
+}
+function save(soundOnly=false){
+  try{
+    const raw=skyStore.getItem(key)
+    if(raw!==saved){
+      const latest=readBook(raw),prior=readBook(saved)
+      const desired=book.muted
+      // 소리만 바뀌었다면 이 탭의 새 답을 살리고 소리 설정만 합친다.
+      prior.muted=latest.muted
+      if(JSON.stringify(prior)!==JSON.stringify(latest)){
+        book=latest
+        saved=raw
+        if(soundOnly)book.muted=desired
+        render(soundOnly&&!desired)
+        if(!soundOnly)$('tip').textContent='다른 창에 저장한 곳에서 이어서 해요.'
+        return false
+      }
+      if(!soundOnly&&latest.muted!==book.muted){
+        book.muted=latest.muted
+        paintSound()
+        if(book.muted)stop()
+      }
+    }
+    const value=JSON.stringify(book)
+    if(value!==raw)skyStore.setItem(key,value)
+    saved=value
+    $('notice').hidden=true
+  }catch{
+    $('notice').textContent='저장이 안 돼요. 이 창에서 계속해요.'
+    $('notice').hidden=false
+  }
+  return true
+}
+function paintSound(){
+  $('audio').innerHTML=$('replay').querySelector('span').innerHTML=icon(book.muted?'mute':'sound')
+  $('audio').setAttribute('aria-pressed',book.muted)
+  $('audio').ariaLabel=book.muted?'소리 켜기':'소리 끄기'
+}
+function stop(){
+  ++epoch;speaker.pause()
+  $('replay').classList.remove('talking')
+}
+function speak(names){
+  stop()
+  const queue=[names].flat().filter(x=>audio[x])
+  if(book.muted||!queue.length)return
+  const t=epoch
+  const fail=()=>{if(epoch===t){stop();$('tip').textContent='소리가 안 나요. 에이를 다시 눌러요.'}}
+  function play(){
+    if(t!==epoch)return
+    if(!queue.length){stop();return}
+    const line=queue.shift()
+    speaker.src=audio[line]
+    speaker.onended=play;speaker.onerror=fail
+    $('replay').classList.add('talking')
+    speaker.play().catch(fail)
+  }
+  play()
+}
+const btn=(action,text,cls='',more='')=>'<button class="tile '+cls+'" data-a="'+esc(action)+'" '+more+'>'+text+'</button>'
+const pic=(name,alt='')=>'<img class="art" draggable="false" src="'+images[name]+'" alt="'+esc(alt)+'">'
+const div=(cls,html)=>'<div class="'+cls+'">'+html+'</div>'
+const stack=(...xs)=>div('stack',xs.join('')),row=(...xs)=>div('row',xs.join('')),split=(a,b)=>div('split',a+b)
+const label=x=>div('badge small',x),large=x=>div('big',x)
+const answer=(key,value)=>{(s.first??={})[key]??=value}
+const msg=(text,kind='',clip='')=>{s.msg={text,kind,clip}}
+const wrong=(text,clip='tryWrong')=>msg(text,'retry',clip)
+const right=(text,clip='tryCorrect')=>msg(text,'correct',clip)
+function question(title,art,opts,correct,yes,hint,voice='',goodClip='tryCorrect'){
+  return ()=>{
+    const body=stack(...opts.map((opt,i)=>btn('pick'+i,opt,s.solved&&i===correct?'ok':s.pick===i?'no':'',s.solved?'disabled':'')))
+    return {title,html:art?split(typeof art==='function'?art():art,body):body,done:s.solved,voice,
+      act(a){
+        if(!a.startsWith('pick')||s.solved)return
+        const i=Number(a.slice(4));answer('choice',i);s.pick=i
+        if(i===correct){s.solved=true;right(yes,goodClip)}else wrong(hint)
+      }}
+  }
+}
+function guide(){
+  const clip=s.msg?.clip||screen.voice||(screen.done?'tryCorrect':null)
+  $('tip').textContent=s.msg?.text||screen.tip||scripts[clip]||'수업용 예시예요. 그림과 글을 살펴봐요.'
+  $('tip').className=s.msg?.kind||''
+  const lookup=text=>Object.keys(scripts).find(k=>scripts[k]===text)
+  const prompt=lookup(screen.title)
+  const materials=[...area.querySelectorAll('.big,.small,.well:not(.mine),.reading,.tile:not([data-ink]),textarea')].map(el=>lookup(el.placeholder||el.textContent.trim())).filter(Boolean)
+  const first=lookup(s.msg?.text)
+  if(s.msg?.direct)return s.msg.direct
+  if(s.msg?.kind==='retry')return first||clip
+  const lines=[...(screen.narrate||[]).map(lookup),...(screen.narrate?.length?[]:materials)]
+  const ordered=s.msg?[...(s.msg.kind==='correct'&&!screen.narrate?.length?[]:lines),first||clip||prompt]:[prompt,...lines,lookup(screen.tip)]
+  const q=[...new Set(ordered.filter(Boolean))]
+  return q.length?q:clip
+}
+function render(talk=false,soundOnly=false){
+  stop();drag=null
+  const [group,name,scene]=steps[book.i]
+  s=book.work[name]??={}
+  screen=scene()
+  if(!screen.done)book.seen=book.i
+  $('menu').innerHTML=icon('grid')+esc(group)+' <em>'+(book.i+1)+' / '+steps.length+'</em>'
+  $('back').disabled=book.i===0
+  paintSound()
+  $('task').textContent=screen.title
+  area.dataset.scene=name
+  area.innerHTML=screen.html
+  $('go').hidden=!(screen.done&&book.i+1<steps.length)
+  $('go').innerHTML=(screen.next||'다음')+icon('right')
+  screen.mount?.()
+  const clip=guide()
+  if(save(soundOnly)&&talk)speak(clip)
+}
+function move(i){
+  if(i<0||i>=steps.length)return
+  book.i=i;book.seen=Math.max(book.seen,i);render(true);$('task').focus()
+}
+function doAct(action){
+  screen.act?.(action)
+  render(true)
+}
+function dialog(title,html){
+  stop()
+  pop.innerHTML='<h2 id="dialogName">'+title+'</h2>'+html
+  pop.showModal()
+}
+function start(){
+  $('replay').style.backgroundImage='url("'+$('replay').querySelector('img').src+'")'
+  try{const raw=skyStore.getItem(key);book=readBook(raw);saved=raw}catch{}
+  $('back').innerHTML=icon('back');$('reset').innerHTML=icon('reset')
+  $('back').onclick=()=>move(book.i-1)
+  $('go').onclick=()=>{
+    if(!screen.done||performance.now()-lastStep<120)return
+    lastStep=performance.now();move(book.i+1)
+  }
+  $('menu').onclick=()=>dialog('다시 볼 활동을 골라요',row(...steps.map(([g],i)=>i&&g===steps[i-1][0]?'':btn('at'+i,g,'',book.seen<i?'disabled':'')),btn('resume','이어서 하기'),btn('info','제작 정보')))
+  $('reset').onclick=()=>dialog('이 수업의 기록을 모두 지울까요?',row(btn('cancel','취소','on','id="cancel"'),btn('clear','지우고 처음부터')))
+  pop.onclick=e=>{
+    const a=e.target.closest('[data-a]')?.dataset.a
+    if(!a&&e.target!==pop)return
+    if(a==='info'){pop.innerHTML='<h2 id="dialogName">제작 정보</h2>'+stack('이 콘텐츠의 음성은 인공지능 가상 연기자 서비스 타입캐스트의 서연으로 제작했습니다.','https://typecast.ai',btn('close','닫기'));return}
+    pop.close()
+    if(a==='clear'){book=fresh();move(0)}
+    if(a?.startsWith('at'))move(+a.slice(2))
+  }
+  $('audio').onclick=()=>{book.muted=!book.muted;render(!book.muted,true)}
+  $('replay').onclick=()=>{
+    const c=guide()
+    if(!c){$('tip').textContent=(s.msg?.text||screen.title)+'  ·  글 안내'}
+    $('task').focus()
+    speak(c)
+  }
+  area.onclick=e=>{const el=e.target.closest('[data-a]');if(el&&!el.disabled&&area.contains(el))doAct(el.dataset.a)}
+  area.oninput=e=>{if(e.target.dataset.field){s[e.target.dataset.field]=e.target.value;screen.input?.();if(!screen.done)book.seen=book.i;save()}}
+  render()
+}
+;
+function story(title,art,before,after,tip,voice=''){
+  return ()=>({title:s.open?'무엇이 달라졌나요?':title,voice:s.open?'':voice,
+    html:split(btn('open',pic(art,title),'photo '+(s.open?'opened':'before'),'aria-label="그림 보기"'),stack(label(s.open?'이야기':'생각 열기'),large(s.open?after:before))),
+    tip:s.open?tip:'그림을 누르면 이야기가 이어져요.',done:s.open,
+    act(){s.open=true;msg(tip)}})
+}
+const hasText=value=>/[가-힣ㄱ-ㅎㅏ-ㅣ]/u.test(value||'')
+function note(title,prompt,placeholder,example){
+  return ()=>({title,html:split(stack(large(prompt),s.show?div('well','다른 생각 · '+example):''),
+    stack('<textarea aria-label="내 생각" data-field="text" rows="3" maxlength="60" placeholder="'+esc(placeholder)+'">'+esc(s.text||'')+'</textarea>',
+      btn('show','다른 생각 보기','',hasText(s.text)?'':'disabled'))),
+    narrate:s.show?[example]:[],tip:'내 생각을 먼저 써요. 이름이나 전화번호는 쓰지 않아요.',done:!!hasText(s.text),
+    input(){const blank=!hasText(s.text);$('tip').textContent=blank?'기호 대신 내 생각을 한글로 써요.':screen.tip;screen.done=!blank;$('go').hidden=blank;area.querySelector('button').disabled=blank},
+    act(){s.show=true;msg('내 글과 견주어 보고 고쳐도 좋아요.')}})
+}
+function stamp(title,content,opts,correct,yes,hint){
+  return ()=>{
+    const free=correct==null,done=s.mark!=null
+    return {title,narrate:s.ink!=null?[opts[s.ink]]:s.msg?[s.msg.text]:[],tip:'도움말을 끌거나, 도움말과 이을 자리를 차례로 눌러요.',
+      html:split(stack(...opts.map((x,i)=>btn('ink'+i,x,'grip '+(s.ink===i?'on':''),'data-ink="'+i+'"'))),
+        div('stack well',content()+btn('target',done?icon('check')+opts[s.mark]:'이을 자리',done?'ok':'','id="target"'))),
+      done,
+      act(a){
+        if(a.startsWith('ink')){s.ink=+a.slice(3);msg('오른쪽 이을 자리에 놓아요.');return}
+        if(a==='miss'){wrong('오른쪽 이을 자리에 놓아요.');return}
+        if(s.ink==null){msg('왼쪽에서 먼저 골라요.');return}
+        answer('mark',s.ink)
+        if(!free&&s.ink!==correct){delete s.mark;wrong(hint)}
+        else{s.mark=s.ink;right(yes,free?'':'tryCorrect')}
+        delete s.ink
+      },
+      mount(){
+        for(const el of area.querySelectorAll('[data-ink]')){
+          let from
+          el.onpointerdown=e=>{if(from)return;from=e;el.setPointerCapture(e.pointerId)}
+          el.onpointermove=e=>{if(e.pointerId===from?.pointerId)el.style.transform='translate('+(e.clientX-from.clientX)+'px,'+(e.clientY-from.clientY)+'px)'}
+          el.onpointercancel=()=>{el.style.transform='';from=null}
+          el.onpointerup=e=>{
+            if(e.pointerId!==from?.pointerId)return
+            const moved=Math.hypot(e.clientX-from.clientX,e.clientY-from.clientY)>12
+            el.style.transform='';from=null
+            if(!moved)return
+            s.ink=+el.dataset.ink
+            const b=$('target').getBoundingClientRect()
+            doAct(e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom?'target':'miss')
+          }
+        }
+      }}
+  }
+}
+function finish(content){
+  return ()=>({title:s.sticker?'인공지능 친구와 만났어요!':'만남 딱지를 붙여요.',html:split(stack(...content()),stack(
+    btn('seal',icon('star')+(s.sticker?'만남 딱지':'딱지 붙이기'),s.sticker?'ok':'','id="seal"'),
+    s.sticker?btn('review','내 활동 보기'):'')),voice:s.sticker?'finishNow':'',tip:s.sticker?scripts.finishNow:'오늘 기억에 남은 장면을 떠올려요.',
+    act(a){if(a==='review'){$('menu').click();return}s.sticker=true}})
+}
+;
+const moods=['행복','무표정','슬픔','두려움','분노','놀람']
+function face(n,part='all'){
+  const smile='M91 137 Q120 166 149 137'
+  const lips=[smile,'M96 143 H144','M95 150 Q120 123 145 150','M100 147 Q108 138 116 147 T133 147 T148 147','M92 151 L120 140 L148 151','M108 143 a12 18 0 1 0 24 0 a12 18 0 1 0 -24 0',smile][n]
+  const brow=['M68 82 Q79 71 94 81','M68 82 H94','M68 86 Q82 86 94 73','M65 80 Q84 78 94 66','M68 73 L95 85','M65 71 Q80 56 96 71','M68 82 Q79 71 94 81'][n]
+  const eye=n===0||n===6?'<path d="M67 110 Q80 89 94 110"/>':'<ellipse cx="81" cy="105" rx="'+(n===5?12:7)+'" ry="'+(n===5?16:10)+'" fill="#293053"/><circle cx="83" cy="102" r="2" stroke="white"/>'
+  const side='<path d="'+brow+'"/>'+eye+'<ellipse cx="63" cy="126" rx="15" ry="8" stroke="none" fill="#f99576" opacity=".6"/>'
+  const tear='<path fill="#65c7ff" stroke="#33629b" stroke-width="2" d="M71 113 Q53 138 71 139 Q87 138 71 113Z"/>'
+  return '<svg class="face" viewBox="0 0 240 210" role="img" aria-label="'+(part==='all'?'표정 예시':'입 부분')+'"><g fill="none" stroke="#293053" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"><ellipse cx="120" cy="106" rx="94" ry="90" fill="#ffdbad" stroke="#ae5543"/><path d="M27 95 Q10 5 111 8 Q213 -1 214 95 Q178 74 164 46 Q155 63 114 64 L122 48 Q80 84 54 69 Z" fill="#603e35" stroke="#603e35"/>'+side+'<g transform="translate(240 0) scale(-1 1)">'+side+'</g>'+(n===2||n===6&&part==='all'?tear:'')+'<path d="'+lips+'"/></g>'+(part==='all'?'':'<rect x="0" y="0" width="240" height="130" rx="18" fill="#e7f4ff"/><path d="M0 130H240" stroke="#128780" stroke-dasharray="6 6" stroke-width="3"/>')+'</svg>'
+}
+function reading(){
+  const k=s.phase||0,wide=s.wide===true
+  const title=['입만 보기를 눌러요.','얼굴 전체를 살펴봐요.','마음을 알려면 어떻게 할까요?','친구의 말을 눌러 읽어 봐요.','표정과 친구의 말을 견주어 봐요.'][k]
+  const left=stack(face(6,wide?'all':'mouth'),row(btn('mouth','입만 보기',k&&!wide?'on':''),btn('whole','얼굴 전체',wide?'on':'',k?'':'disabled')))
+  const words='내가 아끼던 인형을 다시 찾아서 기뻐. 눈물도 났어.'
+  const options=k<2?'':k===2?row(btn('guess','표정만 믿어요.',s.first?.mind==='guess'?'no':''),btn('ask','직접 물어봐요.')):k===3?btn('words','친구의 말'):div('well',words)
+  return {title,narrate:k===4?[words,title]:k===3?[title]:[],html:split(left,stack(label('수업용 예시'),large(!k?'어디를 살펴볼까요?':wide?'웃는 입과 눈물이 함께 보여요.':'입꼬리가 올라갔어요. 행복해 보여요.'),options)),
+    tip:'촬영하지 않아요. 얼굴 그림을 살펴봐요.',voice:!k?'welcome':'',done:k===4,
+    act(a){
+      if(a==='mouth'||a==='whole'){s.wide=a==='whole';s.phase=Math.max(k,s.wide?2:1);delete s.msg;return}
+      if(k===2){
+        answer('mind',a)
+        if(a==='guess')return wrong('입만 볼 때와 눈까지 볼 때가 달라요.')
+        s.phase=3;msg('친구의 말을 눌러 읽어 봐요.')
+      }else if(a==='words'){s.phase=4;msg('얼굴만 보고 속마음을 정할 수는 없어요.','correct')}
+    }}
+}
+;
+const colors=['#243458','#c43f56','#1a68cf','#148464']
+// 눈동자 등 점도 표현의 일부로 저장한다. 펜 굵기만큼 움직인 획이 있어야 선이다.
+function isLine(stroke){
+  for(let j=3;j<stroke.length;j+=2){
+    if(Math.hypot(stroke[j]-stroke[1],stroke[j+1]-stroke[2])>=6)return true
+  }
+  return false
+}
+const hasLine=w=>!!w?.strokes?.some(isLine)
+// 예전 그림판의 빈 여백에 그린 음수 좌표까지 살린다. 원본 좌표는 고치지 않는다.
+function inkView(w){
+  let left=0,top=0,right=360,bottom=270
+  for(const stroke of w?.strokes||[]){
+    for(let j=1;j<stroke.length;j+=2){
+      const x=stroke[j],y=stroke[j+1]
+      left=Math.min(left,x-6);right=Math.max(right,x+6)
+      top=Math.min(top,y-6);bottom=Math.max(bottom,y+6)
+    }
+  }
+  const width=Math.max(right-left,(bottom-top)*4/3),height=width*3/4
+  return [(left+right-width)/2,(top+bottom-height)/2,width,height].join(' ')
+}
+const lines=w=>(w?.strokes||[]).map(([c,...pts])=>'<path stroke="'+colors[c]+'" d="M'+pts.map(Number).join(' ')+'l0 0"/>').join('')
+const inkTools=()=>row(...colors.map((color,i)=>btn('color'+i,i===(s.color||0)?icon('check'):'','ink','aria-label="'+['남색','빨강','파랑','초록'][i]+'" style="background:'+color+'"')),btn('undo',icon('undo'),'ink','aria-label="되돌리기" '+(s.strokes?.length?'':'disabled')))
+function padAct(a){
+  if(a.startsWith('color')){s.color=+a.slice(5);return true}
+  if(a==='undo'){s.strokes?.pop();delete s.msg;return true}
+  return false
+}
+function mountPad(after){
+  const pad=$('pad')
+  if(!pad)return
+  let pid,pts,inverse
+  const path=pad.lastElementChild,owner=s,box=pad.viewBox.baseVal
+  const within=(v,min,size)=>Math.max(Math.ceil(min+6),Math.min(Math.floor(min+size-6),Math.round(v)))
+  function trace(e){
+    if(e.pointerId!==pid||!pad.isConnected||owner!==s)return
+    const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(inverse)
+    const x=within(p.x,box.x,box.width),y=within(p.y,box.y,box.height)
+    if(x===pts.at(-2)&&y===pts.at(-1))return
+    pts.push(x,y)
+    path.setAttribute('d','M'+pts.join(' ')+'l0 0')
+  }
+  pad.onpointerdown=e=>{
+    if(pid!=null||e.button!==0)return
+    e.preventDefault();pid=e.pointerId;pts=[]
+    inverse=pad.getScreenCTM().inverse()
+    pad.setPointerCapture(pid);trace(e)
+  }
+  pad.onpointermove=trace
+  pad.onpointerup=e=>{
+    if(e.pointerId!==pid||!pad.isConnected||owner!==s)return
+    trace(e);pid=null
+    ;(s.strokes??=[]).push([s.color||0,...pts])
+    delete s.msg
+    if(after)after()
+    if(!hasLine(s))msg('눈과 입을 직접 그려요.')
+    render(!hasLine(s))
+  }
+  pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===pid){pid=null;path.removeAttribute('d')}}
+}
+function previewFace(w,edit=false){
+  if(!edit&&w?.diffPart&&!w.strokes?.length){
+    const i=moods.findIndex((_,n)=>book.work['face'+n]===w)
+    return div('pointedFace',(i<0?'':moods[i]+'<br>')+(w.diffPart==='eyes'?'눈이 달라요':'입이 달라요'))
+  }
+  const page='<svg '+(edit?'id="pad" class="paper"':'class="facePreview"')+' viewBox="'+inkView(w)+'" aria-label="내가 그린 얼굴" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"><circle cx="180" cy="135" r="121" fill="#ffedc5" stroke="#c49355" stroke-width="3"/>'+lines(w)+'<path stroke="'+colors[w?.color||0]+'"/></svg>'
+  return edit?div('padSlot',page):page
+}
+function needsFace(n){
+  return n===moods.length-1&&!moods.slice(0,n).some((_,i)=>hasLine(book.work['face'+i]))
+}
+function faceDone(w,n){
+  if(w?.phase!==3)return false
+  if(hasLine(w))return true
+  return !w.strokes?.length&&w.self==='different'&&['eyes','mouth'].includes(w.diffPart)&&!needsFace(n)
+}
+function sketch(n){
+  return ()=>{
+    const k=s.phase??(n===0?0:1)
+    const name=moods[n]
+    const different=k===3&&s.self==='different',optional=different&&!needsFace(n)
+    const title=['표정 놀이를 시작해요.','표정을 따라 해 봐요.','내가 따라 한 표정과 비슷한가요?',optional?'어디를 살펴볼까요?':'눈과 입을 직접 그려요.'][k]
+    const hint=['실제 카메라는 어른과 함께 써요. 여기서는 촬영하지 않아요.','표정을 지어 본 뒤 짐작을 열어 봐요.','친구의 실제 마음은 친구에게 물어봐요.',optional?'다른 곳을 고르거나 내 표정을 그려요.':different?'마지막에는 내 표정을 한 번 그려 봐요.':'색을 바꾸거나 한 획씩 되돌릴 수 있어요.'][k]
+    const part=(id,text)=>btn(id+'Diff',text+(s.diffPart===id?icon('check'):''),'','aria-pressed="'+(s.diffPart===id)+'"')
+    const action=k===0?btn('start','시작하기'):k===1?btn('guessFace','짐작 보기'):k===2?row(btn('similar','비슷해요'),btn('different','조금 달라요')):inkTools()
+    const model=different?div('stack differentFace',face(n)+row(part('eyes','눈이 달라요'),part('mouth','입이 달라요'))+action):stack(face(n),k===2?label('짐작 예시 · '+name):k===3?action:large(name))
+    return {title,narrate:k===0?['나는 어떤 얼굴이 될까요?']:k===2?['그림 속 표정을 보고 짐작했어요.']:[],html:split(model,k===3?previewFace(s,true):stack(k===2?'그림 속 표정을 보고 짐작했어요.':'나는 어떤 얼굴이 될까요?',action)),
+      done:faceDone(s,n),tip:hint,mount(){mountPad()},act(a){
+        if(k===3){
+          if(padAct(a)){if(a==='undo'&&!faceDone(s,n)&&s.strokes?.length)msg('눈과 입을 직접 그려요.');return}
+          if(different&&(a==='eyesDiff'||a==='mouthDiff')){
+            s.diffPart=a==='eyesDiff'?'eyes':'mouth'
+            if(!s.strokes?.length||hasLine(s))delete s.msg
+          }
+          return
+        }
+        if(k===2)s.self=a
+        s.phase=k+1
+      }}
+  }
+}
+
+;
+function toy(){
+  const title=s.open?'태풍이의 얼굴을 견주어 봐요.':'태풍이의 로봇을 눌러요.'
+  const quote='슬퍼 보여. 무슨 일 있어?',result='아이가 신나는 노래를 들려주니 태풍이 얼굴이 환해졌어요.'
+  const faces=div('songFaces',btn('afterSad',pic('sad','슬픈 표정'),s.tried==='afterSad'&&!s.done?'no':'',s.done?'disabled':'')+
+    btn('afterHappy',pic('happy','밝은 표정'),s.done?'ok':'',s.done?'disabled':''))
+  return {title,narrate:s.open?[title,quote,result,'무엇이 달라졌나요?']:['아끼던 로봇 장난감이 망가졌어.','그림을 누르면 이야기가 이어져요.'],voice:s.open?'':'welcome',done:s.done,
+    html:s.open?split(stack(label('아이가 건넨 말'),large(quote),div('well',result)),stack(label('노래를 들은 뒤의 얼굴을 눌러요.'),faces)):
+      split(btn('open',pic('toy','태풍이와 망가진 로봇'),'photo','aria-label="망가진 로봇"'),stack(label('태풍이의 방'),large('아끼던 로봇 장난감이 망가졌어.'))),
+    tip:s.open?'무엇이 달라졌나요?':'아이는 태풍이의 어디를 보았을까요?',
+    act(a){
+      if(a==='open'){s.open=true;msg('아이는 태풍이를 어떻게 위로했나요?');return}
+      if(!s.open||s.done)return
+      answer('afterSong',a)
+      s.tried=a
+      if(a!=='afterHappy')return wrong('태풍이에게 들려준 노래를 떠올려요.')
+      s.done=true;right(result)
+    }}
+}
+const comforts=['기분 좋아지는 음악을 틀어 줄게.','내가 옆에 있어 줄게.','심심하다면 산책을 갈까?','밝게 웃으니 보기 좋아!','후 하고 숨을 크게 내쉬어 봐.']
+const examples=[
+ [2,'로봇이 망가져서 슬퍼.',0,'태풍이에게 들려준 노래를 떠올려요.'],
+ [3,'혼자 있으니 무서워.',1,'혼자 있지 않도록 해 줄까요?'],
+ [1,'할 일이 없어 심심해.',2,'얼굴만 보고 심심하다고 정할 수는 없어요. 친구의 말을 봐요.'],
+ [0,'좋아하는 놀이를 해서 행복해!',3,'활짝 웃는 모습을 보고 할 말을 찾아요.'],
+ [4,'속에서 화가 나.',4,'후 하고 바람을 불듯이 해 볼까요?']]
+const steps=[
+ ['태풍이의 로봇','toy',toy],['표정 살피기','range',reading],
+ ...moods.map((x,n)=>['표정 그리기','face'+n,sketch(n)]),
+ ['얼굴 단서','clue',note('얼굴에서 무엇을 보았는지 써요.','표정을 그릴 때 어디를 다르게 그렸나요?','내가 본 곳은…','나는 눈 모양과 입꼬리를 보았어요.')],
+ ...examples.map(([n,say,i,h],j)=>['위로 잇기','link'+j,stamp('친구의 말에 어울리는 답을 이어요.',()=>face(n)+div('reading',say),comforts,i,'이렇게 말할 수도 있어요. 다른 위로도 생각해 봐요.',h)]),
+ ['위로 잇기','warm',question('속상한 친구를 위로한 일은 무엇인가요?',pic('sad','속상한 친구'),['무거운 짐 옮기기','따뜻한 말 건네기','다른 나라 말 번역하기'],1,'마음을 듣고 따뜻한 말을 건넸어요.','슬픈 친구에게 어떤 말을 건넬까요?')],
+ ['내 친구 만들기','mine',note('슬픈 친구에게 해 줄 말을 써요.','나만의 인공지능 친구에게 어떤 말을 가르쳐 줄까요?','위로하는 말을 여기에 써요.','많이 속상했지? 내가 옆에 있을게.')],
+ ['내 친구 만들기','speak',()=>({title:'내가 만든 친구를 눌러요.',html:split(btn('show',face(0),'photo','aria-label="나의 인공지능 친구"'),s.open?stack(label('내가 가르쳐 준 말'),div('well mine',esc(book.work.mine.text))):large('어떤 말을 할까요?')),tip:'이전으로 가서 다시 고쳐도 돼요.',done:s.open,act(){s.open=true;msg('어떤 마음으로 이 말을 골랐는지 소개해요.')}})],
+ ['확인','learn',()=>({title:'두 표정을 하나씩 눌러 봐요.',narrate:s.last?[s.last]:[],html:split(...['angry','bright'].map((v,i)=>stack(btn('see'+i,pic(v),'photo','aria-label="'+(i?'웃는 얼굴':'화난 얼굴')+'"'),s[v]?div('reading',i?'환하게 웃는구나!':'화났구나. 후 하고 숨을 쉬어 봐.'):''))),
+    tip:'사람들에게 배운 말로 위로할 수 있어요.',done:s.angry&&s.bright,
+    act(a){s.last=a==='see0'?'화났구나. 후 하고 숨을 쉬어 봐.':'환하게 웃는구나!';s[a==='see0'?'angry':'bright']=true;msg(s.angry&&s.bright?'속상할 때는 가족, 친구, 선생님께 이야기해요.':'다른 표정도 눌러요.')}})],
+ ['확인','q1',question('이 말이 맞나요?',large('많은 표정과 따뜻한 말을 배운 인공지능은 위로와 응원의 말을 할 수 있어요.'),['맞아요','아니에요'],0,'사람들이 알려 준 따뜻한 말을 배웠어요.','내가 만든 친구에게 어떤 말을 알려 줬나요?','tryChoice')],
+ ['확인','q2',question('로봇이 정말 슬퍼서 한 말일까요?',stack(face(2),large('로봇이 “힘내세요.”라고 했어요.')),['맞아요','아니에요'],1,'위로할 수 있어도 사람처럼 진짜 슬픔을 느끼지는 않아요.','따뜻한 말을 배운 것과 슬픔을 느끼는 것은 같을까요?','tryChoice','tyGood1')],
+ ['딱지','end',finish(()=>[label('내 표정과 친구에게 건네는 말'),div('faces',moods.map((x,i)=>previewFace(book.work['face'+i])).join('')),div('mine',esc(book.work.mine.text))])]
+]
+;start()</script><script>if(window.skyPractice){(({n,i})=>{
+// 위로 잇기나 내 친구 만들기부터 시작하면 표정 활동 기록이 없다.
+const ending=steps.find(([,id])=>id==='end')
+const original=ending[2]
+const message=finish(()=>[label('친구에게 건네는 말'),div('mine',esc(book.work.mine.text))])
+ending[2]=()=>moods.some((_,k)=>book.work['face'+k])?original():message()
+
+})(window.skyPractice)}</script><script src="../lesson-ui.js"></script></body></html>

@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>에이랑 아이랑 · 10차시 인공지능 렌즈 · 수업 예시 1판</title>
+<style>/* 강원교육모두체 Bold · 강원특별자치도교육청 https://www.gwe.go.kr/main/content.do?key=m2307211207715 */
+@font-face{font-family:GangwonEduAllBold;src:url('../GangwonEduAllBold.woff') format('woff');font-display:swap}
+:root{
+ --paper:#eaf6ff;--ink:#1c2c58;--blue:#4147bd;--deep:#302f90;--soft:#eaeaff;--line:#7074be;
+ --accent:#64f0e1;--trim:#128780;--cloud:#ccf8f3;--cue:#064c53;
+ --rim:#c6dbed;--shadow:#c7deef;--tile:#f0f5fc;--tag:#243d75;
+ --green:#067662;--size:clamp(50px,8vh,68px);--elev:0 4px 0 var(--shadow);--type:clamp(21px,2.05vw,32px);color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--ink);background:var(--paper);font:400 var(--type)/1.3 GangwonEduAllBold,sans-serif;word-break:keep-all;user-select:none;overscroll-behavior:none}
+button{display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font:inherit;color:inherit;border:0;padding:0;background:none;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible,canvas:focus-visible{outline:4px solid #f28f00;outline-offset:3px}
+button:active:enabled{filter:brightness(.94)}
+button svg{pointer-events:none}
+[hidden]{display:none!important}
+.ico{width:1.18em;height:1.18em;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+#board{height:100vh;height:100dvh;max-width:1840px;margin:auto;display:grid;grid-template-rows:calc(var(--size) + 2vh) 10vh minmax(0,1fr) 15vh;gap:.9vh;padding:1.5vh 4vw .8vh}
+header,footer,.options,#menu{display:flex;align-items:center;gap:clamp(12px,1.4vw,26px)}
+header{position:relative;justify-content:space-between}
+.round,#menu{height:var(--size);border-radius:99px;background:white;box-shadow:var(--elev);color:#284471;border:2px solid #ebe5d6}
+.round{width:var(--size);font-size:calc(var(--size)*.42)}
+#menu{position:absolute;left:50%;transform:translateX(-50%);padding:0 1.7vw;font-size:clamp(20px,2vw,30px);gap:1.2vw}
+#menu .ico{color:var(--blue)}
+#menu .progress{display:flex;gap:.6vw;align-items:center}
+.progress i{width:clamp(13px,1.25vw,22px);aspect-ratio:1;background:#dde3ec;border-radius:50%;display:grid;place-items:center}
+.progress i.on{background:var(--blue);width:clamp(28px,2.7vw,48px);aspect-ratio:2.15;border-radius:40px}
+.progress i.past{background:var(--green)}
+#menu .progress i.past .ico{width:85%;height:85%;color:white;stroke-width:4}
+#task{align-self:center;text-align:center;font-size:clamp(29px,min(3.45vw,5.7vh),54px);letter-spacing:-.02em;line-height:1.25;margin:0;font-weight:400;outline:none;text-wrap:balance}
+#area{position:relative;container-type:size;min-height:0;min-width:0}
+footer{gap:1.2vw;padding:0 .3vw;position:relative}
+#replay{position:relative;height:clamp(64px,13vh,145px);width:clamp(76px,9vw,155px);flex:none}
+#replay img{object-fit:contain;width:100%;height:96%;filter:drop-shadow(0 3px 0 #e3d9c6)}
+#replay span{position:absolute;right:0;bottom:2%;display:grid;place-items:center;width:3.1vw;max-width:44px;min-width:30px;aspect-ratio:1;border:2px solid white;border-radius:50%;background:var(--blue);color:white;font-size:.72em}
+#replay.talking img{animation:nod .65s alternate infinite}
+@keyframes nod{to{rotate:4deg;translate:0 -3px}}
+#tip{position:relative;max-width:64%;border-radius:25px;padding:1.25vh 1.7vw;background:#f1e9d7;color:#4f462f;font-size:clamp(19px,1.92vw,31px);text-wrap:balance;line-height:1.22}
+#tip:before{content:"";position:absolute;left:-9px;top:calc(50% - 10px);width:20px;height:20px;rotate:45deg;background:inherit;border-radius:4px}
+#tip.correct{background:#d7f4e8;color:#05604b}
+#tip.retry{background:#ffebbc;color:#744405}
+#meter{margin-left:auto;display:flex;align-items:center;gap:.5vw}
+#meter .ico{stroke:#d5c7a3;fill:#f1e8cd;width:3.15vw;height:3.15vw;stroke-width:1.6}
+#meter .lit{fill:#ffd343;stroke:#af6d03}
+.blue,.quiet{min-height:var(--size);padding:0 2vw;border-radius:100px;min-width:11vw}
+.blue{background:var(--blue);color:#fff;box-shadow:0 5px 0 #1246ab}
+.quiet{background:#ebeff5}
+#go{flex:none}
+@media(hover:hover){.round:hover,#menu:hover,.quiet:hover{background:#edf5ff}.blue:hover{background:#114fca}}
+#notice{position:absolute;z-index:5;left:11vw;top:1vw;max-width:21vw;background:#ffefc9;color:#663703;border-radius:15px;font-size:clamp(18px,1.5vw,22px);padding:6px 12px;margin:0}
+#rotate{display:none}
+@media(orientation:portrait){#board{display:none}#rotate{height:100dvh;display:grid;place-items:center;padding:6vw}}
+dialog{border:0;border-radius:32px;padding:clamp(20px,3vw,45px);width:min(74vw,940px);max-height:90dvh;background:#fffdf6;color:inherit;text-align:center;box-shadow:0 20px 80px #19274b33}
+dialog::backdrop{background:#101f46aa}
+dialog h2{font-weight:400;font-size:1.35em;margin:0 0 3.6vh}
+#close{position:absolute;right:2vw;top:2vh}
+.places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6vw}
+.places button{position:relative;display:grid;place-items:center;min-height:19vh;align-content:center;gap:1vh;background:#f4edde;border:3px solid transparent;border-radius:25px;font-size:.95em}
+.places button[aria-current=true]{background:#e4efff;border-color:var(--blue)}
+.places button>.ico{position:absolute;top:9px;right:9px;color:var(--green)}
+.places button>svg:first-child{height:9vh;width:10vw}
+.places button:hover{border-color:var(--blue)}
+.promptActions{display:flex;justify-content:center;gap:24px}
+#area.nudge :is(.now,.petal,.answerPair button,.ex-question button,.mv-row:first-child .mv-scene,.mv-tray){animation:bright 1.1s 2}
+#area.nudge .now{outline:4px solid #ffbd35;outline-offset:3px}
+#area.nudge .observed .petal{animation:none}
+@keyframes bright{50%{filter:drop-shadow(0 0 7px #ffc744)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+
+.skies{display:grid;grid-template-columns:1fr 1fr;height:100%;gap:2cqw}
+.night{overflow:hidden;position:relative;border-radius:3cqw;background:linear-gradient(170deg,#111943,#193a74 46%,#466bbe 71%,#b4dcfb 95%);box-shadow:0 6px #e8dfce}
+.horizon{position:absolute;width:100%;height:100%;inset:0}
+.skyName{position:absolute;left:4%;top:5%;background:#ffffff21;border:1px solid #ffffff40;padding:.6vh 1.45vw;border-radius:30px;color:#fff;font-size:clamp(19px,1.8vw,32px)}
+.pin{display:grid;place-items:center;position:absolute;translate:-50% -50%;width:clamp(56px,min(8cqw,22cqh),130px);aspect-ratio:1;border-radius:50%}
+.pin>svg:first-child{width:61%;overflow:visible}
+.pin.bright{color:#ffde51;background:radial-gradient(#ffe67877,transparent 70%)}
+.bright>svg:first-child{filter:drop-shadow(0 0 8px #ffc933a8)}
+.bright>svg:first-child path:first-child{stroke:#fff2a1;stroke-width:4px}
+.pin.dim{color:#c3c9ef;filter:drop-shadow(0 2px 2px #212355)}
+.pin.dim>svg:first-child{width:53%}
+.pin.caught,.pin.same{box-shadow:inset 0 0 0 4px #72ffdf}
+.pin.same{box-shadow:inset 0 0 0 4px white;animation:pairHint .66s 2 alternate}
+.pin>.ico{position:absolute;bottom:-2%;right:-2%;background:#77fde2;padding:4%;width:33%;height:33%;stroke-width:4;stroke:#103750;border-radius:50%}
+@keyframes pairHint{50%{background-color:#ffffff3b}}
+.now .pin:enabled:hover{background-color:#ffffff24}
+#meter .won .ico{fill:#ffcc39;stroke:#b66c02}
+.botany,.petal,.bouquet,.petal>span,.answerPair{display:flex;align-items:center;justify-content:center}
+.botany{height:100%;flex-direction:column;gap:5cqh}
+.bouquet{gap:2.4cqw}
+.petal{flex-direction:column;padding:1.05cqw;border-radius:2.5cqw;background:white;box-shadow:0 5px #e2ddcc;border:3px solid #e5dcc9;gap:2.4cqh;font-size:clamp(20px,2.2cqw,35px)}
+.leafPhoto{width:min(25cqw,67cqh);aspect-ratio:1;background-size:302% 302%;border-radius:1.85cqw}
+.observed .leafPhoto{width:min(23cqw,44cqh)}
+.petal>span{gap:10px}
+.petal .ico{color:var(--blue)}
+.petal.highlight{border-color:var(--blue);box-shadow:0 4px var(--blue)}
+.answerPair{gap:2cqw}
+.answerPair button{background:white;border:3px solid var(--blue);color:var(--blue);padding:0 2vw;min-height:var(--size);border-radius:22px;min-width:24cqw}
+.answerPair button.rightAnswer{background:var(--green);color:white;border-color:var(--green)}
+.answerPair button:disabled:not(.rightAnswer){color:#526077;border-color:#cfd4dd}
+
+
+/* 하늘색 바탕, 조작할 곳은 민트색, 선택과 진행은 보라색 */
+.round,#menu{color:var(--tag);border-color:var(--rim)}
+.progress i:not(.on,.past){background:#aebbd2}
+#tip:not(.retry,.correct){color:var(--cue);background:var(--cloud);box-shadow:inset 0 0 0 2px var(--trim)}
+#tip:not(.retry,.correct)::before{border-left:2px solid var(--trim);border-bottom:2px solid var(--trim)}
+#tip.correct{background:#d4f7de;color:#135230}
+#tip.retry{background:#ffe8a6;color:#6d3900}
+.night{box-shadow:0 5px 0 var(--shadow)}
+.skyName{background:#17214d;border:1px solid #96a7d1}
+.now:has(.pin:enabled){box-shadow:0 0 0 4px var(--accent),0 0 0 6px var(--trim),0 10px 0 var(--shadow)}
+.now:has(.pin:enabled) .skyName{background:var(--accent);color:#112449;border-color:var(--accent)}
+#meter .ico{stroke:#68799c;fill:white}
+#meter .won .ico{stroke:#995306;fill:#ffce40}
+.blue,.ex-jobs button[data-act=finish],:is(.ex-question,.ex-jobs) button[aria-pressed=true]{box-shadow:0 5px 0 var(--deep)}
+.blue:hover{background:var(--deep)}
+dialog{background:white}
+.places button{background:var(--tile)}
+.places button[aria-current=true],.mv-tray[aria-pressed=true]{background:var(--soft);border-color:var(--blue)}
+.places button:hover{border-color:var(--blue)}
+.petal:not(.highlight){border-color:var(--trim);box-shadow:0 4px 0 var(--shadow)}
+.answerPair button:not(:disabled),:is(.ex-question,.ex-jobs) button:not([aria-pressed=true],[data-act=finish]){border-color:var(--blue);color:var(--blue);box-shadow:0 4px 0 var(--shadow)}
+.mv-zone,.mv-slot{border-color:var(--line);color:var(--ink);background:white}
+.mv-zone.mv-hover,.mv-current{background:var(--cloud);border-color:var(--trim);color:var(--cue)}
+.mv-bin.mv-ready .mv-zone{background:var(--cloud);color:var(--cue);border-color:var(--trim)}
+.mv-bin.mv-hover .mv-zone{background:var(--accent);color:#14213e}
+.mv-row:first-child .mv-scene{border-color:var(--trim);box-shadow:0 4px 0 var(--shadow)}
+.mv-placed .mv-tray{background:white}
+.ex-draw:not(.ex-preview) .ex-paper{box-shadow:0 0 0 3px var(--trim),0 6px 0 var(--shadow)}
+.ex-question small{color:var(--tag)}
+
+#board{--size:clamp(50px,9vh,66px)}
+#task{font-size:clamp(25px,min(3.2vw,5.3vh),48px)}
+#area{background:white;border-radius:28px;box-shadow:var(--elev);padding:clamp(12px,2.5vh,24px);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+#replay img{display:none}
+#replay{background:center 0/auto 165% no-repeat; border-radius:45%}
+#replay.talking{box-shadow:0 0 0 3px var(--blue)}
+#replay{overflow:visible}
+#replay span{right:0}
+#go{margin-left:auto}
+#tip{max-width:65%}
+#meter{display:none}
+#back:disabled{opacity:.45}
+#menu{width:max-content;max-width:53vw}
+#menu em{font-style:normal;color:var(--green)}
+#notice{top:14%;left:1%;max-width:none}
+.split,.cols{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(12px,2vw,32px);min-width:0;min-height:0}
+.split{height:100%;grid-template-rows:minmax(0,1fr)}
+.split>*{min-width:0;min-height:0;max-height:100%}
+.stack,.row{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vh,20px);text-align:center;min-height:0}
+.stack{flex-direction:column}
+.row{flex-wrap:wrap}
+.stack>.tile{width:min(100%,420px)}
+.well{background:var(--tile);padding:clamp(12px,2vh,24px);border-radius:20px}
+.tile,select,input,textarea{border:3px solid var(--trim);background:#fff;border-radius:18px;padding:6px 16px;min-height:var(--size);color:var(--ink);font:inherit;max-width:100%;box-shadow:0 3px var(--shadow)}
+select,input,textarea{user-select:text;resize:none}
+.tile:enabled:active,.tile.on,.tile[aria-pressed=true]{background:var(--soft);border-color:var(--blue);color:var(--deep)}
+.tile.ok,.ok{background:#d4f7de;border-color:var(--green);color:#105133}
+.tile.no{background:#fff0c0;border-color:#c07108}
+.tile:disabled:not(.ok,.no,.on){background:var(--tile);border-color:var(--rim)}
+.big{font-size:clamp(28px,3vw,48px);line-height:1.23}
+.small{font-size:clamp(18px,1.75vw,29px)}
+.art{width:100%;height:100%;min-height:0;object-fit:contain;border-radius:16px;pointer-events:none}
+.photo{border-radius:18px;overflow:hidden;display:block;height:100%;width:100%;min-height:0;padding:0}
+.photo img{display:block}
+.badge{display:inline-block;background:var(--cloud);color:var(--cue);border-radius:24px;padding:4px 14px}
+#popup .row{padding:8px}
+#popup .tile{min-width:142px}
+#tip.repeat{box-shadow:inset 0 0 0 3px var(--blue)}
+.paper{touch-action:none;background:#fff;box-shadow:inset 0 0 0 3px var(--trim);border-radius:18px;width:100%;height:100%;min-height:0}
+.grip{touch-action:none}
+.over{outline:4px solid var(--blue)}
+@media(max-height:500px){#board{height:520px}body{overflow:auto}}
+.grip{z-index:2}
+#seal{min-height:clamp(120px,26vh,250px);aspect-ratio:1;width:auto;border-radius:50%;flex-direction:column}
+#seal .ico{width:2em;height:2em;fill:#ffcf51;stroke:#985409}
+textarea{width:96%;padding:14px}
+
+.camera{position:relative;height:100%;aspect-ratio:700/530;max-width:100%;justify-self:center;overflow:hidden;border-radius:20px;touch-action:none;cursor:crosshair}
+.camera>img{width:100%;height:100%;display:block;pointer-events:none}
+.focus,.target{position:absolute;transform:translate(-50%,-50%);width:38%;height:39%;border-radius:16px}
+.focus{border:5px solid var(--accent);box-shadow:0 0 0 3px var(--ink),0 0 0 100vmax #10204561;pointer-events:none}
+.stack>.shutter{flex:none;border-radius:50%;width:clamp(72px,12vh,104px);aspect-ratio:1;background:var(--blue);color:white;border:5px solid white;box-shadow:0 0 0 4px var(--blue);margin:6px}
+.tile.shutter:disabled{color:var(--tag);box-shadow:0 0 0 4px var(--rim)}
+.crop{flex:none;display:block;overflow:hidden;width:clamp(78px,16vh,145px);aspect-ratio:1.32;position:relative;border-radius:12px}
+.crop img{position:absolute;width:250%;height:250%}
+.result{display:flex;align-items:center;gap:14px;text-align:left;width:100%;background:var(--tile);padding:6px 12px;border-radius:16px}
+.result .stack{gap:0;align-items:start;text-align:left}
+.powers{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}
+.powers button,.bag{flex-direction:column;min-height:0;padding:6px}
+.powers .art{flex:1}
+.bag{width:14vw;height:30vh}
+.mine{overflow-wrap:anywhere;white-space:pre-wrap;max-height:34vh;overflow:auto;max-width:100%}
+[data-scene=lunch] .before img{clip-path:polygon(0 0,100% 0,100% 53%,50% 53%,50% 63%,100% 63%,100% 100%,0 100%)}
+
+.bingoGrid{height:100%;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:clamp(7px,1.3vh,16px)}
+.bingoGrid>.tile{min-width:0;flex-direction:column;padding:4px;gap:3px;line-height:1.18}
+.bingoGrid .art,.bingoGrid .greenRing{height:clamp(28px,13cqh,96px);width:clamp(28px,13cqh,96px);border-radius:0}
+.bingoGrid .bingoCell{font-size:clamp(18px,1.9vw,28px)}
+.bingoGrid .bingoCell.win{border-color:var(--green);box-shadow:inset 0 0 0 2px var(--green);color:#054d39}
+.greenRing{display:block;position:relative;width:100%;height:100%}
+.greenRing:before{content:"";position:absolute;inset:4%;border:clamp(6px,1.3cqh,12px) solid #149744;border-radius:50%}
+.bingoMini,.bingoExample,.bingoView{width:clamp(52px,21cqh,128px);aspect-ratio:1}
+.bingoExample{width:clamp(72px,27cqh,165px)}
+.bingoView{width:clamp(114px,48cqh,256px);padding:9px;border:4px dashed var(--blue);border-radius:24px}
+.tile.bingoLens{background:var(--blue);color:white;border:4px solid white;border-radius:50%;width:clamp(72px,13vh,104px);aspect-ratio:1;box-shadow:0 0 0 3px var(--blue)}
+#area .tile.ink0{background:#cfeaff;border-color:#3575ab}
+#area .tile.ink1{background:#ffdfec;border-color:#bd5072}
+#area .tile.ink2{background:#fff1af;border-color:#aa7406}
+.bingoAward{width:min(100%,980px);height:100%;justify-self:center;display:grid;place-items:center;background:#fffcf0;border:7px double #b07a2b;border-radius:18px;padding:10px}
+.bingoAward .big{color:#804b11}
+.bingoAward select{min-width:9em;text-align:center}
+
+.proofs{display:flex;width:100%;justify-content:center;gap:10px}
+.proofs .tile{flex:1;flex-direction:column;padding:8px 3px;gap:6px;max-width:34%}
+.proofs .bingoMini{width:clamp(52px,19cqh,110px);margin:auto}
+</style><link rel="stylesheet" href="../lesson-ui.css"></head>
+<body>
+<main id="board">
+  <header>
+    <button class="round" id="back" aria-label="이전 활동"></button>
+    <button id="menu" aria-label="활동 고르기" aria-haspopup="dialog"></button>
+    <div class="options">
+      <button id="reset" class="round" aria-label="이 차시 처음부터 하기"></button>
+      <button id="audio" class="round" aria-label="소리 끄기" aria-pressed="false"></button>
+    </div>
+  </header>
+  <h1 id="task" tabindex="-1"></h1>
+  <section id="area" aria-labelledby="task"></section>
+  <footer>
+    <button id="replay" aria-label="에이의 안내 다시 듣기"><img src="../media/v1-190d9634998175df5b7067fc.webp" alt=""><span></span></button>
+    <div id="tip" role="status"></div>
+    <div id="meter"></div>
+    <button id="go" class="blue" hidden></button>
+  </footer>
+</main>
+<p id="notice" role="alert" hidden></p>
+<dialog id="popup" aria-labelledby="dialogName"></dialog>
+<div id="rotate">태블릿을 가로로 돌려 주세요.</div>
+<script src="../records.js"></script><script src="../lesson-store.js" data-lesson="10"></script><script>// 원본 실행 전, 연습 창에만 일회용 저장소와 선택한 활동의 시작 위치를 준다.
+;(()=>{
+ const args=new URLSearchParams(location.search)
+ const practice=args.has('practice')||location.pathname.includes('/home/practice/')
+ const n=typeof skyStore==='undefined'?Number(args.get('lesson')):skyStore.n
+ const i=Number(args.get('practice'))||0
+ const ids=['hello','try','ask','cats','draw','finish']
+ const state=n===1?{id:ids[i],states:{}}:
+   n<=5?{pos:i,limit:i,first:{},answers:{}}:
+   n<=9?{at:i,first:{},answers:{}}:
+   n<=13?{i,seen:i,work:{}}:
+   n<=17?{idx:i,states:{}}:
+   n<=21?{at:i,first:{},states:{}}:{index:i,book:{}}
+ if(!practice){window.skyInitial=state;return}
+ state.muted=args.get('silent')==='1'
+ const prefix='sky'+String(n).padStart(2,'0')
+ const store=new Map([[prefix+'-v1',JSON.stringify(state)]])
+ let first=i,furthest=i,current=state
+ const position=d=>n===1?ids.indexOf(d.id):d.pos??d.at??d.i??d.idx??d.index
+ function save(k,value){
+   store.set(k,String(value))
+   if(k!==prefix+'-v1')return
+   current=JSON.parse(value)
+   const at=position(current)
+   if(first>0&&at===0)first=furthest=0 // 차시 처음부터 다시 한 경우
+   furthest=Math.max(furthest,at)
+ }
+ Object.defineProperty(window,'localStorage',{value:{
+   getItem:k=>store.get(k)??null,setItem:save,
+   removeItem:k=>store.delete(k),clear:()=>store.clear()
+ }})
+ window.skyPractice={n,i}
+ window.addEventListener('storage',e=>e.stopImmediatePropagation(),true)
+ if(!i)return
+ // 앞선 작품이 없는 장면으로 역행하지 않는다. 1차시 활동 내부의 이전 단계는 유지한다.
+ document.addEventListener('click',e=>{
+   if(!first||!e.target.closest('#back')||position(current)!==first)return
+   if(n===1){
+     const s=current.states[current.id]||{}
+     if(current.reading||s.n||s.page==='quiz'||s.step||s.compare)return
+   }
+   e.stopImmediatePropagation()
+   e.preventDefault()
+   if(window!==parent)parent.postMessage(prefix+'-practice-list','*')
+ },true)
+ // 차시의 원래 목록에서 이번에 실제 방문한 범위만 이동할 수 있게 한다.
+ document.addEventListener('DOMContentLoaded',()=>{
+   const selectors=n===1?'[data-open]':n<=5?'[data-jump]':n<=9?'.choices [data-act]':
+     n<=13?'[data-a^="at"]':n>=18&&n<=21?'[data-id]':'#jump option'
+   for(const dialog of document.querySelectorAll('dialog')){
+     new MutationObserver(()=>{
+       if(!first||!dialog.open)return
+       for(const el of dialog.querySelectorAll(selectors)){
+         const d=el.dataset
+         const at=n===1?ids.indexOf(d.open):Number(d.jump??d.act??d.a?.slice(2)??d.id??el.value)
+         if(!Number.isInteger(at))continue
+         // 2~13차시는 답을 고쳐 지운 뒤의 잠금도 지킨다.
+         el.disabled=at<first||at>furthest||(n>=2&&n<=13&&el.disabled)
+       }
+     }).observe(dialog,{childList:true,subtree:true,attributeFilter:['open']})
+   }
+ })
+})()
+
+</script><script>"use strict";
+const {id,audio,images,scripts}={"id":"sky10","audio":{"tryWrong":"../media/v1-e3c37052cb82824eeeeede71.mp3","tryCorrect":"../media/v1-f65a5eecc4573f95e2769552.mp3","retry":"../media/v1-00739f11fff74017ab881cd4.mp3","finishNow":"../media/v1-183a5db2ab76a85173627901.mp3","welcome":"../media/v1-5f44b91be74e66c7ba751852.mp3","h15":"../media/v1-d6ff89e284e2b54356ffd6c5.mp3","ask6":"../media/v1-39a7a83133c709ffab69be3e.mp3","tyGood4":"../media/v1-8dd5bb07443db11f163b3df1.mp3","catPlace":"../media/v1-bfc5de486be8ecb5c98d8296.mp3","askWhen":"../media/v1-7e7528cdaa0f634047c8a941.mp3","new_lily":"../media/v1-9fa1071c41d7dc2451961731.mp3","new_aim":"../media/v1-a8c705f46c94ba880441130e.mp3","new_shoot":"../media/v1-a1712c8272e5997d0af27efe.mp3","new_same":"../media/v1-07f3ace6241a60cef1c4809c.mp3","new_otherPlace":"../media/v1-4fa93cf1076e99ffa38dc1e3.mp3","new_askLily":"../media/v1-eca78a65c0ef9fc48f449834.mp3","new_hintLily":"../media/v1-7b6782a66c9056d02d70f0c1.mp3","new_flower":"../media/v1-a4a538b1414919bf1474aa89.mp3","new_vase":"../media/v1-f42bbdd081bb779bb9389ddc.mp3","new_compare":"../media/v1-725c227fe53839eb44fa8b0f.mp3","new_chooseName":"../media/v1-23d940d5db4a5e771dd4c3ed.mp3","new_line2638235366":"../media/v1-326ee95d4dfe45159f8b3f88.mp3","new_line314186533":"../media/v1-158dc361b1d781d316d8e1e8.mp3","new_line2097248768":"../media/v1-a9756d8c3f87b99d8423c0e1.mp3","new_line3088841480":"../media/v1-8c51c71a60c96a7c93c67f28.mp3","new_line1095715858":"../media/v1-fda8bea8648ded8c8850b33d.mp3","new_line2583574929":"../media/v1-5c438412f27137da251b7495.mp3","new_line671200155":"../media/v1-8807e46b15dfe490a3c71407.mp3","new_line131929481":"../media/v1-961cdce3bf1840c510c35195.mp3","new_line1161852072":"../media/v1-7b5933e6514364ac851fb49d.mp3","new_line2690512351":"../media/v1-d66b30020aa97dd51eaf9b93.mp3","new_line1573369488":"../media/v1-cc44b9a9d23ebdeb60ecd521.mp3","new_line665510813":"../media/v1-3bbc284da9694d33ecd96315.mp3","new_line1111815839":"../media/v1-cbb64da5ebf4ebd955423775.mp3","new_line2498052381":"../media/v1-7e7764fa801edd501b5d14c4.mp3","new_line4099590246":"../media/v1-4ad668d194928c3388405ccb.mp3","new_line680527415":"../media/v1-b56097981a17b72eb3e73610.mp3","new_line98057202":"../media/v1-1a0d8b7778468f48fe4b5863.mp3","new_line2667674895":"../media/v1-fd3a46e3930200feef924468.mp3","new_line3942340694":"../media/v1-ae8241b62b2148761570ec19.mp3","new_line534875535":"../media/v1-23ea0fb942f8f6ffd9816042.mp3","new_line3088598427":"../media/v1-d1fe9d59c7d7a0adf2bad128.mp3","new_line2628562611":"../media/v1-eb55e0a0e32536ea9e280736.mp3","new_line3493987210":"../media/v1-41eb7ff9f5dc50ba25bb420e.mp3","new_line802321515":"../media/v1-ec045b9603a8521c37528f96.mp3","new_line2151167821":"../media/v1-e4ae30db6dc5bf9110ef3119.mp3","new_line3222668421":"../media/v1-52cbd292fe85e289bf2d0ff7.mp3","new_line198539922":"../media/v1-45a7cb193a2744fab7a355a2.mp3","new_line824140263":"../media/v1-2f27519c1558e5fa5bcc5c49.mp3","new_line1342858573":"../media/v1-7601dd9561b9675e16ce7bf0.mp3","new_line838642858":"../media/v1-7e7528cdaa0f634047c8a941.mp3","new_line3010095100":"../media/v1-ebe6b51ee8b2e4d919beccd4.mp3","new_line1700480799":"../media/v1-4d196b585c575a2cbf075ba8.mp3","new_line2138620880":"../media/v1-0057905eb96203835a1af3eb.mp3","new_line509132323":"../media/v1-8fd17f4ae5f878093ca8c993.mp3","new_line618720569":"../media/v1-4f503a1a75df484228bd4676.mp3","new_line1366443638":"../media/v1-749bcb761b3d011e9ce16f63.mp3","new_line3578468766":"../media/v1-a252dba79eb38d08a2b0fce2.mp3","new_line3729800709":"../media/v1-103eca5b7a859c80dce59bf0.mp3","new_line227477621":"../media/v1-7d83017934069bda761d9e2e.mp3","new_line667174319":"../media/v1-4566ccf7e648131725ccd252.mp3","new_line2076663211":"../media/v1-2611d248dfd8f3c1c756c19d.mp3","new_line848548574":"../media/v1-70a8738a579a3aa82005419b.mp3","new_line3546385088":"../media/v1-a66b62294c6acebae26ff17c.mp3","new_line3911836856":"../media/v1-902e7be8188ced1fa81adf77.mp3","new_line2428552416":"../media/v1-8f3b89203ac1b28d8ced5ca1.mp3","new_line3360289816":"../media/v1-1db3555b871abef864b9c9f8.mp3","new_line3528143973":"../media/v1-1ae3048628ddfc4e951b4859.mp3","new_line1241448526":"../media/v1-8cb9f1786ff58024fab87929.mp3","new_line2786220655":"../media/v1-88c5bebf4b77a5733eaa2af5.mp3","new_line2914639719":"../media/v1-ebcb1da7f3c0335e056a9b83.mp3","new_line792612104":"../media/v1-ed08bcba43bd71b9b50c0b9a.mp3","new_line2038322303":"../media/v1-35c7e585bf80b99659a35dad.mp3","new_line1234188708":"../media/v1-912cce9193b1fe014967e905.mp3","new_line2499421407":"../media/v1-63a343dff9a2526e341c1b14.mp3","new_line1919684165":"../media/v1-edcb1345912ac3a96cf883b0.mp3","new_line834046768":"../media/v1-86713b2c1a9a632412de66f6.mp3","new_line1263876597":"../media/v1-0c658b14cfccee426c6cb7e8.mp3","new_line2669743928":"../media/v1-94a632a2493cddcc9443d07a.mp3","new_line1056844961":"../media/v1-de7c18c6128e013e8075395a.mp3","new_line245022016":"../media/v1-82ee8f578e247f615795c1a2.mp3","new_line4073995026":"../media/v1-c5a3ae9bce72eb6afe22d4b0.mp3","new_line3997686846":"../media/v1-8f8d73b16c96c660bfb3a90e.mp3","new_line4281285587":"../media/v1-0a9e8dfa700310d9ede5a9ba.mp3","new_line2692328138":"../media/v1-a5127c0ac34e2e0fd1728b9f.mp3","new_line2394682253":"../media/v1-a2ceef2afdf2e215b2fb5646.mp3","new_line4187003598":"../media/v1-797e293cc29c7e20200e5492.mp3","new_line633802761":"../media/v1-b2567721902cd2ecf76c5f78.mp3","new_line1773523755":"../media/v1-7a1a61f26bc76f065c75ee7b.mp3","new_line1811523277":"../media/v1-681c3224f538edd6dfbf95b5.mp3","new_line616896435":"../media/v1-b4969fa53450eecbbfe58049.mp3","new_line2964199315":"../media/v1-ecee1aa3a40124005584677c.mp3","new_line1287438472":"../media/v1-22c86c6365469f88ff4fc595.mp3","new_line1499609394":"../media/v1-e18f0e4890eba9f11964a280.mp3","new_line2400752157":"../media/v1-d8f88dc0e703be950e3a1ddd.mp3","new_line30883573":"../media/v1-0bdf6d0eb2f561fb807c79d4.mp3","new_line3976966040":"../media/v1-2e8d236d085d787b9938a470.mp3","new_line2798811506":"../media/v1-c0da2537b12a33cde10fe412.mp3","new_line3377855457":"../media/v1-9ff17bcb6bb387f32eeb97da.mp3","new_line3077033617":"../media/v1-6f70cf493690da3e1feff218.mp3","new_bingoIntro":"../media/v1-3d1c7d62018b462d6febef4b.mp3","new_bingoGoal":"../media/v1-f2610de0c806f7adf0ac2b22.mp3","new_bingoSafe":"../media/v1-bd1c134e9722e6d6041b4688.mp3","new_bingoFind":"../media/v1-480d7f9de6b8552e172356fb.mp3","new_bingoFree":"../media/v1-9ef928411ddfe4c0a93d9c7a.mp3","new_bingoWrong":"../media/v1-2943047e75a5347a3dcf3a79.mp3","new_bingoColor":"../media/v1-ec99066fe3d81984a3e15e9e.mp3","new_bingoShape":"../media/v1-d2be0e2203f59f458adee9a4.mp3","new_bingoTouch":"../media/v1-224f7c954a806a136c027155.mp3","new_bingoSearch":"../media/v1-a1712c8272e5997d0af27efe.mp3","new_bingoHold":"../media/v1-32a848268ddb0e06c04d0e24.mp3","new_bingoWrite":"../media/v1-1c51860966f34e43e99add12.mp3","new_bingoCheck":"../media/v1-4d60f75d95b9403917cec33a.mp3","new_bingoPaint":"../media/v1-e47c94f14608d9ff9ebcca68.mp3","new_bingoNext":"../media/v1-e74868e7fb5786b2a5c4f3d3.mp3","new_bingoLine":"../media/v1-af77a432d8d90aa529c4a1c1.mp3","new_bingoSay":"../media/v1-994e7239f0cdd37a90309d06.mp3","new_bingoAlias":"../media/v1-ead205427ee516d67a4949c7.mp3","new_bingoStamp":"../media/v1-7a6d8c80e0c0c0a0c9d58cf6.mp3","new_bingoSuccess":"../media/v1-5393bb1d2c28a4d8eb5944ac.mp3","new_bingoAward":"../media/v1-522753d33d6981f942252711.mp3","new_bingoPencil":"../media/v1-06e9186b7e2d55124ae9219c.mp3","new_bingoCushion":"../media/v1-e11452ce3ac1ab32788f25f2.mp3","new_bingoScissors":"../media/v1-ac95ac844df6774ed42318ae.mp3","new_bingoBall":"../media/v1-2f11ec9c27086a61e4396d06.mp3","new_bingoRing":"../media/v1-3ec9830a268d191a22f9bf46.mp3","new_bingoRuler":"../media/v1-bc6c917bfee9fd4bada7a942.mp3","new_bingoBear":"../media/v1-c7db921a2dc7576682cf2963.mp3","new_bingoBag":"../media/v1-a7254615fe6d8f8c301e338a.mp3","new_bingoBook":"../media/v1-b1d752e7bfd578311834ee09.mp3","new_lunch":"../media/v1-ffb8b31ecca8daade0940faa.mp3"},"images":{"cat":"../media/v1-fd8cf29154b9515548b58d0e.webp","comfort":"../media/v1-b419640030975526851a27bf.webp","daffodil":"../media/v1-ba819f77afe8de1ce98c3f4e.webp","elephant":"../media/v1-af00e48b1bd180334c693e13.webp","fish":"../media/v1-35ef8d1658138b343ba38755.webp","forest":"../media/v1-1777dba9320ee618877b1d92.webp","item0":"../media/v1-177eee976e25c74221c7e9a3.webp","item1":"../media/v1-df6f23d4341dd4df1cdb8914.webp","item2":"../media/v1-73293eef54fe8fa4f850c275.webp","item3":"../media/v1-f3429e796c6055042fb63e50.webp","item4":"../media/v1-e3a49ea67bf26e7369f29d24.webp","item5":"../media/v1-ef746d99221dc8ddc69ecbf4.webp","item6":"../media/v1-d886eb34a6a875cecf3002ad.webp","item7":"../media/v1-cc3b41b566f54c516f1c423e.webp","item8":"../media/v1-0af74c316dd201ab105b797d.webp","leaf":"../media/v1-1bd67c4033bce9ddb53a1850.webp","lily":"../media/v1-d420e6fa5ac6ee1296519da8.webp","lunch":"../media/v1-44aacd3d28aa3157cde1f87b.webp","mic":"../media/v1-6a4a246b79cd43bb2edcd7de.webp","quokka":"../media/v1-aa9d313c9fdb04e7fd7283ee.webp","video":"../media/v1-deffd6c4681eef9ac1d129d5.webp","weather":"../media/v1-d3e9f35d9f78483a66fbb654.webp"},"scripts":{"tryWrong":"다시 생각해 봐요.","tryCorrect":"맞았어요!","retry":"다시 생각해 보고 내 답을 골라요.","finishNow":"인공지능 친구와 만났어요! 내가 가장 잘 기억하는 장면을 이야기해 봐요.","welcome":"안녕! 우리는 너를 도와줄 인공지능 친구야.","h15":"맞으면 동그라미, 아니면 가위표를 골라요.","ask6":"인공지능이 사진을 보고 꽃 이름을 알려 줄 수 있을까요?","tyGood4":"인공지능은 사진을 보고 꽃 이름을 알려 줘요. 가끔 틀리기도 해요.","catPlace":"이번에는 다른 곳을 골라 봐요.","askWhen":"언제 그 도움이 필요할까요? 내 생각을 말해 봐요.","new_lily":"꽃과 꽃병을 하나씩 찍어 봐요.","new_aim":"틀을 끌거나 사진 속 원하는 곳을 눌러요. 수업 예시예요.","new_shoot":"동그란 검색 단추를 눌러요.","new_same":"여기는 찍었어요. 다른 곳으로 틀을 옮겨요.","new_otherPlace":"다른 곳으로 틀을 옮겨 찍어 봐요.","new_askLily":"하얀 꽃의 이름은 무엇일까요?","new_hintLily":"하얀 꽃잎이 담긴 쪽을 다시 봐요.","new_flower":"백합이에요. 하얀 꽃잎이 활짝 폈어요.","new_vase":"꽃병이에요. 꽃을 꽂는 그릇이에요.","new_compare":"같은 사진도 틀에 담긴 곳에 따라 이름이 달라요.","new_chooseName":"사진에서 찾은 이름을 골라요.","new_line2638235366":"궁금한 그림을 눌러 봐요.","new_line314186533":"무엇을 도와줄까요?","new_line2097248768":"어떤 일을 할 수 있을지 짐작해 봐요.","new_line3088841480":"가방에서 꺼낼 물건을 골라요.","new_line1095715858":"스캔해서 나온 이름을 붙여요.","new_line2583574929":"같은 물건을 가리키나요?","new_line671200155":"어떤 물건을 찍어 볼까요?","new_line131929481":"실제로 찍을 때는 어른과 함께해요. 친구 얼굴은 찍지 않아요.","new_line1161852072":"가방에서 꺼낸 물건을 스캔해요.","new_line2690512351":"화면에 나온 이름표를 눌러요.","new_line1573369488":"검색한 이름과 글자를 견주어 봐요.","new_line665510813":"두 이름이 가리키는 물건을 생각해요.","new_line1111815839":"두 이름이 모두 가위예요.","new_line2498052381":"교과서도 책이에요. 같은 물건을 찾았어요.","new_line4099590246":"글자가 달라도 같은 물건일 수 있어요.","new_line680527415":"산에서 처음 보는 꽃을 찾았어요. 이름이 궁금해요.","new_line98057202":"꽃 사진으로 이름을 찾아볼 수 있어요.","new_line2667674895":"사진에서 무엇을 찾고 싶나요?","new_line3942340694":"여행에서 산 과일의 이름을 알고 싶어요.","new_line534875535":"과일의 겉모습을 비춰 이름을 찾아봐요.","new_line3088598427":"과일의 모습을 찍으면 무엇을 알 수 있을까요?","new_line2628562611":"종이에 내 이름을 쓰고 예쁘게 색칠하고 싶어요.","new_line3493987210":"내가 원하는 색으로 직접 꾸며요.","new_line802321515":"무엇의 이름을 찾는 일인가요?","new_line2151167821":"싸운 친구에게 미안한 마음을 전하고 싶어요.","new_line3222668421":"내 마음은 내가 직접 전해요.","new_line198539922":"사진으로 미안한 마음을 찾아낼 수 있을까요?","new_line824140263":"분홍빛 과일을 찾아 눌러 봐요.","new_line1342858573":"아이가 비추자 용과라고 나왔어요. 은은한 단맛이 나는 열대 과일이에요.","new_line838642858":"언제 그 도움이 필요할까요? 내 생각을 말해 봐요.","new_line3010095100":"노란 꽃심에 틀을 옮겨요.","new_line1700480799":"흰 꽃잎 안에 노란 왕관이 보여요.","new_line2138620880":"찍은 사진의 이름과 설명을 확인해요.","new_line509132323":"사진을 찍으니 이름과 설명이 나왔어요.","new_line618720569":"갈색 동물에 틀을 옮겨요.","new_line1366443638":"동그란 귀와 긴 꼬리가 보여요.","new_line3578468766":"동물의 이름표를 눌러요.","new_line3729800709":"동물 사진에 쿼카 이름표를 붙였어요.","new_line227477621":"줄무늬 물고기에 틀을 옮겨요.","new_line667174319":"주황빛 몸에 흰 줄이 보여요.","new_line2076663211":"물고기의 이름표를 눌러요.","new_line848548574":"줄무늬 물고기의 이름은 흰동가리예요.","new_line3546385088":"잘못 찾은 이름은 어느 쪽일까요?","new_line3911836856":"지우개와 비누는 달라요. 중요한 정보는 어른과 확인해요.","new_line2428552416":"지우개로 무엇을 하는지 떠올려요.","new_line3360289816":"쪽지에 도장을 찍어요.","new_line3528143973":"내 쪽지에 쓰고 싶은 일을 적어요.","new_line1241448526":"언제 스캔을 쓰고 싶나요?","new_line2786220655":"여기에 내 생각을 써요.","new_line2914639719":"산책길에 본 작은 새 이름을 찾을래요.","new_line792612104":"내 쪽지에도 도장을 찍어요.","new_line2038322303":"도장을 고른 까닭을 말해 봐요.","new_line1234188708":"처음 보는 버섯은 어떻게 할까요?","new_line2499421407":"만지지 않고 어른께 여쭤요.","new_line1919684165":"처음 본 음식과 열매, 버섯은 먹거나 만지지 말고 어른과 확인해요.","new_line834046768":"지우개를 비누로 잘못 찾은 일을 생각해요.","new_line1263876597":"빈칸에 들어갈 말을 골라요.","new_line2669743928":"사진을 찍어 찾는 스캔을 했어요.","new_line1056844961":"동그란 검색 단추를 누른 때를 떠올려요.","new_line245022016":"무엇이 궁금할 때 쓸까요?","new_line4073995026":"인공지능은 여러 사진과 그림을 배워 닮은 모습을 찾아요.","new_line3997686846":"같은 사진에서 백합과 꽃병의 이름을 찾았어요.","new_line4281285587":"백합과 꽃병은 무엇을 알려 주는 말인가요?","new_line2692328138":"틀을 어디에 맞췄을 때 꽃병이 나왔나요?","new_line2394682253":"사진과 이름을 살펴봐요.","new_line4187003598":"검색한 사진 옆의 이름을 다시 봐요.","new_line633802761":"하얀 꽃잎이 활짝 폈어요.","new_line1773523755":"꽃을 꽂는 그릇이에요.","new_line1811523277":"무엇이 달라졌나요?","new_line616896435":"그림을 누르면 이야기가 이어져요.","new_line2964199315":"내 생각을 먼저 써요. 이름이나 전화번호는 쓰지 않아요.","new_line1287438472":"내 글과 견주어 보고 고쳐도 좋아요.","new_line1499609394":"도장을 끌거나, 도장과 찍을 자리를 차례로 눌러요.","new_line2400752157":"오른쪽에 찍을 자리를 눌러요.","new_line30883573":"쪽지 안에 다시 놓아요.","new_line3976966040":"왼쪽에서 먼저 골라요.","new_line2798811506":"인공지능 친구와 만났어요!","new_line3377855457":"만남 딱지를 붙여요.","new_line3077033617":"오늘 기억에 남은 장면을 떠올려요.","new_bingoIntro":"빙고판에서 채울 칸을 눌러요.","new_bingoGoal":"가로, 세로, 비스듬히 한 줄을 이어요.","new_bingoSafe":"어른과 함께 찍어요. 친구 얼굴은 찍지 않아요.","new_bingoFind":"고른 칸에 어울리는 물건을 찾아요.","new_bingoFree":"자유 칸에는 어떤 물건이든 좋아요.","new_bingoWrong":"선택한 칸의 그림과 물건의 쓰임을 다시 봐요.","new_bingoColor":"초록빛이 나는 물건을 다시 찾아봐요.","new_bingoShape":"공처럼 동그란 모양을 찾아봐요.","new_bingoTouch":"폭신한 솜이 든 물건을 찾아봐요.","new_bingoSearch":"동그란 검색 단추를 눌러요.","new_bingoHold":"찍을 때는 흔들리지 않게 잡아요.","new_bingoWrite":"검색한 이름을 골라 칸에 넣어요.","new_bingoCheck":"검색 예시의 이름과 같은 글자를 찾아요.","new_bingoPaint":"이름을 넣었어요. 칠할 색을 골라요.","new_bingoNext":"한 칸을 채웠어요. 다음 칸을 찾아요.","new_bingoLine":"한 줄을 이었어요. 빙고를 외쳐요!","new_bingoSay":"어떤 물건으로 한 줄을 채웠는지 말해 봐요.","new_bingoAlias":"임명장에 넣을 별명을 골라요.","new_bingoStamp":"임명장에 오늘 날짜를 찍어요.","new_bingoSuccess":"스캔 박사 임명장을 읽어 봐요.","new_bingoAward":"스캔으로 물건의 이름과 정보를 찾았어요.","new_bingoPencil":"심으로 글씨를 써요.","new_bingoCushion":"초록색 천 안에 솜이 들었어요.","new_bingoScissors":"날 두 개로 종이를 잘라요.","new_bingoBall":"통통 튀는 둥근 공이에요.","new_bingoRing":"둥근 초록색 고리예요.","new_bingoRuler":"눈금으로 길이를 재요.","new_bingoBear":"솜이 들어서 안으면 푹신해요.","new_bingoBag":"등에 메고 책을 넣어 다녀요.","new_bingoBook":"종이를 여러 장 묶었어요.","new_lunch":"급식실에서 태풍이가 물었어요. “이 뾰족한 과일은 뭐지?”"}};
+'use strict'
+const $ = id => document.getElementById(id)
+
+const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))
+const paths = {
+  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+  record:'M8 5H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3 M8 3h8v4H8z M8 14l3 3 5-6',
+  right:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',close:'M6 6l12 12M6 18 18 6',
+  sound:'M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6M19 5q7 7 0 14',
+  star:'M12 2l3.3 6.4 7 1-5.1 5 1.2 7L12 18l-6.4 3.4 1.2-7-5.1-5 7-1Z',
+  check:'M4 12l5 5L20 6', play:'M7 4l12 8-12 8z', home:'M2 11l10-9 10 9M5 9v12h14V9M10 21v-7h4v7',
+  print:'M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11h1',
+  reset:'M4 4v6h6M4 10a8.3 8.3 0 1 1 .5 6'
+}
+function icon(k) {
+  return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`
+}
+paths.mute='M3 9h4l5-4v14l-5-4H3z M16 9l6 6m0-6-6 6'
+paths.grid='M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'
+paths.undo='M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3'
+
+const key=id+'-v1',area=$('area'),pop=$('popup'),speaker=new Audio()
+const fresh=()=>({i:0,seen:0,work:{},muted:false})
+let book=fresh(),s,screen,epoch=0,lastStep=-1000,drag=null
+// 같은 skyNN-v1의 다른 탭이 먼저 저장했다면 그 답과 작품이 우선이다.
+let saved
+function readBook(raw){
+  if(raw==null)return fresh()
+  const data=JSON.parse(raw)
+  if(!data?.work||!Number.isInteger(data.i)||!steps[data.i])throw Error('저장 기록')
+  return data
+}
+function save(soundOnly=false){
+  try{
+    const raw=skyStore.getItem(key)
+    if(raw!==saved){
+      const latest=readBook(raw),prior=readBook(saved)
+      const desired=book.muted
+      // 소리만 바뀌었다면 이 탭의 새 답을 살리고 소리 설정만 합친다.
+      prior.muted=latest.muted
+      if(JSON.stringify(prior)!==JSON.stringify(latest)){
+        book=latest
+        saved=raw
+        if(soundOnly)book.muted=desired
+        render(soundOnly&&!desired)
+        if(!soundOnly)$('tip').textContent='다른 창에 저장한 곳에서 이어서 해요.'
+        return false
+      }
+      if(!soundOnly&&latest.muted!==book.muted){
+        book.muted=latest.muted
+        paintSound()
+        if(book.muted)stop()
+      }
+    }
+    const value=JSON.stringify(book)
+    if(value!==raw)skyStore.setItem(key,value)
+    saved=value
+    $('notice').hidden=true
+  }catch{
+    $('notice').textContent='저장이 안 돼요. 이 창에서 계속해요.'
+    $('notice').hidden=false
+  }
+  return true
+}
+function paintSound(){
+  $('audio').innerHTML=$('replay').querySelector('span').innerHTML=icon(book.muted?'mute':'sound')
+  $('audio').setAttribute('aria-pressed',book.muted)
+  $('audio').ariaLabel=book.muted?'소리 켜기':'소리 끄기'
+}
+function stop(){
+  ++epoch;speaker.pause()
+  $('replay').classList.remove('talking')
+}
+function speak(names){
+  stop()
+  const queue=[names].flat().filter(x=>audio[x])
+  if(book.muted||!queue.length)return
+  const t=epoch
+  const fail=()=>{if(epoch===t){stop();$('tip').textContent='소리가 안 나요. 에이를 다시 눌러요.'}}
+  function play(){
+    if(t!==epoch)return
+    if(!queue.length){stop();return}
+    const line=queue.shift()
+    speaker.src=audio[line]
+    speaker.onended=play;speaker.onerror=fail
+    $('replay').classList.add('talking')
+    speaker.play().catch(fail)
+  }
+  play()
+}
+const btn=(action,text,cls='',more='')=>'<button class="tile '+cls+'" data-a="'+esc(action)+'" '+more+'>'+text+'</button>'
+const pic=(name,alt='')=>'<img class="art" draggable="false" src="'+images[name]+'" alt="'+esc(alt)+'">'
+const div=(cls,html)=>'<div class="'+cls+'">'+html+'</div>'
+const stack=(...xs)=>div('stack',xs.join('')),row=(...xs)=>div('row',xs.join('')),split=(a,b)=>div('split',a+b)
+const label=x=>div('badge small',x),large=x=>div('big',x)
+const answer=(key,value)=>{(s.first??={})[key]??=value}
+const msg=(text,kind='',clip='')=>{s.msg={text,kind,clip}}
+const wrong=(text,clip='tryWrong')=>msg(text,'retry',clip)
+const right=(text,clip='tryCorrect')=>msg(text,'correct',clip)
+function question(title,art,opts,correct,yes,hint,voice='',goodClip='tryCorrect'){
+  return ()=>{
+    const body=stack(...opts.map((opt,i)=>btn('pick'+i,opt,s.solved&&i===correct?'ok':s.pick===i?'no':'',s.solved?'disabled':'')))
+    return {title,html:art?split(typeof art==='function'?art():art,body):body,done:s.solved,voice,
+      act(a){
+        if(!a.startsWith('pick')||s.solved)return
+        const i=Number(a.slice(4));answer('choice',i);s.pick=i
+        if(i===correct){s.solved=true;right(yes,goodClip)}else wrong(hint)
+      }}
+  }
+}
+function guide(){
+  const clip=s.msg?.clip||screen.voice||(screen.done?'tryCorrect':null)
+  $('tip').textContent=s.msg?.text||screen.tip||scripts[clip]||'수업용 예시예요. 그림과 글을 살펴봐요.'
+  $('tip').className=s.msg?.kind||''
+  const lookup=text=>Object.keys(scripts).find(k=>scripts[k]===text)
+  const prompt=lookup(screen.title)
+  const materials=[...area.querySelectorAll('.big,.small,.well,.reading')].map(el=>lookup(el.textContent.trim())).filter(Boolean)
+  const first=lookup(s.msg?.text)
+  if(s.msg?.kind==='retry')return first||clip
+  const lines=[...(screen.narrate||[]).map(lookup),...(screen.narrate?.length?[]:materials)]
+  const ordered=s.msg?[...(s.msg.kind==='correct'?[]:lines),first||clip||prompt]:[prompt,...lines,lookup(screen.tip)]
+  const q=[...new Set(ordered.filter(Boolean))]
+  return q.length?q:clip
+}
+function render(talk=false,soundOnly=false){
+  stop();drag=null
+  const [group,name,scene]=steps[book.i]
+  s=book.work[name]??={}
+  screen=scene()
+  if(!screen.done)book.seen=book.i
+  $('menu').innerHTML=icon('grid')+esc(group)+' <em>'+(book.i+1)+' / '+steps.length+'</em>'
+  $('back').disabled=book.i===0
+  paintSound()
+  $('task').textContent=screen.title
+  area.dataset.scene=name
+  area.innerHTML=screen.html
+  $('go').hidden=!(screen.done&&book.i+1<steps.length)
+  $('go').innerHTML=(screen.next||'다음')+icon('right')
+  screen.mount?.()
+  const clip=guide()
+  if(save(soundOnly)&&talk)speak(clip)
+}
+function move(i){
+  if(i<0||i>=steps.length)return
+  book.i=i;book.seen=Math.max(book.seen,i);render(true);$('task').focus()
+}
+function doAct(action){
+  screen.act?.(action)
+  render(true)
+}
+function dialog(title,html){
+  stop()
+  pop.innerHTML='<h2 id="dialogName">'+title+'</h2>'+html
+  pop.showModal()
+}
+function start(){
+  $('replay').style.backgroundImage='url("'+$('replay').querySelector('img').src+'")'
+  try{const raw=skyStore.getItem(key);book=readBook(raw);saved=raw}catch{}
+  $('back').innerHTML=icon('back');$('reset').innerHTML=icon('reset')
+  $('back').onclick=()=>move(book.i-1)
+  $('go').onclick=()=>{
+    if(!screen.done||performance.now()-lastStep<120)return
+    lastStep=performance.now();move(book.i+1)
+  }
+  $('menu').onclick=()=>dialog('다시 볼 활동을 골라요',row(...steps.map(([g],i)=>i&&g===steps[i-1][0]?'':btn('at'+i,g,'',book.seen<i?'disabled':'')),btn('resume','이어서 하기'),btn('info','제작 정보')))
+  $('reset').onclick=()=>dialog('이 수업의 기록을 모두 지울까요?',row(btn('cancel','취소','on','id="cancel"'),btn('clear','지우고 처음부터')))
+  pop.onclick=e=>{
+    const a=e.target.closest('[data-a]')?.dataset.a
+    if(!a&&e.target!==pop)return
+    if(a==='info'){pop.innerHTML='<h2 id="dialogName">제작 정보</h2>'+stack('이 콘텐츠의 음성은 인공지능 가상 연기자 서비스 타입캐스트의 서연으로 제작했습니다.','https://typecast.ai',btn('close','닫기'));return}
+    pop.close()
+    if(a==='clear'){book=fresh();move(0)}
+    if(a?.startsWith('at'))move(+a.slice(2))
+  }
+  $('audio').onclick=()=>{book.muted=!book.muted;render(!book.muted,true)}
+  $('replay').onclick=()=>{
+    const c=guide()
+    if(!c){$('tip').textContent=(s.msg?.text||screen.title)+'  ·  글 안내'}
+    $('task').focus()
+    speak(c)
+  }
+  area.onclick=e=>{const el=e.target.closest('[data-a]');if(el&&!el.disabled&&area.contains(el))doAct(el.dataset.a)}
+  area.oninput=e=>{if(e.target.dataset.field){s[e.target.dataset.field]=e.target.value;screen.input?.();if(!screen.done)book.seen=book.i;save()}}
+  render()
+}
+;
+function story(title,art,before,after,tip,voice=''){
+  return ()=>({title:s.open?'무엇이 달라졌나요?':title,voice:s.open?'':voice,
+    html:split(btn('open',pic(art,title),'photo '+(s.open?'opened':'before'),'aria-label="그림 보기"'),stack(label(s.open?'이야기':'생각 열기'),large(s.open?after:before))),
+    tip:s.open?tip:'그림을 누르면 이야기가 이어져요.',done:s.open,
+    act(){s.open=true;msg(tip)}})
+}
+const hasText=value=>/[가-힣ㄱ-ㅎㅏ-ㅣ]/u.test(value||'')
+function note(title,prompt,placeholder,example){
+  return ()=>({title,html:split(stack(large(prompt),s.show?div('well','다른 생각 · '+example):''),
+    stack('<textarea aria-label="내 생각" data-field="text" rows="3" maxlength="60" placeholder="'+esc(placeholder)+'">'+esc(s.text||'')+'</textarea>',
+      btn('show','다른 생각 보기','',hasText(s.text)?'':'disabled'))),
+    tip:'내 생각을 먼저 써요. 이름이나 전화번호는 쓰지 않아요.',done:!!hasText(s.text),
+    input(){const blank=!hasText(s.text);$('tip').textContent=blank?'기호 대신 내 생각을 한글로 써요.':screen.tip;screen.done=!blank;$('go').hidden=blank;area.querySelector('button').disabled=blank},
+    act(){s.show=true;msg('내 글과 견주어 보고 고쳐도 좋아요.')}})
+}
+function stamp(title,content,opts,correct,yes,hint){
+  return ()=>{
+    const free=correct==null,done=s.mark!=null
+    return {title,tip:'도장을 끌거나, 도장과 찍을 자리를 차례로 눌러요.',
+      html:split(stack(...opts.map((x,i)=>btn('ink'+i,x,'grip '+(s.ink===i?'on':''),'data-ink="'+i+'"'))),
+        div('stack well',content()+btn('target',done?icon('check')+opts[s.mark]:'찍을 자리',done?'ok':'','id="target"'))),
+      done,
+      act(a){
+        if(a.startsWith('ink')){s.ink=+a.slice(3);msg('오른쪽에 찍을 자리를 눌러요.');return}
+        if(a==='miss'){wrong('쪽지 안에 다시 놓아요.');return}
+        if(s.ink==null){msg('왼쪽에서 먼저 골라요.');return}
+        answer('mark',s.ink)
+        if(!free&&s.ink!==correct){delete s.mark;wrong(hint)}
+        else{s.mark=s.ink;right(yes,free?'':'tryCorrect')}
+        delete s.ink
+      },
+      mount(){
+        for(const el of area.querySelectorAll('[data-ink]')){
+          let from
+          el.onpointerdown=e=>{if(from)return;from=e;el.setPointerCapture(e.pointerId)}
+          el.onpointermove=e=>{if(e.pointerId===from?.pointerId)el.style.transform='translate('+(e.clientX-from.clientX)+'px,'+(e.clientY-from.clientY)+'px)'}
+          el.onpointercancel=()=>{el.style.transform='';from=null}
+          el.onpointerup=e=>{
+            if(e.pointerId!==from?.pointerId)return
+            const moved=Math.hypot(e.clientX-from.clientX,e.clientY-from.clientY)>12
+            el.style.transform='';from=null
+            if(!moved)return
+            s.ink=+el.dataset.ink
+            const b=$('target').getBoundingClientRect()
+            doAct(e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom?'target':'miss')
+          }
+        }
+      }}
+  }
+}
+function finish(content){
+  return ()=>({title:s.sticker?'인공지능 친구와 만났어요!':'만남 딱지를 붙여요.',html:split(stack(...content()),stack(
+    btn('seal',icon('star')+(s.sticker?'만남 딱지':'딱지 붙이기'),s.sticker?'ok':'','id="seal"'),
+    s.sticker?btn('review','내 활동 보기'):'')),voice:s.sticker?'finishNow':'',tip:s.sticker?scripts.finishNow:'오늘 기억에 남은 장면을 떠올려요.',
+    act(a){if(a==='review'){$('menu').click();return}s.sticker=true}})
+}
+
+;
+function lens(file,aim,objects,choices,at,hint,yes){
+  return ()=>{
+    const found=s.found??=[],ready=found.length===objects.length
+    const [x,y]=objects[s.pos]||[19,70]
+    const point=(x,y)=>'left:'+x+'%;top:'+y+'%;'
+    const camera='<div class="camera" id="lens"><img draggable="false" src="'+images[file]+'" alt="검색할 사진">'+
+      '<div class="focus" style="'+point(x,y)+'"></div>'+objects.map(([px,py],i)=>'<button data-a="zone'+i+'" aria-label="'+(i+1)+'번째 범위" class="target" style="'+point(px,py)+'"></button>').join('')+'</div>'
+    const results=found.map(i=>{
+      const [x,y,name,desc]=objects[i]
+      return div('result', '<span class="crop"><img alt="" src="'+images[file]+'" style="left:'+(50-x*2.5)+'%;top:'+(50-y*2.5)+'%"></span>'+stack(large(name),div('small',desc)))
+    })
+    const shutter=btn('scan','검색','shutter',s.pos==null?'disabled':'')
+    return {title:ready?choices?(file==='lily'?hint:'사진에서 찾은 이름을 골라요.'):'사진과 이름을 살펴봐요.':aim,
+      tip:ready?hint:'틀을 끌거나 사진 속 원하는 곳을 눌러요. 수업 예시예요.',
+      voice:file==='lily'&&!s.msg?'ask6':'',html:split(camera,stack(label('검색 예시'),...results,ready&&file==='daffodil'?div('well','예전에는 아는 말을 글로 쳐서 찾았어요. 이제 사진으로도 찾아요.'):'',!ready?shutter:choices?row(...choices.map((c,i)=>btn('name'+i,c,s.done&&i===at?'ok':s.choice===i?'no':'',s.done?'disabled':''))):'')),
+      narrate:file==='lily'&&ready&&!s.done?found.map(i=>['백합이에요. 하얀 꽃잎이 활짝 폈어요.','꽃병이에요. 꽃을 꽂는 그릇이에요.'][i]):[],done:ready&&(!choices||s.done),
+      act(a){
+        if(ready)return
+        if(a.startsWith('zone')){s.pos=+a.slice(4);msg('동그란 검색 단추를 눌러요.');return}
+        if(a==='miss'){delete s.pos;wrong('틀을 사진 속 '+(file==='lily'?'꽃이나 꽃병':aim.split('에')[0])+'에 맞춰요.');return}
+        if(a==='scan'&&s.pos!=null){
+          if(found.includes(s.pos)){wrong('여기는 찍었어요. 다른 곳으로 틀을 옮겨요.','catPlace');return}
+          found.push(s.pos)
+          if(found.length<objects.length)msg('다른 곳으로 틀을 옮겨 찍어 봐요.','','catPlace')
+          else if(choices)msg(hint,'',file==='lily'?'ask6':'')
+          else right(yes)
+        }
+      },
+      mount(){
+        if(ready){
+          $('lens').inert=true;area.querySelectorAll('.target').forEach(b=>b.hidden=true)
+          screen.act=a=>{
+            if(!a.startsWith('name')||s.done)return
+            const i=+a.slice(4);answer('name',choices[i]);s.choice=i
+            if(i===at){s.done=true;right(yes,file==='lily'?'tyGood4':'tryCorrect')}
+            else wrong(file==='lily'?'하얀 꽃잎이 담긴 쪽을 다시 봐요.':'검색한 사진 옆의 이름을 다시 봐요.')
+          }
+          return
+        }
+        const el=$('lens'),frame=el.querySelector('.focus')
+        let pid
+        const xy=e=>{const r=el.getBoundingClientRect();return [(e.clientX-r.left)*100/r.width,(e.clientY-r.top)*100/r.height]}
+        el.onpointerdown=e=>{if(pid!=null)return;pid=e.pointerId;el.setPointerCapture(pid)}
+        el.onpointermove=e=>{if(e.pointerId===pid)frame.style.cssText=point(...xy(e))}
+        el.onlostpointercapture=el.onpointercancel=e=>{if(e.pointerId===pid){pid=null;frame.style.cssText=point(x,y)}}
+        el.onpointerup=e=>{
+          if(pid!==e.pointerId)return
+          pid=null
+          const [a,b]=xy(e),dist=objects.map(([px,py])=>Math.hypot((px-a)*1.1,py-b)),near=Math.min(...dist)
+          doAct((near<25||file==="lily"&&a>=15&&a<82&&b>23&&b<54)&&a>=0&&a<=100&&b>=0&&b<=100?'zone'+(file==='lily'&&b<55?0:dist.indexOf(near)):'miss')
+        }
+      }
+    }
+  }
+}
+const lily=lens('lily','꽃과 꽃병을 하나씩 찍어 봐요.',[[56,42,'백합','하얀 꽃잎이 활짝 폈어요.'],[50,79,'꽃병','꽃을 꽂는 그릇이에요.']],['꽃병','백합'],1,'하얀 꽃의 이름은 무엇일까요?','같은 사진도 틀에 담긴 곳에 따라 이름이 달라요.')
+
+;
+const bingoTalk={
+  "bingoIntro": "빙고판에서 채울 칸을 눌러요.",
+  "bingoGoal": "가로, 세로, 비스듬히 한 줄을 이어요.",
+  "bingoSafe": "어른과 함께 찍어요. 친구 얼굴은 찍지 않아요.",
+  "bingoFind": "고른 칸에 어울리는 물건을 찾아요.",
+  "bingoFree": "자유 칸에는 어떤 물건이든 좋아요.",
+  "bingoWrong": "선택한 칸의 그림과 물건의 쓰임을 다시 봐요.",
+  "bingoColor": "초록빛이 나는 물건을 다시 찾아봐요.",
+  "bingoShape": "공처럼 동그란 모양을 찾아봐요.",
+  "bingoTouch": "폭신한 솜이 든 물건을 찾아봐요.",
+  "bingoSearch": "동그란 검색 단추를 눌러요.",
+  "bingoHold": "찍을 때는 흔들리지 않게 잡아요.",
+  "bingoWrite": "검색한 이름을 골라 칸에 넣어요.",
+  "bingoCheck": "검색 예시의 이름과 같은 글자를 찾아요.",
+  "bingoPaint": "이름을 넣었어요. 칠할 색을 골라요.",
+  "bingoNext": "한 칸을 채웠어요. 다음 칸을 찾아요.",
+  "bingoLine": "한 줄을 이었어요. 빙고를 외쳐요!",
+  "bingoSay": "어떤 물건으로 한 줄을 채웠는지 말해 봐요.",
+  "bingoAlias": "임명장에 넣을 별명을 골라요.",
+  "bingoStamp": "임명장에 오늘 날짜를 찍어요.",
+  "bingoSuccess": "스캔 박사 임명장을 읽어 봐요.",
+  "bingoAward": "스캔으로 물건의 이름과 정보를 찾았어요.",
+  "bingoPencil": "심으로 글씨를 써요.",
+  "bingoCushion": "초록색 천 안에 솜이 들었어요.",
+  "bingoScissors": "날 두 개로 종이를 잘라요.",
+  "bingoBall": "통통 튀는 둥근 공이에요.",
+  "bingoRing": "둥근 초록색 고리예요.",
+  "bingoRuler": "눈금으로 길이를 재요.",
+  "bingoBear": "솜이 들어서 안으면 푹신해요.",
+  "bingoBag": "등에 메고 책을 넣어 다녀요.",
+  "bingoBook": "종이를 여러 장 묶었어요."
+}
+const bingo=()=>{
+  const t=bingoTalk
+  const cells=['연필','초록색인 것','가위','둥근 것','자유 칸','자','푹신한 것','가방','책']
+  const names=['연필','하트 쿠션','가위','탱탱공','고리','자','곰 인형','가방','책']
+  const facts=[t.bingoPencil,t.bingoCushion,t.bingoScissors,t.bingoBall,t.bingoRing,t.bingoRuler,t.bingoBear,t.bingoBag,t.bingoBook]
+  const fits=[[0],[1,4],[2],[3,4],names.map((_,i)=>i),[5],[1,6],[7],[8]]
+  const hints={1:t.bingoColor,3:t.bingoShape,6:t.bingoTouch}
+  const colors=['하늘색','분홍색','노란색']
+  const marked=s.marked??={}
+  const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
+  const line=lines.find(triple=>triple.every(i=>marked[i]))
+  // 한 줄로 승리한 뒤, 그 줄 안의 물건 하나를 설명에 연결한다.
+  const proof=line&&marked[line[(line[0]+line[1])%3]].item
+  const proved=!!line&&s.proof===proof
+  const cell=s.cell,item=s.item
+  const art=i=>i===4?'<span class="greenRing"></span>':pic('item'+i)
+  const board=div('bingoGrid',cells.map((name,i)=>{
+    const entry=marked[i],ink=entry?' ink'+entry.color:''
+    const number=entry?.item??(cell===i&&s.named?item:null)
+    const body=number==null?pic('item'+i):'<span class="small">'+(entry?'✓ ':'')+names[number]+'</span>'
+    return btn('cell'+i,name+body,'bingoCell'+ink+(line?.includes(i)?' win':'')+(i===cell?' on':''),entry||line||i===cell||item!=null?'disabled':'')
+  }).join(''))
+  let title=t.bingoIntro,tip=t.bingoGoal,side
+  if(line){
+    title=t.bingoLine
+    tip=proved?t.bingoSay:'설명에 맞는 물건을 눌러요.'
+    const options=[...new Set(line.map(i=>marked[i].item))].sort((a,b)=>a-b)
+    side=stack(label('어떤 물건일까요?'),large(facts[proof]),div('proofs',options.map(i=>
+      btn('proof'+i,div('bingoMini',art(i))+names[i],proved&&i===proof?'ok':s.tried===i?'no':'',proved?'disabled':'')).join('')))
+  }else if(cell==null){
+    side=stack(label('스캔 빙고'),large(t.bingoGoal))
+    tip=t.bingoSafe
+  }else if(item==null){
+    title=t.bingoFind
+    tip=cell===4?t.bingoFree:'고른 칸을 봐요. '+cells[cell]+'.'
+    side=div('bingoGrid',[3,7,1,8,0,6,4,2,5].map(i=>btn('thing'+i,art(i)+'<span>'+names[i]+'</span>','bingoChoice small')).join(''))
+  }else if(!s.scanned){
+    title=t.bingoSearch
+    tip=t.bingoHold
+    side=stack(div('small','물건에 초점을 맞춰요.'),div('bingoView',art(item)),row(btn('scanB','검색','bingoLens'),btn('undoB','다시 고르기')))
+  }else{
+    title=s.named?t.bingoPaint:t.bingoWrite
+    tip=facts[item]
+    const options=s.named?colors.map((name,i)=>btn('paint'+i,name,'ink'+i)):
+      [item,(item+2)%9,(item+5)%9].sort((a,b)=>(a+cell*2)%9-(b+cell*2)%9).map(i=>btn('word'+i,names[i]))
+    side=stack(label('검색 예시'),row(div('bingoExample',art(item)),large(names[item])),facts[item],row(...options))
+  }
+  return {title,tip,html:split(board,side),announce:true,done:proved,act(a){
+    const i=Number(a.at(-1))
+    if(line){
+      if(proved||!a.startsWith('proof'))return
+      answer('proof',i)
+      s.tried=i
+      if(i!==proof)return wrong(t.bingoWrong)
+      s.proof=i
+      right(t.bingoSay)
+      return
+    }
+    delete s.msg
+    if(a.startsWith('cell')&&!marked[i]&&i!==cell&&item==null){
+      s.cell=i
+      delete s.item;delete s.scanned;delete s.named
+    }else if(cell==null)return
+    else if(a.startsWith('thing')&&item==null){
+      answer('object'+cell,i)
+      if(!fits[cell].includes(i))return wrong(hints[cell]||t.bingoWrong)
+      s.item=i
+    }else if(a==='undoB')delete s.item
+    else if(a==='scanB'&&item!=null)s.scanned=true
+    else if(a.startsWith('word')&&s.scanned&&!s.named){
+      answer('result'+cell,i)
+      if(i!==item)return wrong(t.bingoCheck)
+      s.named=true
+    }else if(a.startsWith('paint')&&s.named&&colors[i]!=null){
+      marked[cell]={item,name:names[item],color:i}
+      delete s.cell;delete s.item;delete s.scanned;delete s.named
+      if(!lines.some(triple=>triple.every(i=>marked[i])))right(t.bingoNext)
+    }
+  }}
+}
+
+const award=()=>{
+  const t=bingoTalk,aliases=['바다별','해바라기','구름이','꽃잎이','샛별','다람쥐']
+  const select='<select aria-label="별명" data-field="alias"><option value="">별명 고르기</option>'+
+    aliases.map(v=>'<option'+(s.alias===v?' selected':'')+'>'+v+'</option>').join('')+'</select>'
+  const date=s.date?label(esc(s.date)):s.alias?btn('today','오늘 날짜 찍기'):''
+  const sheet=div('bingoAward',stack(large('인공지능 스캔 박사 임명장'),row(select,'어린이'),t.bingoAward,date))
+  return {title:!s.alias?t.bingoAlias:s.date?t.bingoSuccess:t.bingoStamp,
+    tip:t.bingoSay,html:sheet,done:!!s.date&&aliases.includes(s.alias),
+    input(){delete s.msg;render(true)},
+    act(a){
+      if(a!=='today'||!aliases.includes(s.alias)||s.date)return
+      const now=new Date()
+      s.date=now.getFullYear()+'년 '+(now.getMonth()+1)+'월 '+now.getDate()+'일'
+      right(t.bingoSuccess)
+    }}
+}
+
+;
+const powers=[['leaf','잎의 이름 찾기'],['mic','말을 글로 바꾸기'],['cat','고양이 그림 바꾸기'],['video','영상 추천하기'],['elephant','코끼리 알아보기'],['weather','날씨 예상하기'],['comfort','위로 건네기']]
+function opening(){
+  return {title:'궁금한 그림을 눌러 봐요.',voice:'welcome',done:s.power!=null,
+    html:div('powers',powers.map(([name,what],i)=>btn('see'+i,pic(name)+ (s.power===i?div('small',what):''),s.power===i?'on':'','aria-label="재주 그림 '+(i+1)+'"')).join('')+div('stack',label('인공지능의 재주')+'무엇을 도와줄까요?')),
+    tip:'어떤 일을 할 수 있을지 짐작해 봐요.',
+    act(a){s.power=+a.slice(3);msg(powers[s.power][1]+'에 관심이 있군요. 이번에는 렌즈를 만나요.')}}
+}
+function bag(){
+  const names=['교과서','가위'],results=['책','가위']
+  const chosen=s.item!=null,shown=s.result!=null
+  const tiles=names.map((x,i)=>btn('bag'+i,pic(i?'item2':'item8')+x,'bag'))
+  return {title:!chosen?'가방에서 꺼낼 물건을 골라요.':!shown?'스캔해서 나온 이름을 붙여요.':'같은 물건을 가리키나요?',
+    html:split(chosen?stack(pic(s.item?'item2':'item8'),large('내가 고른 물건 · '+names[s.item])):row(...tiles),
+      !chosen?stack(label('내 가방'),large('어떤 물건을 찍어 볼까요?')):s.scan?
+        stack(label('검색 예시'),large(results[s.item]),!shown?row(...results.map((r,i)=>btn('write'+i,r))):stack('내가 붙인 이름 · '+s.result,row(btn('yes','같아요',s.done?'ok':''),btn('no','달라요')))):
+        stack(label('실제 이름 · '+names[s.item]),btn('shoot','스캔하기'))),
+    done:s.done,tip:'실제로 찍을 때는 어른과 함께해요. 친구 얼굴은 찍지 않아요.',
+    act(a){
+      if(s.done)return
+      if(a.startsWith('bag')){s.item=+a.slice(3);msg('가방에서 꺼낸 물건을 스캔해요.')}
+      if(a==='shoot'){s.scan=true;msg('화면에 나온 이름표를 눌러요.')}
+      if(a.startsWith('write')){answer('result',results[+a.slice(5)]);if(+a.slice(5)!==s.item)return wrong('검색한 이름과 글자를 견주어 봐요.');s.result=results[s.item];msg('두 이름이 가리키는 물건을 생각해요.')}
+      if(a==='yes'||a==='no'){answer('match',a);if(a==='yes'){s.done=true;right(s.item?'두 이름이 모두 가위예요.':'교과서도 책이에요. 같은 물건을 찾았어요.')}else wrong('글자가 달라도 같은 물건일 수 있어요.')}
+    }}
+}
+const stampNames=['스캔 허가','내가 스스로']
+const slips=[
+ ['산에서 처음 보는 꽃을 찾았어요. 이름이 궁금해요.',0,'꽃 사진으로 이름을 찾아볼 수 있어요.','사진에서 무엇을 찾고 싶나요?'],
+ ['여행에서 산 과일의 이름을 알고 싶어요.',0,'과일의 겉모습을 비춰 이름을 찾아봐요.','과일의 모습을 찍으면 무엇을 알 수 있을까요?'],
+ ['종이에 내 이름을 쓰고 예쁘게 색칠하고 싶어요.',1,'내가 원하는 색으로 직접 꾸며요.','무엇의 이름을 찾는 일인가요?'],
+ ['싸운 친구에게 미안한 마음을 전하고 싶어요.',1,'내 마음은 내가 직접 전해요.','사진으로 미안한 마음을 찾아낼 수 있을까요?']]
+const steps=[
+ ['재주 찾기','powers',opening],
+ ['재주 찾기','lunch',story('분홍빛 과일을 찾아 눌러 봐요.','lunch','급식실에서 태풍이가 물었어요. “이 뾰족한 과일은 뭐지?”','아이가 비추자 용과라고 나왔어요. 은은한 단맛이 나는 열대 과일이에요.','언제 그 도움이 필요할까요? 내 생각을 말해 봐요.')],
+ ['렌즈 탐구','flower',lens('daffodil','노란 꽃심에 틀을 옮겨요.',[[74,23,'수선화','흰 꽃잎 안에 노란 왕관이 보여요.']],null,null,'찍은 사진의 이름과 설명을 확인해요.','사진을 찍으니 이름과 설명이 나왔어요.')],
+ ['렌즈 탐구','animal',lens('quokka','갈색 동물에 틀을 옮겨요.',[[40,45,'쿼카','동그란 귀와 긴 꼬리가 보여요.']],['쿼카','꽃병'],0,'동물의 이름표를 눌러요.','동물 사진에 쿼카 이름표를 붙였어요.')],
+ ['렌즈 탐구','lily',lily],
+ ['렌즈 탐구','fish',lens('fish','줄무늬 물고기에 틀을 옮겨요.',[[52,51,'흰동가리','주황빛 몸에 흰 줄이 보여요.']],['백합','흰동가리'],1,'물고기의 이름표를 눌러요.','줄무늬 물고기의 이름은 흰동가리예요.')],
+ ['내 가방','bag',bag],
+ ['내 가방','mistake',question('잘못 찾은 이름은 어느 쪽일까요?',stack(label('검색 예시'),large('교과서 → 책'),large('지우개 → 비누')),['책','비누'],1,'지우개와 비누는 달라요. 중요한 정보는 어른과 확인해요.','지우개로 무엇을 하는지 떠올려요.')],
+ ['스캔 빙고','bingo',bingo],['임명장','award',award],
+ ...slips.map(([text,i,yes,hint],j)=>['쪽지','slip'+j,stamp('쪽지에 도장을 찍어요.',()=>stack(label('쪽지 '+(j+1)),large(text)),stampNames,i,yes,hint)]),
+ ['쪽지','mine',note('내 쪽지에 쓰고 싶은 일을 적어요.','언제 스캔을 쓰고 싶나요?','여기에 내 생각을 써요.','산책길에 본 작은 새 이름을 찾을래요.')],
+ ['쪽지','myStamp',stamp('내 쪽지에도 도장을 찍어요.',()=>div('mine',esc(book.work.mine.text)),stampNames,null,'도장을 고른 까닭을 말해 봐요.')],
+ ['확인','forest',question('처음 보는 버섯은 어떻게 할까요?',pic('forest','숲에서 발견한 빨간 버섯'),['만지지 않고 어른께 여쭤요.','검색한 이름만 믿고 먹어요.'],0,'처음 본 음식과 열매, 버섯은 먹거나 만지지 말고 어른과 확인해요.','지우개를 비누로 잘못 찾은 일을 생각해요.')],
+ ['확인','scan',question('빈칸에 들어갈 말을 골라요.',stack(label('인공지능 렌즈'),large('카메라로 〔 ㅅㅋ 〕하면 검색할 수 있어요.')),['스캔','색칠'],0,'사진을 찍어 찾는 스캔을 했어요.','동그란 검색 단추를 누른 때를 떠올려요.')],
+ ['확인','name',question('무엇이 궁금할 때 쓸까요?',stack(large('보고 있는 것의 〔 ㅇㄹ 〕이 궁금해요.'),div('well','인공지능은 여러 사진과 그림을 배워 닮은 모습을 찾아요.')),['마음','이름'],1,'같은 사진에서 백합과 꽃병의 이름을 찾았어요.','백합과 꽃병은 무엇을 알려 주는 말인가요?')],
+ ['딱지','end',finish(()=>[label('내 쪽지 · '+stampNames[book.work.myStamp.mark]),div('mine',esc(book.work.mine.text)),div('small','틀을 어디에 맞췄을 때 꽃병이 나왔나요?')])]
+]
+;start()</script><script src="../lesson-ui.js"></script></body></html>

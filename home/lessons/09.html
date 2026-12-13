@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>09차시 인공지능과 떠나는 신나는 여행 · 연습판</title>
+<style>/* 강원교육모두체 Bold · 강원특별자치도교육청 https://www.gwe.go.kr/main/content.do?key=m2307211207715 */
+@font-face{font-family:GangwonEduAllBold;src:url('../GangwonEduAllBold.woff') format('woff');font-display:swap}
+:root{
+ --paper:#eaf6ff;--ink:#1c2c58;--blue:#4147bd;--deep:#302f90;--soft:#eaeaff;--line:#7074be;
+ --accent:#64f0e1;--trim:#128780;--cloud:#ccf8f3;--cue:#064c53;
+ --rim:#c6dbed;--shadow:#c7deef;--tile:#f0f5fc;--tag:#243d75;
+ --green:#067662;--size:clamp(50px,8vh,68px);--elev:0 4px 0 var(--shadow);--type:clamp(21px,2.05vw,32px);color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--ink);background:var(--paper);font:400 var(--type)/1.3 GangwonEduAllBold,sans-serif;word-break:keep-all;user-select:none;overscroll-behavior:none}
+button{display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font:inherit;color:inherit;border:0;padding:0;background:none;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible,canvas:focus-visible{outline:4px solid #f28f00;outline-offset:3px}
+button:active:enabled{filter:brightness(.94)}
+button svg{pointer-events:none}
+[hidden]{display:none!important}
+.ico{width:1.18em;height:1.18em;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+#board{height:100vh;height:100dvh;max-width:1840px;margin:auto;display:grid;grid-template-rows:calc(var(--size) + 2vh) 10vh minmax(0,1fr) 15vh;gap:.9vh;padding:1.5vh 4vw .8vh}
+header,footer,.options,#menu{display:flex;align-items:center;gap:clamp(12px,1.4vw,26px)}
+header{position:relative;justify-content:space-between}
+.round,#menu{height:var(--size);border-radius:99px;background:white;box-shadow:var(--elev);color:#284471;border:2px solid #ebe5d6}
+.round{width:var(--size);font-size:calc(var(--size)*.42)}
+#menu{position:absolute;left:50%;transform:translateX(-50%);padding:0 1.7vw;font-size:clamp(20px,2vw,30px);gap:1.2vw}
+#menu .ico{color:var(--blue)}
+#menu .progress{display:flex;gap:.6vw;align-items:center}
+.progress i{width:clamp(13px,1.25vw,22px);aspect-ratio:1;background:#dde3ec;border-radius:50%;display:grid;place-items:center}
+.progress i.on{background:var(--blue);width:clamp(28px,2.7vw,48px);aspect-ratio:2.15;border-radius:40px}
+.progress i.past{background:var(--green)}
+#menu .progress i.past .ico{width:85%;height:85%;color:white;stroke-width:4}
+#task{align-self:center;text-align:center;font-size:clamp(29px,min(3.45vw,5.7vh),54px);letter-spacing:-.02em;line-height:1.25;margin:0;font-weight:400;outline:none;text-wrap:balance}
+#area{position:relative;container-type:size;min-height:0;min-width:0}
+footer{gap:1.2vw;padding:0 .3vw;position:relative}
+#replay{position:relative;height:clamp(64px,13vh,145px);width:clamp(76px,9vw,155px);flex:none}
+#replay img{object-fit:contain;width:100%;height:96%;filter:drop-shadow(0 3px 0 #e3d9c6)}
+#replay span{position:absolute;right:0;bottom:2%;display:grid;place-items:center;width:3.1vw;max-width:44px;min-width:30px;aspect-ratio:1;border:2px solid white;border-radius:50%;background:var(--blue);color:white;font-size:.72em}
+#replay.talking img{animation:nod .65s alternate infinite}
+@keyframes nod{to{rotate:4deg;translate:0 -3px}}
+#tip{position:relative;max-width:64%;border-radius:25px;padding:1.25vh 1.7vw;background:#f1e9d7;color:#4f462f;font-size:clamp(19px,1.92vw,31px);text-wrap:balance;line-height:1.22}
+#tip:before{content:"";position:absolute;left:-9px;top:calc(50% - 10px);width:20px;height:20px;rotate:45deg;background:inherit;border-radius:4px}
+#tip.correct{background:#d7f4e8;color:#05604b}
+#tip.retry{background:#ffebbc;color:#744405}
+#meter{margin-left:auto;display:flex;align-items:center;gap:.5vw}
+#meter .ico{stroke:#d5c7a3;fill:#f1e8cd;width:3.15vw;height:3.15vw;stroke-width:1.6}
+#meter .lit{fill:#ffd343;stroke:#af6d03}
+.blue,.quiet{min-height:var(--size);padding:0 2vw;border-radius:100px;min-width:11vw}
+.blue{background:var(--blue);color:#fff;box-shadow:0 5px 0 #1246ab}
+.quiet{background:#ebeff5}
+#go{flex:none}
+@media(hover:hover){.round:hover,#menu:hover,.quiet:hover{background:#edf5ff}.blue:hover{background:#114fca}}
+#notice{position:absolute;z-index:5;left:11vw;top:1vw;max-width:21vw;background:#ffefc9;color:#663703;border-radius:15px;font-size:clamp(18px,1.5vw,22px);padding:6px 12px;margin:0}
+#rotate{display:none}
+@media(orientation:portrait){#board{display:none}#rotate{height:100dvh;display:grid;place-items:center;padding:6vw}}
+dialog{border:0;border-radius:32px;padding:clamp(20px,3vw,45px);width:min(74vw,940px);max-height:90dvh;background:#fffdf6;color:inherit;text-align:center;box-shadow:0 20px 80px #19274b33}
+dialog::backdrop{background:#101f46aa}
+dialog h2{font-weight:400;font-size:1.35em;margin:0 0 3.6vh}
+#close{position:absolute;right:2vw;top:2vh}
+.places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6vw}
+.places button{position:relative;display:grid;place-items:center;min-height:19vh;align-content:center;gap:1vh;background:#f4edde;border:3px solid transparent;border-radius:25px;font-size:.95em}
+.places button[aria-current=true]{background:#e4efff;border-color:var(--blue)}
+.places button>.ico{position:absolute;top:9px;right:9px;color:var(--green)}
+.places button>svg:first-child{height:9vh;width:10vw}
+.places button:hover{border-color:var(--blue)}
+.promptActions{display:flex;justify-content:center;gap:24px}
+#area.nudge :is(.now,.petal,.answerPair button,.ex-question button,.mv-row:first-child .mv-scene,.mv-tray){animation:bright 1.1s 2}
+#area.nudge .now{outline:4px solid #ffbd35;outline-offset:3px}
+#area.nudge .observed .petal{animation:none}
+@keyframes bright{50%{filter:drop-shadow(0 0 7px #ffc744)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+
+.skies{display:grid;grid-template-columns:1fr 1fr;height:100%;gap:2cqw}
+.night{overflow:hidden;position:relative;border-radius:3cqw;background:linear-gradient(170deg,#111943,#193a74 46%,#466bbe 71%,#b4dcfb 95%);box-shadow:0 6px #e8dfce}
+.horizon{position:absolute;width:100%;height:100%;inset:0}
+.skyName{position:absolute;left:4%;top:5%;background:#ffffff21;border:1px solid #ffffff40;padding:.6vh 1.45vw;border-radius:30px;color:#fff;font-size:clamp(19px,1.8vw,32px)}
+.pin{display:grid;place-items:center;position:absolute;translate:-50% -50%;width:clamp(56px,min(8cqw,22cqh),130px);aspect-ratio:1;border-radius:50%}
+.pin>svg:first-child{width:61%;overflow:visible}
+.pin.bright{color:#ffde51;background:radial-gradient(#ffe67877,transparent 70%)}
+.bright>svg:first-child{filter:drop-shadow(0 0 8px #ffc933a8)}
+.bright>svg:first-child path:first-child{stroke:#fff2a1;stroke-width:4px}
+.pin.dim{color:#c3c9ef;filter:drop-shadow(0 2px 2px #212355)}
+.pin.dim>svg:first-child{width:53%}
+.pin.caught,.pin.same{box-shadow:inset 0 0 0 4px #72ffdf}
+.pin.same{box-shadow:inset 0 0 0 4px white;animation:pairHint .66s 2 alternate}
+.pin>.ico{position:absolute;bottom:-2%;right:-2%;background:#77fde2;padding:4%;width:33%;height:33%;stroke-width:4;stroke:#103750;border-radius:50%}
+@keyframes pairHint{50%{background-color:#ffffff3b}}
+.now .pin:enabled:hover{background-color:#ffffff24}
+#meter .won .ico{fill:#ffcc39;stroke:#b66c02}
+.botany,.petal,.bouquet,.petal>span,.answerPair{display:flex;align-items:center;justify-content:center}
+.botany{height:100%;flex-direction:column;gap:5cqh}
+.bouquet{gap:2.4cqw}
+.petal{flex-direction:column;padding:1.05cqw;border-radius:2.5cqw;background:white;box-shadow:0 5px #e2ddcc;border:3px solid #e5dcc9;gap:2.4cqh;font-size:clamp(20px,2.2cqw,35px)}
+.leafPhoto{width:min(25cqw,67cqh);aspect-ratio:1;background-size:302% 302%;border-radius:1.85cqw}
+.observed .leafPhoto{width:min(23cqw,44cqh)}
+.petal>span{gap:10px}
+.petal .ico{color:var(--blue)}
+.petal.highlight{border-color:var(--blue);box-shadow:0 4px var(--blue)}
+.answerPair{gap:2cqw}
+.answerPair button{background:white;border:3px solid var(--blue);color:var(--blue);padding:0 2vw;min-height:var(--size);border-radius:22px;min-width:24cqw}
+.answerPair button.rightAnswer{background:var(--green);color:white;border-color:var(--green)}
+.answerPair button:disabled:not(.rightAnswer){color:#526077;border-color:#cfd4dd}
+
+
+/* 하늘색 바탕, 조작할 곳은 민트색, 선택과 진행은 보라색 */
+.round,#menu{color:var(--tag);border-color:var(--rim)}
+.progress i:not(.on,.past){background:#aebbd2}
+#tip:not(.retry,.correct){color:var(--cue);background:var(--cloud);box-shadow:inset 0 0 0 2px var(--trim)}
+#tip:not(.retry,.correct)::before{border-left:2px solid var(--trim);border-bottom:2px solid var(--trim)}
+#tip.correct{background:#d4f7de;color:#135230}
+#tip.retry{background:#ffe8a6;color:#6d3900}
+.night{box-shadow:0 5px 0 var(--shadow)}
+.skyName{background:#17214d;border:1px solid #96a7d1}
+.now:has(.pin:enabled){box-shadow:0 0 0 4px var(--accent),0 0 0 6px var(--trim),0 10px 0 var(--shadow)}
+.now:has(.pin:enabled) .skyName{background:var(--accent);color:#112449;border-color:var(--accent)}
+#meter .ico{stroke:#68799c;fill:white}
+#meter .won .ico{stroke:#995306;fill:#ffce40}
+.blue,.ex-jobs button[data-act=finish],:is(.ex-question,.ex-jobs) button[aria-pressed=true]{box-shadow:0 5px 0 var(--deep)}
+.blue:hover{background:var(--deep)}
+dialog{background:white}
+.places button{background:var(--tile)}
+.places button[aria-current=true],.mv-tray[aria-pressed=true]{background:var(--soft);border-color:var(--blue)}
+.places button:hover{border-color:var(--blue)}
+.petal:not(.highlight){border-color:var(--trim);box-shadow:0 4px 0 var(--shadow)}
+.answerPair button:not(:disabled),:is(.ex-question,.ex-jobs) button:not([aria-pressed=true],[data-act=finish]){border-color:var(--blue);color:var(--blue);box-shadow:0 4px 0 var(--shadow)}
+.mv-zone,.mv-slot{border-color:var(--line);color:var(--ink);background:white}
+.mv-zone.mv-hover,.mv-current{background:var(--cloud);border-color:var(--trim);color:var(--cue)}
+.mv-bin.mv-ready .mv-zone{background:var(--cloud);color:var(--cue);border-color:var(--trim)}
+.mv-bin.mv-hover .mv-zone{background:var(--accent);color:#14213e}
+.mv-row:first-child .mv-scene{border-color:var(--trim);box-shadow:0 4px 0 var(--shadow)}
+.mv-placed .mv-tray{background:white}
+.ex-draw:not(.ex-preview) .ex-paper{box-shadow:0 0 0 3px var(--trim),0 6px 0 var(--shadow)}
+.ex-question small{color:var(--tag)}
+
+#menu{white-space:nowrap}#meter{font-size:.85em;color:var(--tag);white-space:nowrap}
+#area{display:grid;place-items:stretch}#tip{max-width:61%}
+.stage,.row,.col,.box,.choices,.duo{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.6cqw,28px);min-height:0;min-width:0}
+.stage,.col,.box{flex-direction:column}
+.stage{height:100%;width:100%}.duo{display:grid;grid-template-columns:1fr 1fr;height:100%;width:100%;grid-template-rows:100%}
+.box{background:white;border-radius:clamp(20px,2.5vw,44px);padding:2cqw;box-shadow:0 5px var(--shadow);text-align:center;line-height:1.45}
+#area .key,dialog .key,select{background:white;border:3px solid var(--trim);border-radius:20px;font:inherit;color:var(--ink);min-height:var(--size);min-width:var(--size);padding:.35em .95em;box-shadow:0 4px var(--shadow)}
+#area .key[aria-pressed=true],dialog .key[aria-current=true]{border-color:var(--blue);background:var(--soft);color:var(--deep)}
+#area .key.yes{background:#d4f7de;color:#135230;border-color:var(--green)}
+#area .key.no{background:#ffedbf;color:#713800;border-color:#bf6800}
+.key:disabled{opacity:.6}.key.yes:disabled{opacity:1}
+.choices{flex-wrap:wrap;max-width:92cqw}.choices .key{min-width:16cqw!important}
+.big{font-size:clamp(24px,min(3vw,5vh),48px)}.small,small{font-size:clamp(18px,1.75vw,28px);color:var(--tag)}
+#area img,#area svg{max-height:100%;max-width:100%;object-fit:contain;pointer-events:none}
+#area img{border-radius:20px}
+.scene{height:90cqh;max-width:44cqw}
+.brief{max-width:78cqw;text-align:center}
+#area .medal{font-size:1.25em;padding:.5em 1em;border-radius:5em;background:#fff2ae;border:4px dashed #ca7800;color:#744308}
+.medal .ico{fill:#ffcb43}.float{position:fixed!important;z-index:10;pointer-events:none;opacity:.82;transform:translate(-50%,-50%);width:100px;height:100px;border-radius:18px;background:white;padding:5px;text-align:center}
+.float svg,.float img{max-width:100%;max-height:70%}.float span{display:none}
+[data-drag],[data-drop]{touch-action:none}.hovered{outline:5px dashed var(--blue);outline-offset:-5px}
+#notice{top:0;left:10vw;max-width:19vw;font-size:17px}
+#replay span .ico{width:80%}#popup .choices{margin:auto}#popup .key{min-width:32%}
+#task.cue{color:var(--blue);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:6px}
+@media(min-height:700px){:root{--size:clamp(64px,8vh,76px)}}
+@media(orientation:portrait){#area{display:none}}
+.credits{font-size:clamp(18px,1.65vw,26px);margin-top:16px}.credits summary{cursor:pointer;min-height:48px;line-height:48px;color:var(--blue)}
+.guide{width:100%;height:96%;filter:drop-shadow(0 3px 0 #c7deef)}#replay.talking .guide{animation:nod .65s alternate infinite}
+
+.trip{display:grid;grid-template-columns:59% 1fr;gap:2.2cqw;height:100%;grid-template-rows:100%;min-height:0}
+.field{display:grid;position:relative;grid-template-columns:repeat(4,25%);grid-template-rows:repeat(4,25%);height:100%;min-height:0;min-width:0}
+#area .stop{margin:clamp(6px,1.24cqh,12px) clamp(7px,1cqw,18px);padding:1px;box-shadow:none;min-height:0;display:flex;position:relative;align-items:center;justify-content:center;flex-direction:column;gap:0;background:white;border:2px solid var(--trim);border-radius:13px;font-size:clamp(18px,1.74vw,27px);line-height:1.06}
+#area .stop img{height:61%;min-height:0;max-width:94%;border-radius:6px}
+#area .stop.passed{background:#ccf8f3;border-color:var(--blue)}
+#area .stop.here{background:var(--blue);color:white}
+.stop b{position:absolute;z-index:1;text-align:center;right:3px;top:3px;background:var(--green);color:white;border-radius:50%;font-size:.96em;width:1.22em;line-height:1.22}
+.direction{position:absolute;transform:translate(-50%,-50%);pointer-events:none;color:#342697;font:bold clamp(20px,2.15vw,36px)/1 sans-serif;background:#ffed9d;border-radius:50%;width:1.1em;height:1.1em;text-align:center}
+.stats{background:white;border-radius:24px;padding:1.4cqh 1cqw;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center}
+.visits{display:grid;text-align:left;gap:.75cqh}.arrived{color:var(--green)}
+#area .stats button{padding:.1em .65em}
+.stats .row{gap:1cqw}
+
+.dest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5cqw;max-width:86cqw}
+#area .dest .key{flex-direction:column;width:22cqw;padding:1cqw .3cqw}
+#area .dest .key img{height:27cqh;max-width:90%}
+.streets{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:2.5cqh;margin:0 auto;width:88%;padding:1.5cqh 0}
+#area .streets button{display:grid;grid-template-columns:68fr 32fr;gap:1cqw;padding:.4cqh 1cqw}
+.road{width:100%;height:100%}.strip{height:24cqh;width:68cqw}
+.trip>.stage{gap:2.4cqh}.trip>.stage button{min-width:21cqw}
+.souvenir{height:78cqh;width:46cqw}
+#area .souvenir .stop{font-size:clamp(16px,1.6vw,26px);margin:1cqh .65cqw}
+#area .souvenir .direction{font-size:clamp(15px,1.45vw,25px)}
+#area .box:only-child{place-self:center}
+#area .stage>.stage{height:65cqh}
+#area .stage>.choices{max-width:82cqw}
+#area .key.stop.passed span{font-size:.97em}
+.roads .box{width:44cqw;gap:1.5cqh;padding:2cqh 1cqw}
+.roads .road{width:41cqw;display:block;height:19cqh}
+.roads .box:first-child .road{width:31cqw}
+
+
+#area .roads .key.box{flex-direction:column;padding:2cqh 1cqw;gap:1.5cqh}
+#area .roads .key:disabled{opacity:1}
+.ownReason{font:inherit;color:var(--ink);width:75cqw;min-height:var(--size);padding:.3em 1em;border:3px solid var(--trim);border-radius:20px}
+</style><link rel="stylesheet" href="../lesson-ui.css"></head>
+<body>
+<main id="board">
+  <header>
+    <button class="round" id="back" aria-label="이전 활동"></button>
+    <button id="menu" aria-label="활동 고르기" aria-haspopup="dialog"></button>
+    <div class="options">
+      <button id="reset" class="round" aria-label="이 활동 다시 하기"></button>
+      <button id="audio" class="round" aria-label="소리 끄기" aria-pressed="false"></button>
+    </div>
+  </header>
+  <h1 id="task" tabindex="-1"></h1>
+  <section id="area" aria-labelledby="task"></section>
+  <footer>
+    <button id="replay" aria-label="에이의 안내 다시 듣기"><svg class="guide" aria-hidden="true" viewBox="0 0 639 725"><image width="639" height="725" href="../media/v1-190d9634998175df5b7067fc.webp"/><circle cx="329" cy="446" r="30" fill="#60f3dc" stroke="#205077" stroke-width="8"/><circle cx="320" cy="437" r="8" fill="white"/></svg><span></span></button>
+    <div id="tip" role="status"></div>
+    <div id="meter"></div>
+    <button id="go" class="blue" hidden></button>
+  </footer>
+</main>
+<p id="notice" role="alert" hidden></p>
+<dialog id="popup" aria-labelledby="dialogName"></dialog>
+<div id="rotate">태블릿을 가로로 돌려 주세요.</div>
+<script src="../records.js"></script><script src="../lesson-store.js" data-lesson="9"></script><script>// 원본 실행 전, 연습 창에만 일회용 저장소와 선택한 활동의 시작 위치를 준다.
+;(()=>{
+ const args=new URLSearchParams(location.search)
+ const practice=args.has('practice')||location.pathname.includes('/home/practice/')
+ const n=typeof skyStore==='undefined'?Number(args.get('lesson')):skyStore.n
+ const i=Number(args.get('practice'))||0
+ const ids=['hello','try','ask','cats','draw','finish']
+ const state=n===1?{id:ids[i],states:{}}:
+   n<=5?{pos:i,limit:i,first:{},answers:{}}:
+   n<=9?{at:i,first:{},answers:{}}:
+   n<=13?{i,seen:i,work:{}}:
+   n<=17?{idx:i,states:{}}:
+   n<=21?{at:i,first:{},states:{}}:{index:i,book:{}}
+ if(!practice){window.skyInitial=state;return}
+ state.muted=args.get('silent')==='1'
+ const prefix='sky'+String(n).padStart(2,'0')
+ const store=new Map([[prefix+'-v1',JSON.stringify(state)]])
+ let first=i,furthest=i,current=state
+ const position=d=>n===1?ids.indexOf(d.id):d.pos??d.at??d.i??d.idx??d.index
+ function save(k,value){
+   store.set(k,String(value))
+   if(k!==prefix+'-v1')return
+   current=JSON.parse(value)
+   const at=position(current)
+   if(first>0&&at===0)first=furthest=0 // 차시 처음부터 다시 한 경우
+   furthest=Math.max(furthest,at)
+ }
+ Object.defineProperty(window,'localStorage',{value:{
+   getItem:k=>store.get(k)??null,setItem:save,
+   removeItem:k=>store.delete(k),clear:()=>store.clear()
+ }})
+ window.skyPractice={n,i}
+ window.addEventListener('storage',e=>e.stopImmediatePropagation(),true)
+ if(!i)return
+ // 앞선 작품이 없는 장면으로 역행하지 않는다. 1차시 활동 내부의 이전 단계는 유지한다.
+ document.addEventListener('click',e=>{
+   if(!first||!e.target.closest('#back')||position(current)!==first)return
+   if(n===1){
+     const s=current.states[current.id]||{}
+     if(current.reading||s.n||s.page==='quiz'||s.step||s.compare)return
+   }
+   e.stopImmediatePropagation()
+   e.preventDefault()
+   if(window!==parent)parent.postMessage(prefix+'-practice-list','*')
+ },true)
+ // 차시의 원래 목록에서 이번에 실제 방문한 범위만 이동할 수 있게 한다.
+ document.addEventListener('DOMContentLoaded',()=>{
+   const selectors=n===1?'[data-open]':n<=5?'[data-jump]':n<=9?'.choices [data-act]':
+     n<=13?'[data-a^="at"]':n>=18&&n<=21?'[data-id]':'#jump option'
+   for(const dialog of document.querySelectorAll('dialog')){
+     new MutationObserver(()=>{
+       if(!first||!dialog.open)return
+       for(const el of dialog.querySelectorAll(selectors)){
+         const d=el.dataset
+         const at=n===1?ids.indexOf(d.open):Number(d.jump??d.act??d.a?.slice(2)??d.id??el.value)
+         if(!Number.isInteger(at))continue
+         // 2~13차시는 답을 고쳐 지운 뒤의 잠금도 지킨다.
+         el.disabled=at<first||at>furthest||(n>=2&&n<=13&&el.disabled)
+       }
+     }).observe(dialog,{childList:true,subtree:true,attributeFilter:['open']})
+   }
+ })
+})()
+
+</script><script>'use strict'
+const $ = id => document.getElementById(id)
+
+const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))
+const paths = {
+  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+  record:'M8 5H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3 M8 3h8v4H8z M8 14l3 3 5-6',
+  right:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',close:'M6 6l12 12M6 18 18 6',
+  sound:'M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6M19 5q7 7 0 14',
+  star:'M12 2l3.3 6.4 7 1-5.1 5 1.2 7L12 18l-6.4 3.4 1.2-7-5.1-5 7-1Z',
+  check:'M4 12l5 5L20 6', play:'M7 4l12 8-12 8z', home:'M2 11l10-9 10 9M5 9v12h14V9M10 21v-7h4v7',
+  print:'M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11h1',
+  reset:'M4 4v6h6M4 10a8.3 8.3 0 1 1 .5 6'
+}
+function icon(k) {
+  return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`
+}
+paths.mute='M3 9h4l5-4v14l-5-4H3z M16 9l6 6m0-6-6 6'
+paths.grid='M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'
+paths.undo='M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3'
+
+const registry=new Map()
+function register(id,activity){registry.set(id,activity)}
+
+;const {key,title,voices,texts,pics,spoken}={"key":"sky09-v1","title":"09차시 인공지능과 떠나는 신나는 여행 · 연습판","voices":{"tryCorrect":"../media/v1-f65a5eecc4573f95e2769552.mp3","retry":"../media/v1-00739f11fff74017ab881cd4.mp3","h15":"../media/v1-d6ff89e284e2b54356ffd6c5.mp3","tryNext":"../media/v1-8eacb1b953a2acb09d1ba9b4.mp3","pieceRetry":"../media/v1-134c3b2831b1ebe0e32f3119.mp3","finishNow":"../media/v1-183a5db2ab76a85173627901.mp3","say001":"../media/v1-e9f35a9d2ab85f27aee7fb32.mp3","say002":"../media/v1-01a2790de873a1319de83713.mp3","say003":"../media/v1-f369b1c430d77e1ec0465997.mp3","say004":"../media/v1-65a9b664be800d804662c760.mp3","say005":"../media/v1-7b96129c8c1ceec1d9d1c6fd.mp3","say006":"../media/v1-40da277335e87b41704bcf2b.mp3","say007":"../media/v1-97473b92298869f737f00a75.mp3","say008":"../media/v1-58075824e3c6a05e7ad1e452.mp3","say009":"../media/v1-861ce32cd952b67a434115aa.mp3","say010":"../media/v1-7a32f2e46b676e0d5269cdbb.mp3","say011":"../media/v1-1f31d59d172ff0a76166a42b.mp3","say012":"../media/v1-41c7ab399e211bdf535d4c6d.mp3","say013":"../media/v1-850ce79ecabf9a6d5202c6e6.mp3","say014":"../media/v1-088c32bc7096e31430bbdabe.mp3","say015":"../media/v1-2f1f772d3757c54971b2146d.mp3","say016":"../media/v1-4f4eebc1a09bb4870f848840.mp3","say017":"../media/v1-0e31ad4c73be0450d084d65b.mp3","say018":"../media/v1-c119e5f21e21c52a89867351.mp3","say019":"../media/v1-faf7fe8ce2dd010ba997aafa.mp3","say020":"../media/v1-fe25252e2798e9a5b6af6dc2.mp3","say021":"../media/v1-50ce457fb9c5d7812432c0aa.mp3","say022":"../media/v1-790c2df6ba2da1397260689e.mp3","say023":"../media/v1-687f087a2b4af6772717cd7e.mp3","say024":"../media/v1-415ecaa9369e26b23b15a183.mp3","say025":"../media/v1-74bf8fa72ee2d52579109700.mp3","say026":"../media/v1-27cda1c9306ee582277424ae.mp3","say027":"../media/v1-c155b01a394f5260e5b7516f.mp3","say028":"../media/v1-8e6de78de68a28fd0a4c2091.mp3","say029":"../media/v1-88042408bdc0f96f55755aba.mp3","say030":"../media/v1-ee519a17f0dce2e73ad79648.mp3","say031":"../media/v1-70d678b90b685cfdb6aa259d.mp3","say032":"../media/v1-85ee45ec038624dc2f30d4ef.mp3","say033":"../media/v1-343e384404100c88e1f20458.mp3","say034":"../media/v1-c063603a94dcd3512a42ab3c.mp3","say035":"../media/v1-25f04533b240b56d4b808ab1.mp3","say036":"../media/v1-a63ae6172c7ae92dd11919e5.mp3","say037":"../media/v1-859acfd2e4cf876505360456.mp3","say038":"../media/v1-b8ee52658f9e0b9c35a3c08d.mp3","say039":"../media/v1-0001cbca33b84055ac78b4e9.mp3","say040":"../media/v1-3b3b933e4a5f51027e1366bd.mp3","say041":"../media/v1-146d7107f2ab897b07b959da.mp3","say042":"../media/v1-0efddb0646f2856b1f4b5742.mp3","say043":"../media/v1-22bfd1425f6e0d5796693483.mp3","say044":"../media/v1-f3ec2f1d109bd7d2fe8e8aec.mp3","say045":"../media/v1-42c1035ce161661a5988a4c1.mp3","say046":"../media/v1-70178412d919643e1d2fa32b.mp3","say047":"../media/v1-28e4e6d5ca2c0c214097dc9d.mp3","say048":"../media/v1-c315d3b3f6b85b1fbba04051.mp3","say049":"../media/v1-aae35670de7484fc911762e5.mp3","say050":"../media/v1-6304e47d5ba0609308a2f7b7.mp3","say051":"../media/v1-66d5874b52a4ec2811b01c2e.mp3","say052":"../media/v1-d8e53b1245aa06d342a26f7c.mp3","say053":"../media/v1-931a65d77b329887b074baa2.mp3","say054":"../media/v1-dcb27405edd884011413f3a3.mp3","say055":"../media/v1-a9a40872addc54818562d7ed.mp3","say056":"../media/v1-2583bedef17f8c2d1f6398bf.mp3","say057":"../media/v1-5a0be1093c3283a88604c92e.mp3","say058":"../media/v1-9a8a0ba9e2b528b2e4b135e9.mp3","say059":"../media/v1-2ba426e737e0f201807dac6e.mp3","say060":"../media/v1-93b39675d6bb2bff72440d48.mp3","say061":"../media/v1-80e22664875e12df441b21f7.mp3","say062":"../media/v1-c608ee324a2a2f3a68df7819.mp3","say063":"../media/v1-42dc9e36e823de85033e633b.mp3","say064":"../media/v1-f670c92debe690f511669931.mp3","say065":"../media/v1-76e03c21d732469cf34d15ff.mp3","say066":"../media/v1-1b9f8de8ad6759e27b5a315a.mp3","say067":"../media/v1-b11a944f7abac307dc7e7b5f.mp3","say068":"../media/v1-1e3b78f94a8f46d97f908bed.mp3","say069":"../media/v1-e01e749faf928ceabb9c9955.mp3","say070":"../media/v1-9ff17bcb6bb387f32eeb97da.mp3","say071":"../media/v1-6929597be1ba5758eb36adb0.mp3","say072":"../media/v1-36d418947177f43273c00437.mp3"},"texts":{"tryCorrect":"맞았어요!","retry":"다시 생각해 보고 내 답을 골라요.","h15":"맞으면 동그라미, 아니면 가위표를 골라요.","tryNext":"이제 문제를 풀어 볼까요?","pieceRetry":"조금 더 가까이 옮겨 볼까요?","finishNow":"인공지능 친구와 만났어요! 내가 가장 잘 기억하는 장면을 이야기해 봐요.","say001":"세 곳을 들러 집으로 돌아와요.","say002":"가장 빠른 길을 찾았어요!","say003":"더 빠른 길이 있어요. 집과 장난감 가게 사이를 살펴요.","say004":"아직 들르지 않은 곳이 있어요.","say005":"이제 집으로 돌아가요.","say006":"집에서 옆 칸으로 끌거나 갈 칸을 눌러요.","say007":"길이 길어졌어요. 대각선으로 갈 곳을 찾아요.","say008":"한 번 지난 길은 다시 쓸 수 없어요.","say009":"지금 있는 칸 바로 옆으로 가요. 대각선도 돼요.","say010":"이미 지나간 길이에요. 다른 길로 가요.","say011":"연습 지도에서 가로와 세로는 2분, 대각선은 3분이에요.","say012":"한 칸 지우거나 새 길을 눌러요.","say013":"여행할 세 곳을 눌러요.","say014":"내가 고른 순서를 말해 봐요.","say015":"가고 싶은 차례로 눌러요. 다시 누르면 빼요.","say016":"차가 없어 바로 갈 수 있어요.","say017":"공사 중이라 잠시 기다려야 해요.","say018":"차가 줄지어 천천히 가요.","say019":"학교에서 공원까지 가장 빠른 길은요?","say020":"세 길을 하나씩 살펴요.","say021":"막히지 않는 길이 가장 빨라요.","say022":"공사 표시와 늘어선 차를 다시 봐요.","say023":"걸리는 시간이 가장 짧은 길을 찾아요.","say024":"학교에서 공원까지 가요. 시간은 연습용이에요.","say025":"가능한 한 어떻게 갈 수 있는 길을 추천했나요?","say026":"세 길의 시간을 살펴요.","say027":"가능한 한 빠르게 갈 수 있는 길을 추천해요.","say028":"이 예시에서 공사 중이거나 막히는 길은요?","say029":"오래 기다리는 길은 어느 쪽인가요?","say030":"공사 중이거나 차가 많이 막히는 길은 추천하지 않아요.","say031":"처음 가는 곳도 어떻게 찾아갈 수 있을까요?","say032":"길을 알려 주면 어떨까요?","say033":"길을 알려 주면 처음 가는 곳도 쉽게 찾아갈 수 있어요.","say034":"집에서 출발한 화살표를 따라가 봐요.","say035":"어디로 갈까요?","say036":"들른 차례대로 눌러요.","say037":"지도에 그린 길과 순서가 같아요.","say038":"가장 먼저 들른 곳부터 순서대로 골라요.","say039":"세 길의 시간과 순서를 비교해요.","say040":"같은 시간이 걸리는 두 길을 찾아요.","say041":"세 단추를 하나씩 눌러요.","say042":"길에서 보내는 시간을 줄여요.","say043":"여러 곳을 천천히 둘러봐요.","say044":"길을 덜 헤매요.","say045":"내 생각을 말할래요.","say046":"여러 곳에 갈 때 어떤 점이 좋을까요?","say047":"내 생각을 먼저 말해요.","say048":"나는 이런 점이 좋아요.","say049":"도움이 되는 점을 내 말로 소개해요.","say050":"짧은 길에 차가 많아지면 어떻게 될까요?","say051":"지도와 지금 차가 움직이는 모습을 함께 살펴요.","say052":"통행료가 없는 길처럼 다른 조건을 정하기도 해요.","say053":"내비게이션의 추천과 내 순서를 비교해요.","say054":"처음 가는 곳도 어떻게 찾아갈까요?","say055":"여행 지도의 약속을 살펴요.","say056":"집에서 출발해 세 곳을 들러요.","say057":"한 칸씩 가요. 대각선으로 갈 수 있어요.","say058":"한 번 지난 길은 반대로도 못 가요.","say059":"가장 빠른 길로 집에 돌아와요.","say060":"반대 방향으로 한 바퀴 돌면 시간이 달라지나요?","say061":"앞의 두 시간을 다시 살펴요.","say062":"같은 길을 반대로 돌면 여기서는 시간도 같아요.","say063":"길이 막혀도 무조건 거리가 짧은 길로만 안내해요.","say064":"차가 많아지니 시간이 어떻게 바뀌었나요?","say065":"지도와 교통을 함께 보고 빠르거나 안전한 길을 찾아요.","say066":"세 곳을 어느 순서로 가면 빠를지 알려 줄 수 있어요.","say067":"해나가 하루에 세 곳에 들른 길을 떠올려요.","say068":"여러 곳의 방문 순서도 안내할 수 있어요.","say069":"내가 고른 길이 왜 빠른지 말해 봐요.","say070":"만남 딱지를 붙여요.","say071":"해나와 아빠가 주말에 여행을 떠나요.","say072":"놀이공원, 햄버거 가게, 장난감 가게 순서로 가면 어때요?"},"pics":{"place0":"../media/v1-294ae3259fe65e7f38b01502.webp","place10":"../media/v1-3007a5be69ed97a54ce649db.webp","place12":"../media/v1-870837b70abc55668c8ad9ca.webp","place15":"../media/v1-b8afad43bccc906f3b80287f.webp","place3":"../media/v1-270a0be1367082c4edf1aa78.webp","place4":"../media/v1-80c85f1996f90c4ba35dfd31.webp"},"spoken":{"say001":"세 곳을 들러 집으로 돌아와요.","say002":"가장 빠른 길을 찾았어요!","say003":"더 빠른 길이 있어요. 집과 장난감 가게 사이를 살펴요.","say004":"아직 들르지 않은 곳이 있어요.","say005":"이제 집으로 돌아가요.","say006":"집에서 옆 칸으로 끌거나 갈 칸을 눌러요.","say007":"길이 길어졌어요. 대각선으로 갈 곳을 찾아요.","say008":"한 번 지난 길은 다시 쓸 수 없어요.","say009":"지금 있는 칸 바로 옆으로 가요. 대각선도 돼요.","say010":"이미 지나간 길이에요. 다른 길로 가요.","say011":"연습 지도에서 가로와 세로는 2분, 대각선은 3분이에요.","say012":"한 칸 지우거나 새 길을 눌러요.","say013":"여행할 세 곳을 눌러요.","say014":"내가 고른 순서를 말해 봐요.","say015":"가고 싶은 차례로 눌러요. 다시 누르면 빼요.","say016":"차가 없어 바로 갈 수 있어요.","say017":"공사 중이라 잠시 기다려야 해요.","say018":"차가 줄지어 천천히 가요.","say019":"학교에서 공원까지 가장 빠른 길은요?","say020":"세 길을 하나씩 살펴요.","say021":"막히지 않는 길이 가장 빨라요.","say022":"공사 표시와 늘어선 차를 다시 봐요.","say023":"걸리는 시간이 가장 짧은 길을 찾아요.","say024":"학교에서 공원까지 가요. 시간은 연습용이에요.","say025":"가능한 한 어떻게 갈 수 있는 길을 추천했나요?","say026":"세 길의 시간을 살펴요.","say027":"가능한 한 빠르게 갈 수 있는 길을 추천해요.","say028":"이 예시에서 공사 중이거나 막히는 길은요?","say029":"오래 기다리는 길은 어느 쪽인가요?","say030":"공사 중이거나 차가 많이 막히는 길은 추천하지 않아요.","say031":"처음 가는 곳도 어떻게 찾아갈 수 있을까요?","say032":"길을 알려 주면 어떨까요?","say033":"길을 알려 주면 처음 가는 곳도 쉽게 찾아갈 수 있어요.","say034":"집에서 출발한 화살표를 따라가 봐요.","say035":"어디로 갈까요?","say036":"들른 차례대로 눌러요.","say037":"지도에 그린 길과 순서가 같아요.","say038":"가장 먼저 들른 곳부터 순서대로 골라요.","say039":"세 길의 시간과 순서를 비교해요.","say040":"같은 시간이 걸리는 두 길을 찾아요.","say041":"세 단추를 하나씩 눌러요.","say042":"길에서 보내는 시간을 줄여요.","say043":"여러 곳을 천천히 둘러봐요.","say044":"길을 덜 헤매요.","say045":"내 생각을 말할래요.","say046":"여러 곳에 갈 때 어떤 점이 좋을까요?","say047":"내 생각을 먼저 말해요.","say048":"나는 이런 점이 좋아요.","say049":"도움이 되는 점을 내 말로 소개해요.","say050":"짧은 길에 차가 많아지면 어떻게 될까요?","say051":"지도와 지금 차가 움직이는 모습을 함께 살펴요.","say052":"통행료가 없는 길처럼 다른 조건을 정하기도 해요.","say053":"내비게이션의 추천과 내 순서를 비교해요.","say054":"처음 가는 곳도 어떻게 찾아갈까요?","say055":"여행 지도의 약속을 살펴요.","say056":"집에서 출발해 세 곳을 들러요.","say057":"한 칸씩 가요. 대각선으로 갈 수 있어요.","say058":"한 번 지난 길은 반대로도 못 가요.","say059":"가장 빠른 길로 집에 돌아와요.","say060":"반대 방향으로 한 바퀴 돌면 시간이 달라지나요?","say061":"앞의 두 시간을 다시 살펴요.","say062":"같은 길을 반대로 돌면 여기서는 시간도 같아요.","say063":"길이 막혀도 무조건 거리가 짧은 길로만 안내해요.","say064":"차가 많아지니 시간이 어떻게 바뀌었나요?","say065":"지도와 교통을 함께 보고 빠르거나 안전한 길을 찾아요.","say066":"세 곳을 어느 순서로 가면 빠를지 알려 줄 수 있어요.","say067":"해나가 하루에 세 곳에 들른 길을 떠올려요.","say068":"여러 곳의 방문 순서도 안내할 수 있어요.","say069":"내가 고른 길이 왜 빠른지 말해 봐요.","say070":"만남 딱지를 붙여요.","say071":"해나와 아빠가 주말에 여행을 떠나요.","say072":"놀이공원, 햄버거 가게, 장난감 가게 순서로 가면 어때요?","jamFirst":"차를 늘려서 시간이 어떻게 바뀌는지 봐요.","jamAgain":"길이 막혔어요. 더 빨리 갈 길을 다시 골라요.","compareRoad":"내가 고른 길과 추천한 길을 비교해요."}};
+// 43쪽의 세 길. 학교와 공원은 같은 자리에 두고 길 위 단서만 바꾼다.
+function road(i) {
+  const car = (x, paint) => `<g transform="translate(${x} 24)">
+    <path d="M3 19L8 6Q10 1 15 1H36Q40 1 43 5L51 16 59 18Q63 19 63 24V32H1V23Z" fill="${paint}" stroke="#314466" stroke-width="2"/>
+    <path d="M10 16 14 6H24V16ZM28 6H37L45 16H28Z" fill="#daf8ff"/>
+    <path d="M9 19H48" stroke="#fff" opacity=".6" stroke-width="2"/>
+    <rect x="55" y="21" width="8" height="5" rx="2" fill="#fff2a7"/>
+    <rect x="1" y="22" width="5" height="5" rx="2" fill="#ee383e"/>
+    <path d="M0 31h64" stroke="#233751" stroke-width="3"/>
+    <g fill="#bdc8dc" stroke="#243451" stroke-width="5">
+      <circle cx="14" cy="33" r="5.6"/><circle cx="49" cy="33" r="5.6"/>
+    </g>
+  </g>`
+  const barrier = x => `<g transform="translate(${x} 19)">
+    <path d="M10 17v26m45 0V17M2 43h16m29 0h16" stroke="#374665" stroke-width="5"/>
+    <rect width="65" height="24" rx="3" fill="#ffdd48" stroke="#25324e" stroke-width="2"/>
+    <path d="M4 22 17 2M21 22 34 2M38 22 51 2M55 22 63 9" stroke="#243550" stroke-width="7" stroke-linecap="butt"/>
+    <circle cx="33" cy="-4" r="6" fill="#ff6039" stroke="#ffaf38" stroke-width="3"/>
+  </g>`
+  const cone = x => `<g transform="translate(${x} 27)">
+    <path d="M-12 33-2 2Q0-2 2 2L12 33Z" fill="#ff6e33" stroke="#dc4c17" stroke-width="2"/>
+    <path d="M-5 12H5L8 20H-8Z" fill="#fff"/>
+    <rect x="-17" y="31" width="34" height="7" rx="3" fill="#ff7534" stroke="#c84e1e" stroke-width="1.5"/>
+  </g>`
+  const traffic = i === 1
+    ? barrier(110) + [213,270,327].map(cone).join('') + barrier(365)
+    : i === 2
+      ? ['#4bc98d','#498be5','#f9665f','#549ca1','#ffbf36'].map((paint,j) => car(100 + 69*j,paint)).join('')
+      : ''
+  return `<svg class="road" viewBox="0 0 540 86" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="75" y="42" width="390" height="30" rx="13" fill="#485674"/>
+    <path d="M87 45H454M87 69H454" stroke="#8492ab" stroke-width="2"/>
+    <path d="M90 57H456" stroke="#f7faff" stroke-dasharray="12 11" stroke-width="3"/>
+    ${traffic}
+    <g>
+      <ellipse cx="46" cy="72" rx="45" ry="9" fill="#91d784"/>
+      <rect x="9" y="35" width="74" height="37" rx="3" fill="#ffda99" stroke="#c68855" stroke-width="2"/>
+      <path d="M6 37H86L80 27H12Z" fill="#ec6452"/>
+      <path d="M46 24V5" stroke="#486788" stroke-width="3"/>
+      <path d="M47 4 64 9 47 15Z" fill="#37a7ce"/>
+      <path d="M31 33 46 18 61 33V73H31Z" fill="#fff2ce" stroke="#d9945d" stroke-width="2"/>
+      <path d="M27 34 46 16 65 34" stroke="#d8463c" stroke-width="6" fill="none"/>
+      <circle cx="46" cy="37" r="9" fill="#fff" stroke="#635474" stroke-width="2"/>
+      <path d="M46 32V37L51 40" stroke="#364b6e" stroke-width="2.5" fill="none"/>
+      <path d="M37 73V56Q46 49 55 56V73" fill="#647fb1"/>
+      <path d="M46 55V73" stroke="#e0edff" stroke-width="2"/>
+      <path d="M16 45h8M16 58h8M68 45h8M68 58h8" stroke="#53b3da" stroke-width="7" stroke-linecap="square"/>
+      <path d="M30 74H62" stroke="#aaa4a9" stroke-width="5"/>
+    </g>
+    <g>
+      <ellipse cx="494" cy="64" rx="45" ry="18" fill="#8ed774" stroke="#4fa468" stroke-width="2"/>
+      <ellipse cx="465" cy="28" rx="13" ry="21" fill="#269368"/>
+      <ellipse cx="524" cy="37" rx="12" ry="18" fill="#3eae6a"/>
+      <path d="M465 59V24M465 38l-7-7M465 33l6-6M524 62V32M524 46l-6-6" stroke="#715132" stroke-width="4" fill="none"/>
+      <ellipse cx="494" cy="63" rx="22" ry="8" fill="#53bce6" stroke="#f5f1c9" stroke-width="4"/>
+      <path d="M494 59V33M494 49Q485 25 477 43M494 49Q503 25 511 43" stroke="#54bdec" stroke-width="4" fill="none"/>
+      <path d="M481 49Q494 65 507 49Z" fill="#f7fbff" stroke="#658dbb" stroke-width="2"/>
+      <path d="M463 67h2M522 69h2" stroke="#fff08a" stroke-width="5"/>
+    </g>
+  </svg>`
+}
+
+;
+const area=$('area'), pop=$('popup'), player=new Audio()
+const fresh=()=>({at:0,first:{},answers:{},muted:false})
+let s=fresh(),active,feedback,drag,ghost,token=0,lastGo=-1000
+let savedRaw=null
+const validState=x=>Number.isInteger(x?.at)&&x.first&&x.answers
+try{
+  savedRaw=skyStore.getItem(key)
+  const prior=JSON.parse(savedRaw)
+  if(validState(prior))s=prior
+}catch{}
+// The last successfully observed v1 value is this tab's base. A sound-only
+// change can merge. Never replay an answer or reset over another tab's work.
+function save(soundOnly){
+  try{
+    const raw=skyStore.getItem(key)
+    if(raw!==savedRaw){
+      const latest=raw===null?fresh():JSON.parse(raw)
+      if(!validState(latest))throw Error('기록 읽기')
+      const prior=JSON.parse(savedRaw)||fresh()
+      const changed=JSON.stringify({...prior,muted:false})!==JSON.stringify({...latest,muted:false})
+      if(changed){
+        const muted=s.muted
+        s=latest;savedRaw=raw;feedback=null
+        if(soundOnly)s.muted=muted
+        paint(soundOnly&&!s.muted,soundOnly?'sound':'read')
+        if(!soundOnly){
+          $('notice').hidden=false
+          $('notice').textContent='다른 창에서 이어 한 곳이에요.'
+        }
+        return false
+      }
+      if(!soundOnly)s.muted=latest.muted
+    }
+    const data=JSON.stringify(s)
+    if(data!==raw)skyStore.setItem(key,data)
+    savedRaw=data
+    $('notice').hidden=true
+  }catch{
+    $('notice').hidden=false
+    $('notice').textContent='저장이 안 돼요. 이 창에서 계속해요.'
+  }
+  return true
+}
+function stop(){
+  token++;player.pause();player.onerror=null;$('replay').classList.remove('talking')
+}
+function play(id){
+  stop()
+  if(!id||s.muted)return
+  const n=token
+  const fail=()=>{if(token===n){stop();$('tip').textContent='소리가 안 나요. 글을 보거나 에이를 다시 눌러요.'}}
+  const queue=[id].flat()
+  function next(){
+    if(token!==n)return
+    if(!queue.length)return stop()
+    player.onerror=fail;player.onended=next
+    const clip=queue.shift()
+    // 지도와 이점 설명에서 큰 문장만 약 2 dB 낮추고 나머지는 원래 크기로 돌린다.
+    player.volume=['say001','say045','say049','say056','say059'].includes(clip) ? 0.8 : 1
+    player.src=voices[clip];$('replay').classList.add('talking')
+    player.play().catch(fail)
+  }
+  next()
+}
+const btn=(id,label,sel=false,extra='',cls='')=>'<button class="key '+cls+'" data-act="'+id+'" aria-pressed="'+sel+'" '+extra+'>'+label+'</button>'
+const row=(...items)=>'<div class="row">'+items.join('')+'</div>'
+const box=(...items)=>'<div class="box">'+items.map(x=>'<div>'+x+'</div>').join('')+'</div>'
+const duo=(a,b)=>'<div class="duo">'+a+b+'</div>'
+const stage=(...items)=>'<div class="stage">'+items.join('')+'</div>'
+const picture=(id,alt='',cls='')=>'<img class="'+cls+'" src="'+pics[id]+'" alt="'+alt+'">'
+const options=(labels,sel)=>'<div class="choices">'+labels.map((x,i)=>btn(i,x,i===sel)).join('')+'</div>'
+const page=(task,html,tip,ready,act,voice,kind='')=>({task,html,tip,ready,act,voice,kind})
+const ox=['○ 맞아요','× 아니에요']
+function quiz(id,task,view,labels,right,hint,why){
+  const val=s.answers[id],done=val===right,wrong=val!=null&&!done
+  const buttons=labels.map((x,i)=>btn(i,x,i===val,done?'disabled':'',i===val?done?'yes':'no':'')).join('')
+  return page(task,stage(view,'<div class="choices">'+buttons+'</div>'),
+    done?why:wrong?hint:labels===ox?texts.h15:'생각한 답을 눌러요.',done,
+    a=>{const j=Number(a);s.first[id]??=j;s.answers[id]=j},done?'tryCorrect':wrong?'retry':labels===ox?'h15':'tryNext',done?'correct':wrong?'retry':'')
+}
+function seal(html,tip){
+  return page(s.seal?'만남 딱지를 붙였어요!':'만남 딱지를 붙여요.',duo(html,btn('seal',icon('star')+(s.seal?'내 딱지':'딱지 붙이기'),!!s.seal,'','medal')),s.seal?tip:'별을 눌러요.',false,()=>{s.seal=true},s.seal?'finishNow':null,s.seal?'correct':'')
+}
+function paint(hear=false,mode){
+  cancelDrag()
+  stop()
+  if(!pages[s.at])s.at=0
+  const [group,render]=pages[s.at],names=[...new Set(pages.map(p=>p[0]))],index=names.indexOf(group)
+  const beforeMute=s.muted
+  active=render()
+  if(mode!=='read'&&!save(mode==='sound'))return
+  if(beforeMute!==s.muted)active=render()
+  const {task,html,ready,tip,voice,kind}=active
+  $('menu').innerHTML=icon('grid')+group+'<span class="progress">'+names.map((_,i)=>'<i class="'+(i===index?'on':i<index?'past':'')+'">'+(i<index?icon('check'):'')+'</i>').join('')+'</span>'
+  $('menu').ariaLabel=group+' · 차례 보기'
+  $('back').disabled=s.at===0
+  $('task').textContent=task;$('task').classList.remove('cue');area.innerHTML=html
+  $('go').hidden=!ready||s.at===pages.length-1
+  $('go').innerHTML=(typeof ready==='string'?ready:'다음')+icon('right')
+  $('meter').textContent=(s.at+1)+' / '+pages.length
+  $('tip').textContent=feedback?.text||tip;$('tip').className=feedback?.kind||kind
+  const fallback=feedback?.voice||voice
+  const queue=narration(task,feedback?.text||tip,fallback)
+  const available=queue.filter(x=>voices[x])
+  const id=available.length?available:fallback
+  $('audio').ariaLabel=s.muted?'소리 켜기':'소리 끄기'
+  $('audio').setAttribute('aria-pressed',String(s.muted));$('audio').innerHTML=icon(s.muted?'mute':'sound')
+  $('replay').querySelector('span').innerHTML=icon(s.muted?'mute':id?'sound':'book')
+  $('replay').ariaLabel=id&&!s.muted?'에이의 말 다시 듣기':'할 일 다시 보기'
+  $('replay').onclick=()=>{if(id&&!s.muted){$('tip').textContent=feedback?.text||tip;play(id)}
+    else{$('task').classList.add('cue');$('tip').textContent=feedback?.text || (kind==='retry'||voice==='retry'?tip:task)}}
+  if(active.mount)active.mount()
+
+  if(hear)play(id)
+}
+function say(text,kind='',voice){feedback={text,kind,voice}}
+function change(n){
+  cancelDrag();feedback=null;s.at=n;paint(true);$('task').focus()
+}
+function action(a,drop){
+  feedback=null;active.act?.(a,drop);paint(true)
+}
+function cancelDrag(){
+  ghost?.remove();ghost=null;drag=null;area.querySelectorAll('.hovered').forEach(x=>x.classList.remove('hovered'))
+}
+// Chrome may omit the click after a quick touch drag. Handle just the
+// following stationary touch on release, and ignore its matching native click.
+let afterDrop=false, nextTap, handledPointer
+document.addEventListener('pointerdown',e=>{
+  handledPointer=null
+  const el=e.target.closest('button')
+  nextTap=afterDrop&&e.pointerType==='touch'&&el&&!el.disabled?
+    {el,id:e.pointerId,x:e.clientX,y:e.clientY}:null
+  afterDrop=false
+},true)
+document.addEventListener('pointerup',e=>{
+  const tap=nextTap
+  nextTap=null
+  if(!tap||tap.id!==e.pointerId||ghost||!tap.el.isConnected||
+     Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>9||
+     !tap.el.contains(document.elementFromPoint(e.clientX,e.clientY)))return
+  handledPointer=e.pointerId
+  tap.el.click()
+},true)
+document.addEventListener('click',e=>{
+  if(e.isTrusted&&handledPointer!=null&&e.pointerId===handledPointer){
+    e.stopImmediatePropagation();e.preventDefault();handledPointer=null
+  }
+},true)
+area.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('[data-drag]')
+  if(!b||!e.isPrimary||e.button!==0)return
+  drag={b,x:e.clientX,y:e.clientY,id:e.pointerId}
+  b.setPointerCapture(e.pointerId)
+})
+area.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  if(!ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9)return
+  if(!ghost){ghost=document.createElement('div');ghost.className='float';ghost.innerHTML=drag.b.innerHTML;document.body.append(ghost)}
+  ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'
+  const drop=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]')
+  area.querySelectorAll('[data-drop]').forEach(b=>b.classList.toggle('hovered',b===drop))
+})
+area.addEventListener('pointercancel',cancelDrag)
+area.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId)cancelDrag()})
+area.addEventListener('pointerup',e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  const b=drag.b,moved=!!ghost
+  cancelDrag()
+  if(!moved)return
+  handledPointer=e.pointerId;afterDrop=true
+  const drop=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]')
+  if(drop)action(b.dataset.act,drop.dataset.drop)
+  else{say(texts.pieceRetry,'retry','pieceRetry');paint(true)}
+})
+area.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]')
+  if(b&&!b.disabled)action(b.dataset.act)
+})
+$('back').innerHTML=icon('back');$('back').onclick=()=>{if(s.at)change(s.at-1)}
+$('go').onclick=()=>{
+  const now=performance.now()
+  if(now-lastGo<180||!active.ready||s.at>=pages.length-1)return
+  lastGo=now;change(s.at+1)
+}
+$('audio').onclick=()=>{s.muted=!s.muted;paint(!s.muted,'sound')}
+function dialog(label,content){
+  stop();pop.innerHTML='<h2 id="dialogName">'+label+'</h2>'+content;pop.showModal()
+}
+$('reset').ariaLabel='이 수업 처음부터 하기';$('reset').innerHTML=icon('reset')
+$('reset').onclick=()=>dialog('이 수업의 답과 작품을 모두 지울까요?',row(btn('stay','취소'),btn('clear','지우기')))
+$('menu').onclick=()=>dialog(title,'<div class="choices">'+[...new Set(pages.map(p=>p[0]))].map(x=>{
+  const i=pages.findIndex(p=>p[0]===x)
+  return btn(i,x,pages[s.at][0]===x,i>s.at?'disabled':'')
+}).join('')+btn('stay','닫기')+'</div><details class="credits"><summary>제작 정보</summary>교재는 에이랑 아이랑 초급, 글꼴은 강원교육모두체입니다.<br>이 콘텐츠의 음성은 인공지능 가상 연기자 서비스 타입캐스트의 서연으로 제작했습니다.<br>https://typecast.ai</details>')
+pop.onclick=e=>{
+  const a=e.target.closest('button')?.dataset.act
+  if(a==null){if(e.target===pop)pop.close();return}
+  pop.close()
+  if(a==='clear'){s={...fresh(),muted:s.muted};change(0)}
+  else if(a!=='stay')change(+a)
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelDrag();stop()}})
+
+;
+const spots={0:'햄버거 가게',3:'장난감 가게',4:'놀이공원',10:'경찰서',12:'집',15:'병원'}
+const must=[4,0,3],samplePath=[12,8,4,0,1,2,3,6,9,12],detour=[12,8,4,0,1,2,3,7,11,15,14,13,12]
+const xy=i=>[i%4,i>>2]
+const delta=(a,b)=>xy(a).map((n,i)=>xy(b)[i]-n)
+const time=(a,b)=>delta(a,b).every(Boolean)?3:2
+const duration=path=>path.slice(1).reduce((t,b,i)=>t+time(path[i],b),0)
+const visited=path=>[...new Set(path.filter(i=>must.includes(i)))]
+function segment(a,b,path){
+ const [x,y]=xy(a),[dx,dy]=delta(a,b)
+ const arrow=['↖','↑','↗','←','','→','↙','↓','↘'][(dy+1)*3+dx+1]
+ const twin=dx&&dy&&path.some((q,j)=>j>0&&q+path[j-1]===a+b&&Math.abs(q-path[j-1])!==Math.abs(a-b))
+ const xShift=twin?(dx*dy>0?3.4:-3.4):0
+ return '<i class="direction" style="left:'+((x+.5+dx*.5)*25+xShift)+'%;top:'+((y+.5+dy*.5)*25)+'%">'+arrow+'</i>'
+}
+function mapView(path,interactive=true,showOrder=true){
+ const last=path.at(-1),order=visited(path)
+ const cells=Array.from({length:16},(_,i)=>{
+   const here=i===last,tag=spots[i],seen=path.includes(i)
+   const cls='stop'+(seen?' passed':'')+(here?' here':'')
+   const body=(tag?picture('place'+i)+'<span>'+tag+'</span>':here?'●':seen?'✓':'·')+
+     (showOrder&&order.includes(i)?'<b>'+(order.indexOf(i)+1)+'</b>':'')
+   if(!interactive)return '<div class="'+cls+'">'+body+'</div>'
+   return btn('to'+i,body,here,'data-drop="'+i+'" aria-label="'+(tag||((1+(i>>2))+'줄 '+(1+i%4)+'칸'))+'" '+(here?'data-drag':''),cls)
+ }).join('')
+ return '<div class="field">'+cells+path.slice(1).map((v,i)=>segment(path[i],v,path)).join('')+'</div>'
+}
+function travel(){
+ const path=s.path??=[12],at=path.at(-1),order=visited(path),total=duration(path)
+ const all=order.length===3,home=at===12&&path.length>1,complete=all&&home,fast=complete&&total===duration(samplePath)
+ const task='세 곳을 들러 집으로 돌아와요.'
+ const tip=s.error||(fast?'가장 빠른 길을 찾았어요!':complete?'더 빠른 길이 있어요. 집과 장난감 가게 사이를 살펴요.':
+ home?'아직 들르지 않은 곳이 있어요.':all?'이제 집으로 돌아가요.':path.length===1?'집에서 옆 칸으로 끌거나 갈 칸을 눌러요.':
+ total>21?'길이 길어졌어요. 대각선으로 갈 곳을 찾아요.':'한 번 지난 길은 다시 쓸 수 없어요.')
+ const chips=must.map(i=>'<span class="'+(order.includes(i)?'arrived':'')+'">'+(order.includes(i)?'✓ ':'○ ')+spots[i]+'</span>').join('')
+ const stats='<div class="stats"><div class="big">'+total+'분'+(s.record?' <small>첫 길 '+duration(s.record)+'분</small>':'')+'</div><div class="small">연습 지도 · 가로와 세로 2분<br>대각선 3분</div><div class="visits">'+chips+'</div>'+
+ row(btn('undo',icon('undo')+'한 칸',false,path.length===1?'disabled':''),btn('retry',s.backup&&path.length===1?'길 복원':'새 길',false,!s.backup&&path.length===1?'disabled':''))+'</div>'
+ return page(task,'<div class="trip">'+mapView(path)+stats+'</div>',tip,fast,(a,drop)=>{
+  delete s.error
+  if(a==='undo'||a==='retry'){
+    if(a==='undo'){if(path.length>1)path.pop()}
+    else if(path.length===1&&s.backup){s.path=s.backup;delete s.backup}
+    else{s.backup=[...path];s.path=[12]}
+    delete s.order;delete s.lastTry;delete s.compared;delete s.preview;delete s.answers.compare;return
+  }
+  if(complete){if(!fast)s.error='한 칸 지우거나 새 길을 눌러요.';return}
+  const n=Number(drop??a.slice(2))
+  const diff=delta(at,n)
+  s.first.move??=n
+  if(n===at||Math.max(...diff.map(Math.abs))!==1){s.error='지금 있는 칸 바로 옆으로 가요. 대각선도 돼요.';return}
+  if(path.some((x,i)=>x===at&&path[i+1]===n||x===n&&path[i+1]===at)){s.error='이미 지나간 길이에요. 다른 길로 가요.';return}
+  path.push(n);delete s.order;delete s.lastTry;delete s.compared;delete s.preview;delete s.answers.compare
+  if(n===12&&visited(path).length===3)s.record??=[...path]
+ },s.error?'retry':fast?'tryCorrect':null,s.error||complete&&!fast?'retry':fast?'correct':'')
+}
+
+function placeCards(arr,disabled=false){
+ return '<div class="dest">'+must.map(n=>btn(n,picture('place'+n)+spots[n]+(arr.includes(n)?' · '+(arr.indexOf(n)+1):''),arr.includes(n),disabled&&arr.includes(n)?'disabled':'')).join('')+'</div>'
+}
+function startTravel(){
+ const arr=s.wish??=[],done=arr.length===3
+ return page('여행할 세 곳을 눌러요.',stage(box('해나 “아빠, 주말에 어디부터 갈까요?”'),placeCards(arr)),
+ done?'내가 고른 순서를 말해 봐요.':'가고 싶은 차례로 눌러요. 다시 누르면 빼요.',done,a=>{
+  const i=+a;if(arr.includes(i))arr.splice(arr.indexOf(i),1);else arr.push(i)
+ })
+}
+const rowNames=arr=>arr.map(i=>spots[i]).join(' → ')
+const roads=['막히지 않는 길','공사 중인 길','차가 많이 막히는 길']
+const roadNews=['차가 없어 바로 갈 수 있어요.','공사 중이라 잠시 기다려야 해요.','차가 줄지어 천천히 가요.']
+const roadTime=[4,12,9]
+function roadBoard(pick){
+ const viewed=s.roads??=[],cur=pick?s.answers.road:s.road,done=pick&&s.answers.road===0,wrong=pick&&s.answers.road!=null&&!done
+ const html='<div class="streets">'+roads.map((r,i)=>btn(i,road(i)+'<span>'+r+'<br>'+(viewed.includes(i)?roadTime[i]+'분':'눌러 보기')+'</span>',cur===i,done?'disabled':'',cur===i?(done?'yes':wrong?'no':''):'')).join('')+'</div>'
+ const task=pick?'학교에서 공원까지 가장 빠른 길은요?':'세 길을 하나씩 살펴요.'
+ const tip=pick?(done?'막히지 않는 길이 가장 빨라요.':wrong?'공사 표시와 늘어선 차를 다시 봐요.':'걸리는 시간이 가장 짧은 길을 찾아요.'):cur==null?'학교에서 공원까지 가요. 시간은 연습용이에요.':roadNews[cur]
+ return page(task,html,tip,pick?done:viewed.length===3,a=>{
+   s.road=+a;if(!viewed.includes(+a))viewed.push(+a)
+   if(pick){s.first.road??=+a;s.answers.road=+a}
+ },done?'tryCorrect':wrong?'retry':null,done?'correct':wrong?'retry':'')
+}
+const gaps=[
+ ['가능한 한 어떻게 갈 수 있는 길을 추천했나요?',['느리게','빠르게'],1,'세 길의 시간을 살펴요.','가능한 한 빠르게 갈 수 있는 길을 추천해요.'],
+ ['이 예시에서 공사 중이거나 막히는 길은요?',['추천해요','추천하지 않아요'],1,'오래 기다리는 길은 어느 쪽인가요?','공사 중이거나 차가 많이 막히는 길은 추천하지 않아요.'],
+ ['처음 가는 곳도 어떻게 찾아갈 수 있을까요?',['쉽게','어렵게'],0,'길을 알려 주면 어떨까요?','길을 알려 주면 처음 가는 곳도 쉽게 찾아갈 수 있어요.']
+]
+function words(i){
+ const [task,labels,a,hint,why]=gaps[i]
+ return quiz('gap'+i,task,stage('<div class="strip">'+road(i===1?1:0)+'</div>','막히지 않는 길 4분 · 공사 중 12분 · 막히는 길 9분'),labels,a,hint,why)
+}
+function writeOrder(){
+ const sequence=visited(s.path),arr=s.order??=[],done=arr.length===3
+ const hint='집에서 출발한 화살표를 따라가 봐요.'
+ const side=stage('<div class="small">집 → '+(rowNames(arr)||'어디로 갈까요?')+(done?' → 집':'')+'</div>',...must.map(i=>btn(i,spots[i],arr.includes(i),arr.includes(i)?'disabled':'')))
+ return page('들른 차례대로 눌러요.','<div class="trip">'+mapView(s.path,false,false)+side+'</div>',
+ done?'지도에 그린 길과 순서가 같아요.':s.lastTry?hint:'가장 먼저 들른 곳부터 순서대로 골라요.',done,a=>{
+   s.first['place'+arr.length]??=+a
+   s.lastTry=+a!==sequence[arr.length];if(!s.lastTry)arr.push(+a)
+ },s.lastTry?'retry':done?'tryCorrect':null,s.lastTry?'retry':done?'correct':'')
+}
+function comparePaths(){
+ const n=s.preview??0,seen=s.compared??=[]
+ const path=[s.path,s.path.slice().reverse(),detour][n]
+ const side=stage('<div class="big">'+duration(path)+'분</div>',...['내 길','거꾸로 도는 길','둘러가는 길'].map((x,i)=>btn(i,(seen.includes(i)?'✓ ':'')+x,n===i)))
+ return page('세 길의 시간과 순서를 비교해요.','<div class="trip">'+mapView(path,false)+side+'</div>',
+ seen.length===3?'같은 시간이 걸리는 두 길을 찾아요.':'세 단추를 하나씩 눌러요.',seen.length===3,a=>{
+   s.preview=+a;if(!seen.includes(+a))seen.push(+a)
+ })
+}
+const benefits=['길에서 보내는 시간을 줄여요.','여러 곳을 천천히 둘러봐요.','길을 덜 헤매요.','내 생각을 말할래요.']
+function benefit(){
+ const task='여러 곳에 갈 때 어떤 점이 좋을까요?'
+ const v=s.benefit,shown=s.examples||v!=null
+ if(!shown)return page(task,stage(box('내가 찾은 길 · '+duration(s.path)+'분','둘러가는 길 · 24분'),row(btn('write','직접 쓰기'),btn('examples','예시 보기'))),
+   '내 생각을 먼저 말해요.',false,a=>{s.examples=true;if(a==='write')s.benefit=3})
+ const own=v===3
+ const sentence=own?s.sentence?.trim():benefits[v]
+ const input='<input class="ownReason" aria-label="길을 찾으면 좋은 점" placeholder="좋은 점을 써요" maxlength="35" autocomplete="off" spellcheck="false">'
+ const q=page(task,stage(options(benefits.slice(0,3).concat('직접 쓰기'),v),own?input:box(v==null?'내 생각과 비교해요.':benefits[v])),
+ '도움이 되는 점을 내 말로 소개해요.',!!sentence,a=>{s.benefit=+a})
+ q.lines=[task,...(v!=null&&v!==3?[benefits[v]]:[]),q.tip]
+ if(own)q.mount=()=>{
+   const field=area.querySelector('.ownReason')
+   field.value=s.sentence||''
+   field.oninput=()=>{
+    s.sentence=field.value
+    q.ready=!!s.sentence.trim();$('go').hidden=!q.ready
+    save()
+   }
+ }
+ return q
+}
+function traffic(){
+ const jam=!!s.jam,selected=jam?s.detourPick:s.clearPick
+ const right=jam?'long':'short',done=selected===right,wrong=selected!=null&&!done
+ const label=jam?'조금 더 긴 길':'짧은 길'
+ const task=!jam&&done?'짧은 길에 차가 많아지면 어떻게 될까요?':
+  jam&&done?'내가 고른 길과 추천한 길을 비교해요.':jam?'길이 막혔어요. 더 빨리 갈 길을 다시 골라요.':'걸리는 시간이 가장 짧은 길을 찾아요.'
+ const button=(id,name,kind,detail)=>btn(id,'<span>'+name+'</span>'+road(kind)+'<span>'+detail+'</span>',selected===id,done?'disabled':'','box'+(selected===id?(wrong?' no':' yes'):''))
+ const short=button('short','짧은 길',jam?2:0,jam?'차가 많아요 · 12분':'한산해요 · 4분')
+ const long=button('long','조금 더 긴 길',0,'한산해요 · 7분')
+ const tip=wrong?(jam?'차가 많아지니 시간이 어떻게 바뀌었나요?':'앞의 두 시간을 다시 살펴요.'):
+   !jam&&done?'차를 늘려서 시간이 어떻게 바뀌는지 봐요.':jam&&done?'지도와 지금 차가 움직이는 모습을 함께 살펴요.':
+   jam?'12분과 7분을 비교해요.':'4분과 7분을 비교해요.'
+ const view=done?row(btn('jam',jam?'차 줄이기':'차 늘리기'),'<span>내 선택 · '+label+'　추천 예시 · '+label+'</span>'):
+    '<div class="small">'+(jam?'짧은 길이 4분에서 12분으로 바뀌었어요.':'두 길이 모두 한산해요.')+'</div>'
+ const q=page(task,stage('<div class="roads row">'+short+long+'</div>',view),tip,jam&&done,a=>{
+   if(a==='jam'){
+    s.jam=!jam;s.changed=true;delete s.detourPick
+    if(jam)delete s.clearPick
+    return
+   }
+   if(a!=='short'&&a!=='long')return
+   const id=jam?'detourPick':'clearPick'
+   s.first[id]??=a;s[id]=a
+ },wrong?'retry':done?'tryCorrect':null,wrong?'retry':done?'correct':'')
+ q.lines=wrong?[tip]:!jam&&done?[task,tip]:jam&&done?[task,tip]:
+      [jam&&voices.jamAgain?task:'걸리는 시간이 가장 짧은 길을 찾아요.']
+ return q
+}
+const pages=[['주말 여행',startTravel],
+ ['주말 여행',()=>page('내비게이션의 추천과 내 순서를 비교해요.',box('내 순서 · '+rowNames(s.wish),'추천 예시 · '+rowNames(must)),'처음 가는 곳도 어떻게 찾아갈까요?',true)],
+ ['학교에서 공원',()=>roadBoard(false)],['학교에서 공원',()=>roadBoard(true)],
+ ...gaps.map((_,i)=>['문장 완성',()=>words(i)]),
+ ['여행 지도',()=>page('여행 지도의 약속을 살펴요.',box('집에서 출발해 세 곳을 들러요.','한 칸씩 가요. 대각선으로 갈 수 있어요.','한 번 지난 길은 반대로도 못 가요.','가장 빠른 길로 집에 돌아와요.'),'연습 지도에서 가로와 세로는 2분, 대각선은 3분이에요.',true)],
+ ['여행 지도',travel],['여행 지도',writeOrder],['길 비교',comparePaths],
+ ['길 비교',()=>quiz('compare','반대 방향으로 한 바퀴 돌면 시간이 달라지나요?',box('내 길 21분 · 거꾸로 도는 길 21분','둘러가는 길 24분'),['같아요','달라요'],0,'앞의 두 시간을 다시 살펴요.','같은 길을 반대로 돌면 여기서는 시간도 같아요.')],
+ ['길 비교',benefit],['달라진 길',traffic],
+ ['확인',()=>quiz('q1','길이 막혀도 무조건 거리가 짧은 길로만 안내해요.',box('차가 많아진 뒤','짧은 길은 차가 많아서 12분','조금 더 긴 길은 7분'),ox,1,'차가 많아지니 시간이 어떻게 바뀌었나요?','지도와 교통을 함께 보고 빠르거나 안전한 길을 찾아요.')],
+ ['확인',()=>quiz('q2','세 곳을 어느 순서로 가면 빠를지 알려 줄 수 있어요.',box('주말에 가고 싶은 곳','도서관 · 공원 · 빵집'),ox,0,'해나가 하루에 세 곳에 들른 길을 떠올려요.','여러 곳의 방문 순서도 안내할 수 있어요.')],
+ ['확인',()=>seal(stage('<div class="souvenir">'+mapView(s.path,false)+'</div>','내가 찾은 길 · '+duration(s.path)+'분'),'내가 고른 길이 왜 빠른지 말해 봐요.')]]
+
+;
+function narration(task,tip,voice){
+ if(voice==='pieceRetry')return []
+ const byText=line=>Object.keys(spoken).find(id=>spoken[id]===line)
+ const feedbackOnly=voice==='tryCorrect'||voice==='retry'||feedback
+ if(voice==='finishNow')return ['finishNow',byText(tip)].filter(Boolean)
+ if(!feedbackOnly){
+   if(task==='여행할 세 곳을 눌러요.')return ['해나와 아빠가 주말에 여행을 떠나요.',task,tip].map(byText).filter(Boolean)
+   if(task==='내비게이션의 추천과 내 순서를 비교해요.')return [task,'놀이공원, 햄버거 가게, 장난감 가게 순서로 가면 어때요?',tip].map(byText)
+   if(task==='여행 지도의 약속을 살펴요.')return [task,...Array.from(area.querySelectorAll('.box>div'),x=>x.textContent),tip].map(byText)
+   if(task==='들른 차례대로 눌러요.'&&!s.order.length)return [task,'어디로 갈까요?',tip].map(byText)
+   if(task==='여러 곳에 갈 때 어떤 점이 좋을까요?'&&!active.lines)return [task,tip].map(byText)
+ }
+ const list=active.lines||(feedbackOnly?[tip]:[task,tip])
+ return [...new Set(list.map(byText).filter(Boolean))]
+}
+
+;paint()</script><script src="../lesson-ui.js"></script></body></html>

@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>06차시 오늘 뭐 입지? · 연습판</title>
+<style>/* 강원교육모두체 Bold · 강원특별자치도교육청 https://www.gwe.go.kr/main/content.do?key=m2307211207715 */
+@font-face{font-family:GangwonEduAllBold;src:url('../GangwonEduAllBold.woff') format('woff');font-display:swap}
+:root{
+ --paper:#eaf6ff;--ink:#1c2c58;--blue:#4147bd;--deep:#302f90;--soft:#eaeaff;--line:#7074be;
+ --accent:#64f0e1;--trim:#128780;--cloud:#ccf8f3;--cue:#064c53;
+ --rim:#c6dbed;--shadow:#c7deef;--tile:#f0f5fc;--tag:#243d75;
+ --green:#067662;--size:clamp(50px,8vh,68px);--elev:0 4px 0 var(--shadow);--type:clamp(21px,2.05vw,32px);color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--ink);background:var(--paper);font:400 var(--type)/1.3 GangwonEduAllBold,sans-serif;word-break:keep-all;user-select:none;overscroll-behavior:none}
+button{display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font:inherit;color:inherit;border:0;padding:0;background:none;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible,canvas:focus-visible{outline:4px solid #f28f00;outline-offset:3px}
+button:active:enabled{filter:brightness(.94)}
+button svg{pointer-events:none}
+[hidden]{display:none!important}
+.ico{width:1.18em;height:1.18em;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+#board{height:100vh;height:100dvh;max-width:1840px;margin:auto;display:grid;grid-template-rows:calc(var(--size) + 2vh) 10vh minmax(0,1fr) 15vh;gap:.9vh;padding:1.5vh 4vw .8vh}
+header,footer,.options,#menu{display:flex;align-items:center;gap:clamp(12px,1.4vw,26px)}
+header{position:relative;justify-content:space-between}
+.round,#menu{height:var(--size);border-radius:99px;background:white;box-shadow:var(--elev);color:#284471;border:2px solid #ebe5d6}
+.round{width:var(--size);font-size:calc(var(--size)*.42)}
+#menu{position:absolute;left:50%;transform:translateX(-50%);padding:0 1.7vw;font-size:clamp(20px,2vw,30px);gap:1.2vw}
+#menu .ico{color:var(--blue)}
+#menu .progress{display:flex;gap:.6vw;align-items:center}
+.progress i{width:clamp(13px,1.25vw,22px);aspect-ratio:1;background:#dde3ec;border-radius:50%;display:grid;place-items:center}
+.progress i.on{background:var(--blue);width:clamp(28px,2.7vw,48px);aspect-ratio:2.15;border-radius:40px}
+.progress i.past{background:var(--green)}
+#menu .progress i.past .ico{width:85%;height:85%;color:white;stroke-width:4}
+#task{align-self:center;text-align:center;font-size:clamp(29px,min(3.45vw,5.7vh),54px);letter-spacing:-.02em;line-height:1.25;margin:0;font-weight:400;outline:none;text-wrap:balance}
+#area{position:relative;container-type:size;min-height:0;min-width:0}
+footer{gap:1.2vw;padding:0 .3vw;position:relative}
+#replay{position:relative;height:clamp(64px,13vh,145px);width:clamp(76px,9vw,155px);flex:none}
+#replay img{object-fit:contain;width:100%;height:96%;filter:drop-shadow(0 3px 0 #e3d9c6)}
+#replay span{position:absolute;right:0;bottom:2%;display:grid;place-items:center;width:3.1vw;max-width:44px;min-width:30px;aspect-ratio:1;border:2px solid white;border-radius:50%;background:var(--blue);color:white;font-size:.72em}
+#replay.talking img{animation:nod .65s alternate infinite}
+@keyframes nod{to{rotate:4deg;translate:0 -3px}}
+#tip{position:relative;max-width:64%;border-radius:25px;padding:1.25vh 1.7vw;background:#f1e9d7;color:#4f462f;font-size:clamp(19px,1.92vw,31px);text-wrap:balance;line-height:1.22}
+#tip:before{content:"";position:absolute;left:-9px;top:calc(50% - 10px);width:20px;height:20px;rotate:45deg;background:inherit;border-radius:4px}
+#tip.correct{background:#d7f4e8;color:#05604b}
+#tip.retry{background:#ffebbc;color:#744405}
+#meter{margin-left:auto;display:flex;align-items:center;gap:.5vw}
+#meter .ico{stroke:#d5c7a3;fill:#f1e8cd;width:3.15vw;height:3.15vw;stroke-width:1.6}
+#meter .lit{fill:#ffd343;stroke:#af6d03}
+.blue,.quiet{min-height:var(--size);padding:0 2vw;border-radius:100px;min-width:11vw}
+.blue{background:var(--blue);color:#fff;box-shadow:0 5px 0 #1246ab}
+.quiet{background:#ebeff5}
+#go{flex:none}
+@media(hover:hover){.round:hover,#menu:hover,.quiet:hover{background:#edf5ff}.blue:hover{background:#114fca}}
+#notice{position:absolute;z-index:5;left:11vw;top:1vw;max-width:21vw;background:#ffefc9;color:#663703;border-radius:15px;font-size:clamp(18px,1.5vw,22px);padding:6px 12px;margin:0}
+#rotate{display:none}
+@media(orientation:portrait){#board{display:none}#rotate{height:100dvh;display:grid;place-items:center;padding:6vw}}
+dialog{border:0;border-radius:32px;padding:clamp(20px,3vw,45px);width:min(74vw,940px);max-height:90dvh;background:#fffdf6;color:inherit;text-align:center;box-shadow:0 20px 80px #19274b33}
+dialog::backdrop{background:#101f46aa}
+dialog h2{font-weight:400;font-size:1.35em;margin:0 0 3.6vh}
+#close{position:absolute;right:2vw;top:2vh}
+.places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6vw}
+.places button{position:relative;display:grid;place-items:center;min-height:19vh;align-content:center;gap:1vh;background:#f4edde;border:3px solid transparent;border-radius:25px;font-size:.95em}
+.places button[aria-current=true]{background:#e4efff;border-color:var(--blue)}
+.places button>.ico{position:absolute;top:9px;right:9px;color:var(--green)}
+.places button>svg:first-child{height:9vh;width:10vw}
+.places button:hover{border-color:var(--blue)}
+.promptActions{display:flex;justify-content:center;gap:24px}
+#area.nudge :is(.now,.petal,.answerPair button,.ex-question button,.mv-row:first-child .mv-scene,.mv-tray){animation:bright 1.1s 2}
+#area.nudge .now{outline:4px solid #ffbd35;outline-offset:3px}
+#area.nudge .observed .petal{animation:none}
+@keyframes bright{50%{filter:drop-shadow(0 0 7px #ffc744)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+
+.skies{display:grid;grid-template-columns:1fr 1fr;height:100%;gap:2cqw}
+.night{overflow:hidden;position:relative;border-radius:3cqw;background:linear-gradient(170deg,#111943,#193a74 46%,#466bbe 71%,#b4dcfb 95%);box-shadow:0 6px #e8dfce}
+.horizon{position:absolute;width:100%;height:100%;inset:0}
+.skyName{position:absolute;left:4%;top:5%;background:#ffffff21;border:1px solid #ffffff40;padding:.6vh 1.45vw;border-radius:30px;color:#fff;font-size:clamp(19px,1.8vw,32px)}
+.pin{display:grid;place-items:center;position:absolute;translate:-50% -50%;width:clamp(56px,min(8cqw,22cqh),130px);aspect-ratio:1;border-radius:50%}
+.pin>svg:first-child{width:61%;overflow:visible}
+.pin.bright{color:#ffde51;background:radial-gradient(#ffe67877,transparent 70%)}
+.bright>svg:first-child{filter:drop-shadow(0 0 8px #ffc933a8)}
+.bright>svg:first-child path:first-child{stroke:#fff2a1;stroke-width:4px}
+.pin.dim{color:#c3c9ef;filter:drop-shadow(0 2px 2px #212355)}
+.pin.dim>svg:first-child{width:53%}
+.pin.caught,.pin.same{box-shadow:inset 0 0 0 4px #72ffdf}
+.pin.same{box-shadow:inset 0 0 0 4px white;animation:pairHint .66s 2 alternate}
+.pin>.ico{position:absolute;bottom:-2%;right:-2%;background:#77fde2;padding:4%;width:33%;height:33%;stroke-width:4;stroke:#103750;border-radius:50%}
+@keyframes pairHint{50%{background-color:#ffffff3b}}
+.now .pin:enabled:hover{background-color:#ffffff24}
+#meter .won .ico{fill:#ffcc39;stroke:#b66c02}
+.botany,.petal,.bouquet,.petal>span,.answerPair{display:flex;align-items:center;justify-content:center}
+.botany{height:100%;flex-direction:column;gap:5cqh}
+.bouquet{gap:2.4cqw}
+.petal{flex-direction:column;padding:1.05cqw;border-radius:2.5cqw;background:white;box-shadow:0 5px #e2ddcc;border:3px solid #e5dcc9;gap:2.4cqh;font-size:clamp(20px,2.2cqw,35px)}
+.leafPhoto{width:min(25cqw,67cqh);aspect-ratio:1;background-size:302% 302%;border-radius:1.85cqw}
+.observed .leafPhoto{width:min(23cqw,44cqh)}
+.petal>span{gap:10px}
+.petal .ico{color:var(--blue)}
+.petal.highlight{border-color:var(--blue);box-shadow:0 4px var(--blue)}
+.answerPair{gap:2cqw}
+.answerPair button{background:white;border:3px solid var(--blue);color:var(--blue);padding:0 2vw;min-height:var(--size);border-radius:22px;min-width:24cqw}
+.answerPair button.rightAnswer{background:var(--green);color:white;border-color:var(--green)}
+.answerPair button:disabled:not(.rightAnswer){color:#526077;border-color:#cfd4dd}
+
+
+/* 하늘색 바탕, 조작할 곳은 민트색, 선택과 진행은 보라색 */
+.round,#menu{color:var(--tag);border-color:var(--rim)}
+.progress i:not(.on,.past){background:#aebbd2}
+#tip:not(.retry,.correct){color:var(--cue);background:var(--cloud);box-shadow:inset 0 0 0 2px var(--trim)}
+#tip:not(.retry,.correct)::before{border-left:2px solid var(--trim);border-bottom:2px solid var(--trim)}
+#tip.correct{background:#d4f7de;color:#135230}
+#tip.retry{background:#ffe8a6;color:#6d3900}
+.night{box-shadow:0 5px 0 var(--shadow)}
+.skyName{background:#17214d;border:1px solid #96a7d1}
+.now:has(.pin:enabled){box-shadow:0 0 0 4px var(--accent),0 0 0 6px var(--trim),0 10px 0 var(--shadow)}
+.now:has(.pin:enabled) .skyName{background:var(--accent);color:#112449;border-color:var(--accent)}
+#meter .ico{stroke:#68799c;fill:white}
+#meter .won .ico{stroke:#995306;fill:#ffce40}
+.blue,.ex-jobs button[data-act=finish],:is(.ex-question,.ex-jobs) button[aria-pressed=true]{box-shadow:0 5px 0 var(--deep)}
+.blue:hover{background:var(--deep)}
+dialog{background:white}
+.places button{background:var(--tile)}
+.places button[aria-current=true],.mv-tray[aria-pressed=true]{background:var(--soft);border-color:var(--blue)}
+.places button:hover{border-color:var(--blue)}
+.petal:not(.highlight){border-color:var(--trim);box-shadow:0 4px 0 var(--shadow)}
+.answerPair button:not(:disabled),:is(.ex-question,.ex-jobs) button:not([aria-pressed=true],[data-act=finish]){border-color:var(--blue);color:var(--blue);box-shadow:0 4px 0 var(--shadow)}
+.mv-zone,.mv-slot{border-color:var(--line);color:var(--ink);background:white}
+.mv-zone.mv-hover,.mv-current{background:var(--cloud);border-color:var(--trim);color:var(--cue)}
+.mv-bin.mv-ready .mv-zone{background:var(--cloud);color:var(--cue);border-color:var(--trim)}
+.mv-bin.mv-hover .mv-zone{background:var(--accent);color:#14213e}
+.mv-row:first-child .mv-scene{border-color:var(--trim);box-shadow:0 4px 0 var(--shadow)}
+.mv-placed .mv-tray{background:white}
+.ex-draw:not(.ex-preview) .ex-paper{box-shadow:0 0 0 3px var(--trim),0 6px 0 var(--shadow)}
+.ex-question small{color:var(--tag)}
+
+#menu{white-space:nowrap}#meter{font-size:.85em;color:var(--tag);white-space:nowrap}
+#area{display:grid;place-items:stretch}#tip{max-width:61%}
+.stage,.row,.col,.box,.choices,.duo{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.6cqw,28px);min-height:0;min-width:0}
+.stage,.col,.box{flex-direction:column}
+.stage{height:100%;width:100%}.duo{display:grid;grid-template-columns:1fr 1fr;height:100%;width:100%;grid-template-rows:100%}
+.box{background:white;border-radius:clamp(20px,2.5vw,44px);padding:2cqw;box-shadow:0 5px var(--shadow);text-align:center;line-height:1.45}
+#area .key,dialog .key,select{background:white;border:3px solid var(--trim);border-radius:20px;font:inherit;color:var(--ink);min-height:var(--size);min-width:var(--size);padding:.35em .95em;box-shadow:0 4px var(--shadow)}
+#area .key[aria-pressed=true],dialog .key[aria-current=true]{border-color:var(--blue);background:var(--soft);color:var(--deep)}
+#area .key.yes{background:#d4f7de;color:#135230;border-color:var(--green)}
+#area .key.no{background:#ffedbf;color:#713800;border-color:#bf6800}
+.key:disabled{opacity:.6}.key.yes:disabled{opacity:1}
+.choices{flex-wrap:wrap;max-width:92cqw}.choices .key{min-width:16cqw!important}
+.big{font-size:clamp(24px,min(3vw,5vh),48px)}.small,small{font-size:clamp(18px,1.75vw,28px);color:var(--tag)}
+#area img,#area svg{max-height:100%;max-width:100%;object-fit:contain;pointer-events:none}
+#area img{border-radius:20px}
+.scene{height:90cqh;max-width:44cqw}
+.brief{max-width:78cqw;text-align:center}
+#area .medal{font-size:1.25em;padding:.5em 1em;border-radius:5em;background:#fff2ae;border:4px dashed #ca7800;color:#744308}
+.medal .ico{fill:#ffcb43}.float{position:fixed!important;z-index:10;pointer-events:none;opacity:.82;transform:translate(-50%,-50%);width:100px;height:100px;border-radius:18px;background:white;padding:5px;text-align:center}
+.float svg,.float img{max-width:100%;max-height:70%}.float span{display:none}
+[data-drag],[data-drop]{touch-action:none}.hovered{outline:5px dashed var(--blue);outline-offset:-5px}
+#notice{top:0;left:10vw;max-width:19vw;font-size:17px}
+#replay span .ico{width:80%}#popup .choices{margin:auto}#popup .key{min-width:32%}
+#task.cue{color:var(--blue);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:6px}
+@media(min-height:700px){:root{--size:clamp(64px,8vh,76px)}}
+@media(orientation:portrait){#area{display:none}}
+.credits{font-size:clamp(18px,1.65vw,26px);margin-top:16px}.credits summary{cursor:pointer;min-height:48px;line-height:48px;color:var(--blue)}
+.guide{width:100%;height:96%;filter:drop-shadow(0 3px 0 #c7deef)}#replay.talking .guide{animation:nod .65s alternate infinite}
+
+.six,.rack{display:grid;height:100%;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:2.8cqh 1.3cqw;padding:1cqh 0}
+#area .six .key{padding:1cqh;line-height:1.25;gap:1cqw}
+.six img{width:48%;max-height:100%}.six span{flex:1}.six .key:disabled{opacity:.35}
+.duo:has(.rack){grid-template-columns:55fr 45fr}
+.rack{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,minmax(0,1fr));gap:2.5cqh 1cqw}
+.rack.winter{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+#area .rack .key{flex-direction:column;padding:4px;gap:2px;position:relative;font-size:clamp(18px,1.72vw,28px)}
+.rack svg{height:65%;min-height:0;width:90%}.rack span{flex:none}
+.worn:after{content:'✓';position:absolute;color:white;background:var(--green);border-radius:50%;width:1.35em;top:4px;right:4px}
+.mirror{display:grid;grid-template-rows:auto 1fr auto;height:100%;text-align:center;gap:1.3cqh;padding:1.5cqh;border-radius:26px;background:white}
+.mirror .small{min-height:2.5em;display:grid;place-items:center}
+.person{min-height:0;position:relative;border-radius:20px;overflow:hidden;border:3px solid var(--trim);background:#fff}
+.person.target{border:5px dashed var(--blue)}.person>svg{height:100%;width:100%;position:absolute}
+#area .person img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42}
+#area .postcard{height:44cqh;width:32cqw}.row .box{max-width:48cqw}
+#area .closet{height:96%;flex-direction:column;justify-self:center;padding:1.5cqh 2cqw}
+#area .closet img{height:80%;min-height:0}
+.model{height:100%;min-height:0;max-height:78cqh;display:grid;place-items:center}
+.model svg{height:100%;width:100%;min-height:0}
+.stage .model,.row .model{height:53cqh;width:32cqw}
+.stage .duo{height:68cqh}
+.piece{height:39cqh}.piece svg{height:100%}
+.stage>.stage{height:66cqh}.box>.small{max-width:100%}
+
+
+#area .choices.proof{gap:1.7cqh 1cqw}#area .choices.proof .key{min-width:10cqw!important;padding:.2em .55em}
+</style><link rel="stylesheet" href="../lesson-ui.css"></head>
+<body>
+<main id="board">
+  <header>
+    <button class="round" id="back" aria-label="이전 활동"></button>
+    <button id="menu" aria-label="활동 고르기" aria-haspopup="dialog"></button>
+    <div class="options">
+      <button id="reset" class="round" aria-label="이 활동 다시 하기"></button>
+      <button id="audio" class="round" aria-label="소리 끄기" aria-pressed="false"></button>
+    </div>
+  </header>
+  <h1 id="task" tabindex="-1"></h1>
+  <section id="area" aria-labelledby="task"></section>
+  <footer>
+    <button id="replay" aria-label="에이의 안내 다시 듣기"><svg class="guide" aria-hidden="true" viewBox="0 0 639 725"><image width="639" height="725" href="../media/v1-190d9634998175df5b7067fc.webp"/><circle cx="329" cy="446" r="30" fill="#60f3dc" stroke="#205077" stroke-width="8"/><circle cx="320" cy="437" r="8" fill="white"/></svg><span></span></button>
+    <div id="tip" role="status"></div>
+    <div id="meter"></div>
+    <button id="go" class="blue" hidden></button>
+  </footer>
+</main>
+<p id="notice" role="alert" hidden></p>
+<dialog id="popup" aria-labelledby="dialogName"></dialog>
+<div id="rotate">태블릿을 가로로 돌려 주세요.</div>
+<script src="../records.js"></script><script src="../lesson-store.js" data-lesson="6"></script><script>// 원본 실행 전, 연습 창에만 일회용 저장소와 선택한 활동의 시작 위치를 준다.
+;(()=>{
+ const args=new URLSearchParams(location.search)
+ const practice=args.has('practice')||location.pathname.includes('/home/practice/')
+ const n=typeof skyStore==='undefined'?Number(args.get('lesson')):skyStore.n
+ const i=Number(args.get('practice'))||0
+ const ids=['hello','try','ask','cats','draw','finish']
+ const state=n===1?{id:ids[i],states:{}}:
+   n<=5?{pos:i,limit:i,first:{},answers:{}}:
+   n<=9?{at:i,first:{},answers:{}}:
+   n<=13?{i,seen:i,work:{}}:
+   n<=17?{idx:i,states:{}}:
+   n<=21?{at:i,first:{},states:{}}:{index:i,book:{}}
+ if(!practice){window.skyInitial=state;return}
+ state.muted=args.get('silent')==='1'
+ const prefix='sky'+String(n).padStart(2,'0')
+ const store=new Map([[prefix+'-v1',JSON.stringify(state)]])
+ let first=i,furthest=i,current=state
+ const position=d=>n===1?ids.indexOf(d.id):d.pos??d.at??d.i??d.idx??d.index
+ function save(k,value){
+   store.set(k,String(value))
+   if(k!==prefix+'-v1')return
+   current=JSON.parse(value)
+   const at=position(current)
+   if(first>0&&at===0)first=furthest=0 // 차시 처음부터 다시 한 경우
+   furthest=Math.max(furthest,at)
+ }
+ Object.defineProperty(window,'localStorage',{value:{
+   getItem:k=>store.get(k)??null,setItem:save,
+   removeItem:k=>store.delete(k),clear:()=>store.clear()
+ }})
+ window.skyPractice={n,i}
+ window.addEventListener('storage',e=>e.stopImmediatePropagation(),true)
+ if(!i)return
+ // 앞선 작품이 없는 장면으로 역행하지 않는다. 1차시 활동 내부의 이전 단계는 유지한다.
+ document.addEventListener('click',e=>{
+   if(!first||!e.target.closest('#back')||position(current)!==first)return
+   if(n===1){
+     const s=current.states[current.id]||{}
+     if(current.reading||s.n||s.page==='quiz'||s.step||s.compare)return
+   }
+   e.stopImmediatePropagation()
+   e.preventDefault()
+   if(window!==parent)parent.postMessage(prefix+'-practice-list','*')
+ },true)
+ // 차시의 원래 목록에서 이번에 실제 방문한 범위만 이동할 수 있게 한다.
+ document.addEventListener('DOMContentLoaded',()=>{
+   const selectors=n===1?'[data-open]':n<=5?'[data-jump]':n<=9?'.choices [data-act]':
+     n<=13?'[data-a^="at"]':n>=18&&n<=21?'[data-id]':'#jump option'
+   for(const dialog of document.querySelectorAll('dialog')){
+     new MutationObserver(()=>{
+       if(!first||!dialog.open)return
+       for(const el of dialog.querySelectorAll(selectors)){
+         const d=el.dataset
+         const at=n===1?ids.indexOf(d.open):Number(d.jump??d.act??d.a?.slice(2)??d.id??el.value)
+         if(!Number.isInteger(at))continue
+         // 2~13차시는 답을 고쳐 지운 뒤의 잠금도 지킨다.
+         el.disabled=at<first||at>furthest||(n>=2&&n<=13&&el.disabled)
+       }
+     }).observe(dialog,{childList:true,subtree:true,attributeFilter:['open']})
+   }
+ })
+})()
+
+</script><script>'use strict'
+const $ = id => document.getElementById(id)
+
+const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))
+const paths = {
+  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+  record:'M8 5H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3 M8 3h8v4H8z M8 14l3 3 5-6',
+  right:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',close:'M6 6l12 12M6 18 18 6',
+  sound:'M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6M19 5q7 7 0 14',
+  star:'M12 2l3.3 6.4 7 1-5.1 5 1.2 7L12 18l-6.4 3.4 1.2-7-5.1-5 7-1Z',
+  check:'M4 12l5 5L20 6', play:'M7 4l12 8-12 8z', home:'M2 11l10-9 10 9M5 9v12h14V9M10 21v-7h4v7',
+  print:'M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11h1',
+  reset:'M4 4v6h6M4 10a8.3 8.3 0 1 1 .5 6'
+}
+function icon(k) {
+  return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`
+}
+paths.mute='M3 9h4l5-4v14l-5-4H3z M16 9l6 6m0-6-6 6'
+paths.grid='M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'
+paths.undo='M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3'
+
+const registry=new Map()
+function register(id,activity){registry.set(id,activity)}
+
+;const {key,title,voices,texts,pics}={"key":"sky06-v1","title":"06차시 오늘 뭐 입지? · 연습판","voices":{"tryCorrect":"../media/v1-f65a5eecc4573f95e2769552.mp3","retry":"../media/v1-00739f11fff74017ab881cd4.mp3","h15":"../media/v1-d6ff89e284e2b54356ffd6c5.mp3","tryNext":"../media/v1-8eacb1b953a2acb09d1ba9b4.mp3","pieceRetry":"../media/v1-134c3b2831b1ebe0e32f3119.mp3","finishNow":"../media/v1-183a5db2ab76a85173627901.mp3","catPlace":"../media/v1-bfc5de486be8ecb5c98d8296.mp3","say001":"../media/v1-be4cc6005714d84caf32790d.mp3","say002":"../media/v1-459cfb201b3b235d91f5e442.mp3","say003":"../media/v1-0acc7253ad811ea899e4f389.mp3","say004":"../media/v1-2c09ec44409b3eff0dd16b60.mp3","say005":"../media/v1-f9ec4e7058491391bf91a2cf.mp3","say006":"../media/v1-7b75ff98e486230b4d18fad8.mp3","say007":"../media/v1-8fd9549b4bebfc34a4ece14e.mp3","say008":"../media/v1-e78822622b7a2325f4caa6c7.mp3","say009":"../media/v1-fc60366bc4df6311855e92d9.mp3","say010":"../media/v1-d16c9e3c764ceaa223cf485f.mp3","say011":"../media/v1-b468d1317157bdc1d770fcf3.mp3","say012":"../media/v1-7c51b1ba74dd688d970945b8.mp3","say013":"../media/v1-c233e80654fb78eaaf1b8d68.mp3","say014":"../media/v1-58057d4d5ad5455bd92ae3d1.mp3","say015":"../media/v1-7fbfa4610831ed7d1d6de673.mp3","say016":"../media/v1-116eff82d440d58801156d02.mp3","say017":"../media/v1-17fcd6cb7b4d49c853ce07a3.mp3","say018":"../media/v1-19da0096c1f4af9058f286d6.mp3","say019":"../media/v1-6a1500483dfeccee5a8e7509.mp3","say020":"../media/v1-277a4fce9a2d50df2fdb8636.mp3","say021":"../media/v1-70395d213029ed773b9cc916.mp3","say022":"../media/v1-817995f2aebbf6a8a8caf662.mp3","say023":"../media/v1-886e5e7beb6cf9aa1ba42abf.mp3","say024":"../media/v1-fbad917d401f91527051116c.mp3","say025":"../media/v1-0fdfc3c522a2d7d1431dd008.mp3","say026":"../media/v1-54c855776a4557fee1e540f1.mp3","say027":"../media/v1-1915167d22a47c5e0cec0d7f.mp3","say028":"../media/v1-9a1e21024758973ccdaa5b5b.mp3","say029":"../media/v1-5d378d920d8e0410c11715cb.mp3","say030":"../media/v1-0b9f0ffb7820f719b053279e.mp3","say031":"../media/v1-ee705ed7435a7e3339e3abad.mp3","say032":"../media/v1-9ff17bcb6bb387f32eeb97da.mp3","say033":"../media/v1-c5dec8197049716529f4a13c.mp3","say034":"../media/v1-c5426e98de6837742a111931.mp3","say035":"../media/v1-280a0a93cdd33c4f78eb6b34.mp3","say036":"../media/v1-85d508b7dc6facf8c7f449c9.mp3","say037":"../media/v1-cb50408f58fe8531840c7822.mp3","say038":"../media/v1-25ce32034fa2485fdfe6eda7.mp3","say039":"../media/v1-95ad073d237a6d02afa002be.mp3","say040":"../media/v1-977ace063e723701b97b1d56.mp3","say041":"../media/v1-a3c84ae2b27b3ba9990f572d.mp3","say042":"../media/v1-5525b76ffb00f0e27a2c2aa2.mp3","say043":"../media/v1-d9d3644798fbb612b9132d59.mp3","say044":"../media/v1-879ca0839393ea341d9e50c2.mp3","say045":"../media/v1-0fa83a6bfa392ddab406dc25.mp3","say046":"../media/v1-fc44dbbebbd4c9df5e1fb87d.mp3","say048":"../media/v1-472d6dd792d14f586262196c.mp3","say052":"../media/v1-d80d827382544287342813b9.mp3","say053":"../media/v1-b6244a19ce88e93285837d56.mp3","say054":"../media/v1-6dc6cdeb61a3b546f89f245f.mp3","say055":"../media/v1-857a424ad512f5d6ecbdb28b.mp3","say056":"../media/v1-0238771bf6362070241ef542.mp3","say057":"../media/v1-852c49d4b9434a741305248f.mp3","say058":"../media/v1-bb158cad1e5cae6b8e39cb75.mp3","say059":"../media/v1-a099791e1d5e82492abe051c.mp3","say060":"../media/v1-77076aec23e02ccfe848b50c.mp3","say061":"../media/v1-cc813815f9708be85d8f5a23.mp3","say062":"../media/v1-0f2213b32aa1380b8b404147.mp3","say063":"../media/v1-b09d04f794db30875d8d0403.mp3","say064":"../media/v1-2220fd6e6132ccb5fc5e945a.mp3","say065":"../media/v1-7c045f50dc978b655d4e047c.mp3","say066":"../media/v1-6849929ddd310eba615eb5d5.mp3","say068":"../media/v1-b89f710c7daa80a2d607df4f.mp3","say069":"../media/v1-0fd9b067e8509dbb448c08c4.mp3","say070":"../media/v1-e9a19260939ad26c95670480.mp3","say071":"../media/v1-d66516c60f7d3c6c3fdfcde5.mp3","say072":"../media/v1-043e1c66ac363d675d5d6e8f.mp3","say073":"../media/v1-286e2a61978d7e5493292704.mp3","say074":"../media/v1-1028e7bdef0a40b9d9eb27d8.mp3","say075":"../media/v1-f577cff31fff7547241ed988.mp3","say076":"../media/v1-5b8fb557f4a1bf08ec621c88.mp3","say077":"../media/v1-41fbd13131666c7fe0f45596.mp3","say078":"../media/v1-bc15d8a4df8cf36ab81b5c7d.mp3","say079":"../media/v1-32eb4933fa07acf504b07555.mp3","say080":"../media/v1-cdda02bd9e1f93f0db53273c.mp3","say081":"../media/v1-ed11ad7f8916760f76baf011.mp3","say082":"../media/v1-3be4d3e59aa7f72bf56e63d5.mp3","say083":"../media/v1-c2d9a4e02b2210913bbdeabd.mp3","say084":"../media/v1-a41e695cb8fa09de0c7743bb.mp3","say085":"../media/v1-5d78ca27a1f57be24232330d.mp3","say086":"../media/v1-abb1a25cb37dfb9efb90141e.mp3"},"texts":{"tryCorrect":"맞았어요!","retry":"다시 생각해 보고 내 답을 골라요.","h15":"맞으면 동그라미, 아니면 가위표를 골라요.","tryNext":"이제 문제를 풀어 볼까요?","pieceRetry":"조금 더 가까이 옮겨 볼까요?","finishNow":"인공지능 친구와 만났어요! 내가 가장 잘 기억하는 장면을 이야기해 봐요.","catPlace":"이번에는 다른 곳을 골라 봐요.","say001":"어떤 날, 어디에 갈까요?","say002":"어떤 옷을 추천할까요?","say003":"옷을 끌어 입혀요. 옷과 사람을 차례로 눌러도 돼요.","say004":"무엇을 입으면 비에 덜 젖을까요?","say005":"모래밭에서 얼굴에 그늘을 만들려면요?","say006":"공원에서 달리기 편한 신발은 무엇일까요?","say007":"눈사람을 만들 때 손을 감싸는 것은요?","say008":"산길에서 발을 감싸는 신발은요?","say009":"운동장에 찬 바람이 불면 무엇을 걸칠까요?","say010":"해나의 옷장을 열어 봐요.","say011":"눈이 펑펑 오네! 놀이공원에 갈 때 뭘 입지?","say012":"따뜻한 패딩과 부츠는 어때?","say013":"좋아! 내가 좋아하는 빨간 모자도 쓸래.","say014":"추천이 마음에 안 들 때는 어떻게 할까요?","say015":"겨울에 밖에서 입기 좋을까요?","say016":"요정에게 겨울옷을 입혀요.","say017":"두 가지를 입혀요. 같은 옷을 또 입히면 벗어요.","say018":"가장 마음에 드는 옷을 골라요.","say019":"내 요정을 소개해요. 바꾸려면 뒤로 가요.","say020":"이 옷을 추천한 까닭을 말해 봐요.","say021":"이번에는 다른 곳으로 떠나요.","say022":"이번에는 내가 입을 옷을 골라요.","say023":"내가 고른 까닭을 말해 봐요.","say024":"해나는 왜 비옷을 골랐을까요?","say025":"두 손으로 놀고 싶어서 비옷을 입었어.","say026":"인공지능은 날씨와 갈 곳을 살펴 옷을 추천해요. 마지막은 내가 골라요.","say027":"햇빛이 강한 날, 얼굴을 가려 줄 모자는요?","say028":"날씨와 갈 곳을 알려 주면 옷을 추천받을 수 있어요.","say029":"내가 골라도 괜찮을까요?","say030":"비 오는 날, 노란 비옷을 추천받았어요.","say031":"나는 무지개 우산이 더 좋아서 우산을 들었어요.","say032":"만남 딱지를 붙여요.","say033":"빗물이 스며들지 않는 옷을 찾아요.","say034":"비옷을 입으면 비가 와도 옷이 덜 젖어요.","say035":"넓은 챙을 찾아요.","say036":"넓은 챙이 뜨거운 햇빛을 가려 줘요.","say037":"발에 꼭 맞고 가벼운 신발을 찾아요.","say038":"운동화를 신으면 발이 편하게 달릴 수 있어요.","say039":"눈을 만지는 곳을 생각해요.","say040":"장갑이 손가락까지 감싸 줘요.","say041":"발가락이 어디에 숨을까요?","say042":"운동화는 발가락까지 감싸 줘요.","say043":"팔까지 덮는 옷을 찾아요.","say044":"바람막이가 팔과 몸에 부는 바람을 막아 줘요.","say045":"그림을 하나 골라요.","say046":"옷을 입혀 봐요.","say048":"먼저 옷을 골라요.","say052":"해나는 무엇을 더 골랐나요?","say053":"옷장 속 인공지능 아이를 만나 봐요.","say054":"패딩은 두툼해서 몸을 따뜻하게 해요.","say055":"반팔은 팔이 드러나 추워요.","say056":"털모자는 귀를 따뜻하게 덮어요.","say057":"샌들은 발가락이 나와 추워요.","say058":"장갑은 손을 감싸 줘요.","say059":"반바지는 다리가 드러나 추워요.","say060":"두께와 소매 길이를 살펴요.","say061":"팔이 얼마나 보일까요?","say062":"귀까지 덮을 수 있을까요?","say063":"발가락을 살펴요.","say064":"손을 넣을 수 있나요?","say065":"무릎 아래가 덮일까요?","say066":"요정에게 입힌 옷을 살펴요.","say068":"날씨와 장소를 떠올려요. 내 생각과 예시를 비교해요.","say069":"추천과 달라도 괜찮아요. 바꾸고 싶으면 뒤로 가요.","say070":"어느 쪽에 넓은 챙이 있나요?","say071":"넓은 챙 아래로 그늘이 생겨요.","say072":"예시에서 무엇을 보고 골라 주었나요?","say073":"그날의 날씨와 장소에 어울리는 옷을 알려 줘요.","say074":"두 손으로 놀고 싶던 해나를 떠올려요.","say075":"다른 옷이나 우산을 골라도 괜찮아요.","say076":"내가 고른 옷을 보며 까닭을 이야기해 봐요.","say077":"옷을 골랐어요. 이제 사람을 눌러요.","say078":"옷을 골랐어요. 이제 요정을 눌러요.","say079":"같은 옷을 다시 입히면 벗어요.","say080":"무엇을 추천했는지 살펴보고 내가 입을 옷을 골라요.","say081":"비 오는 날에는 놀이공원에 비옷과 장화를 추천해요.","say082":"더운 바닷가에는 반팔과 반바지, 밀짚모자를 추천해요.","say083":"따뜻한 공원에는 반팔과 운동화를 추천해요.","say084":"눈 오는 놀이터에는 패딩과 털모자, 장갑을 추천해요.","say085":"선선한 산에는 바람막이와 운동화를 추천해요.","say086":"바람 불고 쌀쌀한 운동장에는 바람막이와 운동화를 추천해요."},"pics":{"closet":"../media/v1-5846db9be0f0e20d7485cf05.webp","place0":"../media/v1-7220c25c081b7f55ce5b0cd1.webp","place1":"../media/v1-2136220a7765c5f4c73249d9.webp","place2":"../media/v1-ed4b1fb268f509cfa94f3488.webp","place3":"../media/v1-00b9585e9f21b19abf5c7203.webp","place4":"../media/v1-17acc11b69866fc1c7021648.webp","place5":"../media/v1-dcdeaa0495241df2a6b4934f.webp"}};
+// 인물과 옷은 같은 좌표를 쓴다. 옷장에 넣을 때만 옷의 크기에 맞게 보이는 범위를 바꾼다.
+function garment(i, layer = false) {
+  const pair = shape => shape + '<g transform="translate(240 0) scale(-1 1)">' + shape + '</g>'
+  const seam = (path, color, width = 3) => `<path d="${path}" fill="none" stroke="${color}" stroke-width="${width}"/>`
+  const star = '<path fill="#fff7b1" d="m120 159 4 9 10 1-8 7 2 10-8-5-9 5 2-10-7-7 10-1z"/>'
+  const jacket = 'M106 139Q87 139 80 153L61 190L82 198L88 185L86 214Q120 222 154 214L152 185L158 198L179 190L160 153Q153 139 134 139Q120 156 106 139Z'
+  const cuffs = pair('<path d="m61 187 22 8-4 8-22-8z"/>')
+  const art = [
+    ['51 121 138 105', () => `
+      <path fill="#315795" stroke="#273f70" d="${jacket}"/>
+      <g fill="#243966">${cuffs}<path d="M85 209q35 7 70 0v9q-35 6-70 0z"/></g>
+      ${pair(seam('M87 164 82 189 M73 168l14 6 M66 181l15 6 M88 163q14 4 29 3 M87 179q14 4 30 3 M87 195q14 4 30 3 M87 208q14 4 30 3','#243966'))}
+      ${pair(seam('M84 153q5-9 15-8 M97 196l9-7','#77a2d6',4))}
+      <path fill="#4871b6" stroke="#253e70" d="M92 144Q84 120 108 129Q120 136 132 129Q156 120 148 144Q121 162 92 144"/>
+      ${seam('M120 152v65','#bed7ed',2)}<rect x="117" y="152" width="6" height="10" rx="2" fill="#ffcf52"/> `],
+    ['58 130 124 88', () => `
+      <path fill="#ff7351" stroke="#c94436" d="M105 138Q120 157 135 138Q159 139 173 165L152 177L151 211H89L88 177L67 165Q81 139 105 138Z"/>
+      <path fill="#ffc653" d="M89 190h62v21H89z"/>
+      ${seam('M104 140Q120 161 136 140M89 195h62M89 204h62M72 161l15 9M168 161l-15 9','#fff7b1',4)}${star}`],
+    ['53 1 134 121', () => `
+      <circle cx="120" cy="20" r="15" fill="#fff9df" stroke="#dda775"/>
+      <path fill="#ec434a" stroke="#a72948" d="M67 71Q69 27 120 27Q171 27 173 71L179 102Q175 116 164 108L158 74H82L76 108Q65 116 61 102Z"/>
+      ${seam('M84 56q4-15 18-23M156 56q-4-15-18-23M110 54l3-19M130 54l-3-19','#ff8280',4)}
+      <path fill="#fff8e7" stroke="#d64c44" d="M64 63Q120 47 176 63L175 83Q120 68 65 83Z"/>
+      <path fill="#f45452" d="m137 67 8-8 8 8-8 7zM89 67l8-8 8 7-8 7zM112 65l8-8 8 8-8 7z"/> `],
+    ['59 251 122 48', () => pair(`
+      <path fill="#305845" stroke="#2c554a" d="M70 283Q70 274 90 271L115 266V287H77Q70 287 70 283Z"/>
+      <path fill="#ffc2a0" d="M72 277Q72 273 95 267V257H113V281H75Z"/>
+      <path fill="#85b553" stroke="#476c43" d="M87 262H115V273H87ZM78 269Q90 268 91 282H80Z"/>
+      <rect x="95" y="262" width="11" height="10" rx="2" stroke="#ffe28c" fill="none"/>`)],
+    [layer ? '37 179 166 52' : '72 179 96 52', () => pair(`
+      <g transform="translate(${layer ? 0 : 32} 0)">
+      <path fill="#e94875" stroke="#b32559" d="M61 192Q45 201 50 213Q56 226 69 218L82 214Q90 210 84 204L78 203L78 197Z"/>
+      <path fill="#ff98a7" stroke="#bc315d" d="M60 186L83 195L79 204L55 195Z"/>
+      <path fill="#fff4cb" d="M57 208q-1-6 6-3 6-5 7 1l-6 8z"/></g>`)],
+    ['78 192 84 60', () => `
+      <path fill="#3997c3" stroke="#236490" d="M88 196H152L157 241H125L120 221L115 241H83Z"/>
+      ${pair(seam('M89 203h31M88 219q12-2 13-12M85 236h28','#86d8ef',4))}
+      <circle cx="120" cy="201" r="3" fill="#ffdb6b"/>`],
+    ['51 117 138 114', () => `
+      <path fill="#ed982c" stroke="#cc7522" d="M93 123H147Q168 143 148 156H92Q72 143 93 123Z"/>
+      <path fill="#ffcc35" stroke="#cf8018" d="${jacket.replace('86 214Q120 222 154 214','77 221Q120 229 163 221')}"/>
+      <g fill="#ec9124">${cuffs}</g>
+      ${seam('M120 149v74','#e58d18',3)}
+      ${pair('<path fill="#f4a420" d="M88 191H110V202Q99 216 88 203Z"/><path d="M86 191H111" stroke="#fff6bd" stroke-width="4"/>')}
+      ${[162,179,196,213].map(y => `<circle cx="120" cy="${y}" r="3.4" fill="#fffbed"/>`).join('')}
+      <path fill="#fff2aa" d="M91 139L108 135L120 148L105 162ZM149 139L132 135L120 148L135 162Z"/> `],
+    ['60 230 120 66', () => pair(`
+      <path fill="#ffbc29" stroke="#ce7213" d="M86 239H116V286H71Q63 270 86 267Z"/>
+      <path fill="#fa8529" d="M83 236h35v10H83ZM69 280H116V288H69Z"/>
+      ${seam('M92 251v16l-9 3','#fff6ab',4)}
+      <circle cx="106" cy="258" r="4" fill="#fff6ab"/>`)],
+    ['14 -66 258 302', () => `
+      ${seam('M139-58L176 207q2 25 20 12l2-8','#374769',6)}
+      ${seam('M175 197l2 15q4 19 19 7l2-8','#e34b6d',9)}
+      <g transform="rotate(-8 139 -43)" stroke="none">
+        <path fill="#f04c64" d="M139-46Q51-45 20 22Q41 8 62 22Z"/>
+        <path fill="#ff9336" d="M139-46Q89-44 62 22Q82 9 101 22Z"/>
+        <path fill="#ffdc38" d="M139-46Q114-38 101 22Q120 10 139 22Z"/>
+        <path fill="#33c699" d="M139-46V22Q159 10 177 22Q164-38 139-46"/>
+        <path fill="#3899ed" d="M139-46Q165-38 177 22Q197 9 216 22Q189-44 139-46"/>
+        <path fill="#945bd0" d="M139-46Q189-44 216 22Q237 8 258 22Q227-45 139-46"/>
+        ${seam('M23 22Q53-46 139-46T255 22','#834b79',2)}
+        ${seam('M51-7q12-13 35-22','#ffb1ae',6)}
+      </g>`],
+    ['36 12 168 87', () => `
+      <ellipse cx="120" cy="74" rx="78" ry="17" fill="#e2a33b" stroke="#a76824"/>
+      <path fill="#ffdc81" stroke="#b6782b" d="M76 71Q78 19 120 19Q162 19 164 71Z"/>
+      ${seam('M85 47Q120 38 155 47M92 36Q120 30 148 36','#e7ae4f',3)}
+      ${seam('M82 62Q120 56 158 62','#15a9a1',12)}
+      <path fill="#ffd66e" stroke="#c7852b" d="M42 73Q120 54 198 73L193 80Q120 69 47 80Z"/>
+      <path fill="#ef664d" d="M147 60q-15-20-15 1t15 0q19 19 17-1t-17 0"/>
+      <circle fill="#ffdc77" cx="147" cy="60" r="5"/>`],
+    ['51 122 138 105', () => `
+      <path fill="#15ac9f" stroke="#126d75" d="${jacket}"/>
+      <path fill="#215689" d="M83 146L120 168L157 146L164 159L120 184L76 159Z"/>
+      ${seam('M80 154L120 178L160 154','#e6fff3',5)}
+      <path fill="#197e88" d="M95 138L102 126L120 146L138 126L145 138L120 157ZM85 209q35 7 70 0v9q-35 6-70 0z"/>
+      <g fill="#215689">${cuffs}</g>
+      ${seam('M120 150v66M94 202l12-11M146 202l-12-11','#dcfff5',3)}`],
+    ['57 248 126 51', () => pair(`
+      <path fill="#6773d9" stroke="#3d4883" d="M69 283Q66 274 82 270L94 256L115 260V284Z"/>
+      <path fill="#faf9e8" stroke="#364888" d="M68 280H116V288H68Z"/>
+      ${seam('M84 268l11 3M89 263l11 3','#fff',3)}
+      <path fill="#ffe367" d="M104 270l9-6v10h-9z"/>`)]
+  ][i]
+  if (!art) return ''
+  const image = `<g stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${art[1]()}</g>`
+  return layer ? image : `<svg viewBox="${art[0]}" aria-hidden="true">${image}</svg>`
+}
+
+function doll(items = [], elf = false) {
+  const pair = shape => shape + '<g transform="translate(240 0) scale(-1 1)">' + shape + '</g>'
+  const wear = (...ids) => ids.filter(i => items.includes(i)).map(i => garment(i, true)).join('')
+  const hair = elf ? '#ac4a25' : '#492c32'
+  const face = '#ffcfab'
+  const short = items.includes(5)
+  return `<svg viewBox="${items.includes(8) ? '0 -66 276 370' : '10 0 220 304'}" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="120" cy="288" rx="70" ry="8" fill="#2a6c83" opacity=".14"/>
+    <g fill="${face}">
+      ${pair('<path d="M90 204h24l-2 78H78Q70 270 93 267Z"/><path d="M91 146Q75 151 60 201L76 208L99 167Z"/>')}
+      <rect x="107" y="114" width="26" height="47" rx="11"/>
+    </g>
+    ${short ? '' : '<path fill="#465992" d="M88 196H152L154 261H126L120 220L114 261H86Z"/><path d="M87 258h27M126 258h27" stroke="#7284b0" stroke-width="8"/>'}
+    ${wear(5,3,7,11)}
+    <path fill="${elf ? '#46be85' : '#d9eaf3'}" stroke="${elf ? '#148664' : '#8eb7cb'}" stroke-width="2" d="M105 139Q120 158 135 139Q155 142 166 162L150 170V206H90V170L74 162Q85 142 105 139Z"/>
+    ${elf ? '<path fill="#fff4cc" d="M92 143L104 138L120 149L136 138L148 143L140 159L120 150L100 159Z"/><path fill="#995344" d="M90 187h60v11H90z"/><rect x="111" y="184" width="18" height="16" rx="3" fill="#ffcf54"/>' : '<path d="M90 175h60M90 191h60" stroke="#a2c8de" stroke-width="7"/>'}
+    ${wear(0,1,6,10,8)}
+    ${pair(`<path fill="${face}" d="M62 195Q47 206 55 215Q64 224 73 211Q86 207 77 201Z"/>`)}
+    ${wear(4)}
+    <path fill="${hair}" d="M68 111Q49 44 105 35Q163 24 177 75Q181 98 167 116Z"/>
+    ${pair(elf ? '<path fill="#ffbe99" d="M80 99Q50 101 41 80Q45 118 82 119Z"/><circle cx="60" cy="113" r="6" fill="#ffcc3d"/>' : '<circle fill="#ffb88f" cx="72" cy="103" r="11"/>')}
+    <rect x="72" y="53" width="96" height="88" rx="43" fill="${face}"/>
+    <path fill="${hair}" d="M69 101L66 71Q86 17 150 43Q181 57 169 103Q157 85 155 70L152 82Q128 79 114 64L118 77Q99 74 92 66Q81 73 69 101Z"/>
+    <path d="M89 53Q100 44 116 45M126 46L134 48" fill="none" stroke="${elf ? '#de7841' : '#78504d'}" stroke-width="5"/>
+    ${pair(`<path d="M88 90Q95 84 103 88" fill="none" stroke="${hair}" stroke-width="3"/>
+      <ellipse cx="96" cy="102" rx="6.3" ry="8" fill="#342432"/>
+      <circle cx="94" cy="99" r="2.7" fill="white"/>
+      <ellipse cx="88" cy="115" rx="9" ry="5" fill="#ff9487"/>`)}
+    <path fill="#ae4948" d="M109 116Q120 120 131 116Q128 128 120 128Q112 128 109 116"/>
+    <path fill="#ff8581" d="M113 125Q120 120 127 125Q120 132 113 125"/>
+    ${wear(2,9)}
+  </svg>`
+}
+
+;
+const area=$('area'), pop=$('popup'), player=new Audio()
+const fresh=()=>({at:0,first:{},answers:{},muted:false})
+let s=fresh(),active,feedback,drag,ghost,token=0,lastGo=-1000
+let savedRaw=null
+const validState=x=>Number.isInteger(x?.at)&&x.first&&x.answers
+try{
+  savedRaw=skyStore.getItem(key)
+  const prior=JSON.parse(savedRaw)
+  if(validState(prior))s=prior
+}catch{}
+// The last successfully observed v1 value is this tab's base. A sound-only
+// change can merge. Never replay an answer or reset over another tab's work.
+function save(soundOnly){
+  try{
+    const raw=skyStore.getItem(key)
+    if(raw!==savedRaw){
+      const latest=raw===null?fresh():JSON.parse(raw)
+      if(!validState(latest))throw Error('기록 읽기')
+      const prior=JSON.parse(savedRaw)||fresh()
+      const changed=JSON.stringify({...prior,muted:false})!==JSON.stringify({...latest,muted:false})
+      if(changed){
+        const muted=s.muted
+        s=latest;savedRaw=raw;feedback=null
+        if(soundOnly)s.muted=muted
+        paint(soundOnly&&!s.muted,soundOnly?'sound':'read')
+        if(!soundOnly){
+          $('notice').hidden=false
+          $('notice').textContent='다른 창에서 이어 한 곳이에요.'
+        }
+        return false
+      }
+      if(!soundOnly)s.muted=latest.muted
+    }
+    const data=JSON.stringify(s)
+    if(data!==raw)skyStore.setItem(key,data)
+    savedRaw=data
+    $('notice').hidden=true
+  }catch{
+    $('notice').hidden=false
+    $('notice').textContent='저장이 안 돼요. 이 창에서 계속해요.'
+  }
+  return true
+}
+function stop(){
+  token++;player.pause();player.onerror=null;$('replay').classList.remove('talking')
+}
+function play(id){
+  stop()
+  if(!id||s.muted)return
+  const n=token
+  const fail=()=>{if(token===n){stop();$('tip').textContent='소리가 안 나요. 글을 보거나 에이를 다시 눌러요.'}}
+  const queue=[id].flat()
+  function next(){
+    if(token!==n)return
+    if(!queue.length)return stop()
+    player.onerror=fail;player.onended=next
+    player.src=voices[queue.shift()];$('replay').classList.add('talking')
+    player.play().catch(fail)
+  }
+  next()
+}
+const btn=(id,label,sel=false,extra='',cls='')=>'<button class="key '+cls+'" data-act="'+id+'" aria-pressed="'+sel+'" '+extra+'>'+label+'</button>'
+const row=(...items)=>'<div class="row">'+items.join('')+'</div>'
+const box=(...items)=>'<div class="box">'+items.map(x=>'<div>'+x+'</div>').join('')+'</div>'
+const duo=(a,b)=>'<div class="duo">'+a+b+'</div>'
+const stage=(...items)=>'<div class="stage">'+items.join('')+'</div>'
+const picture=(id,alt='',cls='')=>'<img class="'+cls+'" src="'+pics[id]+'" alt="'+alt+'">'
+const options=(labels,sel)=>'<div class="choices">'+labels.map((x,i)=>btn(i,x,i===sel)).join('')+'</div>'
+const page=(task,html,tip,ready,act,voice,kind='')=>({task,html,tip,ready,act,voice,kind})
+const ox=['○ 맞아요','× 아니에요']
+function quiz(id,task,view,labels,right,hint,why){
+  const val=s.answers[id],done=val===right,wrong=val!=null&&!done
+  const buttons=labels.map((x,i)=>btn(i,x,i===val,done?'disabled':'',i===val?done?'yes':'no':'')).join('')
+  return page(task,stage(view,'<div class="choices">'+buttons+'</div>'),
+    done?why:wrong?hint:labels===ox?texts.h15:'생각한 답을 눌러요.',done,
+    a=>{const j=Number(a);s.first[id]??=j;s.answers[id]=j},done?'tryCorrect':wrong?'retry':labels===ox?'h15':'tryNext',done?'correct':wrong?'retry':'')
+}
+function seal(html,tip){
+  return page(s.seal?'만남 딱지를 붙였어요!':'만남 딱지를 붙여요.',duo(html,btn('seal',icon('star')+(s.seal?'내 딱지':'딱지 붙이기'),!!s.seal,'','medal')),s.seal?tip:'별을 눌러요.',false,()=>{s.seal=true},s.seal?'finishNow':null,s.seal?'correct':'')
+}
+function paint(hear=false,mode){
+  cancelDrag()
+  stop()
+  if(!pages[s.at])s.at=0
+  const [group,render]=pages[s.at],names=[...new Set(pages.map(p=>p[0]))],index=names.indexOf(group)
+  const beforeMute=s.muted
+  active=render()
+  if(mode!=='read'&&!save(mode==='sound'))return
+  if(beforeMute!==s.muted)active=render()
+  const {task,html,ready,tip,voice,kind}=active
+  $('menu').innerHTML=icon('grid')+group+'<span class="progress">'+names.map((_,i)=>'<i class="'+(i===index?'on':i<index?'past':'')+'">'+(i<index?icon('check'):'')+'</i>').join('')+'</span>'
+  $('menu').ariaLabel=group+' · 차례 보기'
+  $('back').disabled=s.at===0
+  $('task').textContent=task;$('task').classList.remove('cue');area.innerHTML=html
+  $('go').hidden=!ready||s.at===pages.length-1
+  $('go').innerHTML=(typeof ready==='string'?ready:'다음')+icon('right')
+  $('meter').textContent=(s.at+1)+' / '+pages.length
+  $('tip').textContent=feedback?.text||tip;$('tip').className=feedback?.kind||kind
+  const fallback=feedback?.voice||voice
+  const queue=narration(task,feedback?.text||tip,fallback)
+  const id=queue.length&&queue.every(x=>voices[x])?queue:fallback
+  $('audio').ariaLabel=s.muted?'소리 켜기':'소리 끄기'
+  $('audio').setAttribute('aria-pressed',String(s.muted));$('audio').innerHTML=icon(s.muted?'mute':'sound')
+  $('replay').querySelector('span').innerHTML=icon(s.muted?'mute':id?'sound':'book')
+  $('replay').ariaLabel=id&&!s.muted?'에이의 말 다시 듣기':'할 일 다시 보기'
+  $('replay').onclick=()=>{if(id&&!s.muted){$('tip').textContent=feedback?.text||tip;play(id)}
+    else{$('task').classList.add('cue');$('tip').textContent=feedback?.text || (kind==='retry'||voice==='retry'?tip:task)}}
+  if(active.mount)active.mount()
+
+  if(hear)play(id)
+}
+function say(text,kind='',voice){feedback={text,kind,voice}}
+function change(n){
+  cancelDrag();feedback=null;s.at=n;paint(true);$('task').focus()
+}
+function action(a,drop){
+  feedback=null;active.act?.(a,drop);paint(true)
+}
+function cancelDrag(){
+  ghost?.remove();ghost=null;drag=null;area.querySelectorAll('.hovered').forEach(x=>x.classList.remove('hovered'))
+}
+// Chrome may omit the click after a quick touch drag. Handle just the
+// following stationary touch on release, and ignore its matching native click.
+let afterDrop=false, nextTap, handledPointer
+document.addEventListener('pointerdown',e=>{
+  handledPointer=null
+  const el=e.target.closest('button')
+  nextTap=afterDrop&&e.pointerType==='touch'&&el&&!el.disabled?
+    {el,id:e.pointerId,x:e.clientX,y:e.clientY}:null
+  afterDrop=false
+},true)
+document.addEventListener('pointerup',e=>{
+  const tap=nextTap
+  nextTap=null
+  if(!tap||tap.id!==e.pointerId||ghost||!tap.el.isConnected||
+     Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>9||
+     !tap.el.contains(document.elementFromPoint(e.clientX,e.clientY)))return
+  handledPointer=e.pointerId
+  tap.el.click()
+},true)
+document.addEventListener('click',e=>{
+  if(e.isTrusted&&handledPointer!=null&&e.pointerId===handledPointer){
+    e.stopImmediatePropagation();e.preventDefault();handledPointer=null
+  }
+},true)
+area.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('[data-drag]')
+  if(!b||!e.isPrimary||e.button!==0)return
+  drag={b,x:e.clientX,y:e.clientY,id:e.pointerId}
+  b.setPointerCapture(e.pointerId)
+})
+area.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  if(!ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9)return
+  if(!ghost){ghost=document.createElement('div');ghost.className='float';ghost.innerHTML=drag.b.innerHTML;document.body.append(ghost)}
+  ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'
+  const drop=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]')
+  area.querySelectorAll('[data-drop]').forEach(b=>b.classList.toggle('hovered',b===drop))
+})
+area.addEventListener('pointercancel',cancelDrag)
+area.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId)cancelDrag()})
+area.addEventListener('pointerup',e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  const b=drag.b,moved=!!ghost
+  cancelDrag()
+  if(!moved)return
+  handledPointer=e.pointerId;afterDrop=true
+  const drop=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]')
+  if(drop)action(b.dataset.act,drop.dataset.drop)
+  else{say(texts.pieceRetry,'retry','pieceRetry');paint(true)}
+})
+area.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]')
+  if(b&&!b.disabled)action(b.dataset.act)
+})
+$('back').innerHTML=icon('back');$('back').onclick=()=>{if(s.at)change(s.at-1)}
+$('go').onclick=()=>{
+  const now=performance.now()
+  if(now-lastGo<180||!active.ready||s.at>=pages.length-1)return
+  lastGo=now;change(s.at+1)
+}
+$('audio').onclick=()=>{s.muted=!s.muted;paint(!s.muted,'sound')}
+function dialog(label,content){
+  stop();pop.innerHTML='<h2 id="dialogName">'+label+'</h2>'+content;pop.showModal()
+}
+$('reset').ariaLabel='이 수업 처음부터 하기';$('reset').innerHTML=icon('reset')
+$('reset').onclick=()=>dialog('이 수업의 답과 작품을 모두 지울까요?',row(btn('stay','취소'),btn('clear','지우기')))
+$('menu').onclick=()=>dialog(title,'<div class="choices">'+[...new Set(pages.map(p=>p[0]))].map(x=>{
+  const i=pages.findIndex(p=>p[0]===x)
+  return btn(i,x,pages[s.at][0]===x,i>s.at?'disabled':'')
+}).join('')+btn('stay','닫기')+'</div><details class="credits"><summary>제작 정보</summary>교재는 에이랑 아이랑 초급, 글꼴은 강원교육모두체입니다.<br>이 콘텐츠의 음성은 인공지능 가상 연기자 서비스 타입캐스트의 서연으로 제작했습니다.<br>https://typecast.ai</details>')
+pop.onclick=e=>{
+  const a=e.target.closest('button')?.dataset.act
+  if(a==null){if(e.target===pop)pop.close();return}
+  pop.close()
+  if(a==='clear'){s={...fresh(),muted:s.muted};change(0)}
+  else if(a!=='stay')change(+a)
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelDrag();stop()}})
+
+
+;
+const names=['패딩','반팔','털모자','샌들','장갑','반바지','비옷','장화','무지개 우산','밀짚모자','바람막이','운동화']
+const part=[0,0,1,2,3,4,0,2,5,1,0,2]
+const cases=[
+ ['비 오는 날','놀이공원',[6,7],'무엇을 입으면 비에 덜 젖을까요?',['비옷','반팔'],0,'빗물이 스며들지 않는 옷을 찾아요.','비옷을 입으면 비가 와도 옷이 덜 젖어요.'],
+ ['더운 날','바닷가',[1,5,9],'모래밭에서 얼굴에 그늘을 만들려면요?',['털모자','밀짚모자'],1,'넓은 챙을 찾아요.','넓은 챙이 뜨거운 햇빛을 가려 줘요.'],
+ ['따뜻한 날','공원',[1,11],'공원에서 달리기 편한 신발은 무엇일까요?',['운동화','장화'],0,'발에 꼭 맞고 가벼운 신발을 찾아요.','운동화를 신으면 발이 편하게 달릴 수 있어요.'],
+ ['눈 오는 날','놀이터',[0,2,4],'눈사람을 만들 때 손을 감싸는 것은요?',['털모자','장갑'],1,'눈을 만지는 곳을 생각해요.','장갑이 손가락까지 감싸 줘요.'],
+ ['선선한 날','산',[10,11],'산길에서 발을 감싸는 신발은요?',['운동화','샌들'],0,'발가락이 어디에 숨을까요?','운동화는 발가락까지 감싸 줘요.'],
+ ['바람 불고 쌀쌀한 날','운동장',[10,11],'운동장에 찬 바람이 불면 무엇을 걸칠까요?',['반팔','바람막이'],1,'팔까지 덮는 옷을 찾아요.','바람막이가 팔과 몸에 부는 바람을 막아 줘요.']
+]
+const list=arr=>arr.map(i=>names[i]).join(' · ')
+const where=i=>cases[i].slice(0,2).join(' · ')
+const sample=i=>'추천 예시 · '+list(cases[i][2])
+function choose(second=false){
+ const field=second?'placeB':'placeA',v=s[field]
+ return page(second?'이번에는 다른 곳으로 떠나요.':'어떤 날, 어디에 갈까요?',
+ '<div class="six">'+cases.map((c,i)=>btn(i,picture('place'+i)+'<span>'+c[0]+'<br>'+c[1]+'</span>',i===v,second&&i===s.placeA?'disabled':'')).join('')+'</div>',
+ v!=null?where(v):'그림을 하나 골라요.',v!=null,a=>{
+   if(+a===v)return
+   s[field]=+a;delete s.pick;delete s.reason;delete s.evidence;if(!second)delete s.overlap
+   if(!second&&s.placeB===+a)delete s.placeB
+ },second&&!Number.isInteger(v)?'catPlace':null)
+}
+function dress(mode){
+ const elf=mode==='elf',b=mode==='b',i=elf?3:b?s.placeB:s.placeA
+ const field=mode+i,items=s[field]??=[],sel=s.pick?.field===field?s.pick.n:null
+ const closet=elf?[0,2,4,7,10,11]:names.map((_,n)=>n)
+ const rack='<div class="rack '+(elf?'winter':'')+'">'+closet.map(n=>btn('wear'+n,garment(n)+'<span>'+names[n]+'</span>',sel===n,'data-drag',items.includes(n)?'worn':'')).join('')+'</div>'
+ const person='<div class="mirror"><div>'+(elf?'눈 내리는 겨울 · 연습 그림':where(i))+'</div><button data-act="person" data-drop="body" aria-label="옷 입히기" class="person '+(sel!=null?'target':'')+'">'+picture('place'+i)+doll(items,elf)+'</button><div class="small">'+(items.length?list(items):'옷을 입혀 봐요.')+'</div></div>'
+ return page(elf?'요정에게 겨울옷을 입혀요.':b?'이번에는 내가 입을 옷을 골라요.':'어떤 옷을 추천할까요?',
+ duo(rack,person),sel!=null?names[sel]+' 선택! '+(elf?'요정':'사람')+'을 눌러요.':b?sample(i):elf?'두 가지를 입혀요. 같은 옷을 또 입히면 벗어요.':'옷을 끌어 입혀요. 옷과 사람을 차례로 눌러도 돼요.',
+ sel==null&&items.length>=(elf?2:1),(a,drop)=>{
+   const n=a==='person'?sel:+a.slice(4)
+   if(n==null){say('먼저 옷을 골라요.','retry');return}
+   if(a!=='person'&&!drop){s.pick=n===sel?null:{field,n};return}
+   delete s.pick
+   const off=items.includes(n)
+   s[field]=items.filter(x=>part[x]!==part[n])
+   if(!off)s[field].push(n)
+   if(elf&&!s[field].includes(s.fav))delete s.fav
+   if(b){delete s.reason;delete s.evidence}
+   if(!elf&&!b)delete s.overlap
+   const verb=off?(n===8?' 접었어요.':' 벗었어요.'):[2,9].includes(n)?' 썼어요.':[3,7,11].includes(n)?' 신었어요.':n===4?' 꼈어요.':n===8?' 펼쳤어요.':' 입었어요.'
+   say(names[n]+verb+(elf&&s[field].length===1?' 옷을 하나 더 골라요.':elf&&!s[field].length?' 두 가지를 입혀요.':b?' 내가 고른 옷을 살펴요.':' 같은 옷을 다시 입히면 벗어요.'))
+ })
+}
+function clue(){
+ const i=s.placeA,c=cases[i]
+ return quiz('clue'+i,c[3],row(picture('place'+i,where(i),'postcard'),box(where(i),'내 추천 · '+list(s['a'+i]))),c[4],c[5],c[6],c[7])
+}
+const main=[['내 추천',()=>choose()],['내 추천',()=>dress('a')],['내 추천',clue]]
+const model=(arr,elf=false)=>'<div class="model">'+doll(arr,elf)+'</div>'
+function opening(){
+ return page(s.open?'해나는 무엇을 더 골랐나요?':'해나의 옷장을 열어 봐요.',
+  duo(s.open?model([0,7,2]):btn('open',picture('closet','해나와 옷장')+'옷장 열기',false,'','closet'),
+   s.open?box('아이 “따뜻한 패딩과 부츠는 어때?”','해나 “좋아! 내가 좋아하는 빨간 모자도 쓸래.”'):box('해나 “눈이 펑펑 오네!”','“놀이공원에 갈 때 뭘 입지?”')),
+  s.open?'추천이 마음에 안 들 때는 어떻게 할까요?':'옷장 속 인공지능 아이를 만나 봐요.',!!s.open,()=>{s.open=true})
+}
+const winter=[true,false,true,false,true,false]
+const details=['패딩은 두툼해서 몸을 따뜻하게 해요.','반팔은 팔이 드러나 추워요.','털모자는 귀를 따뜻하게 덮어요.','샌들은 발가락이 나와 추워요.','장갑은 손을 감싸 줘요.','반바지는 다리가 드러나 추워요.']
+const hints=['두께와 소매 길이를 살펴요.','팔이 얼마나 보일까요?','귀까지 덮을 수 있을까요?','발가락을 살펴요.','손을 넣을 수 있나요?','무릎 아래가 덮일까요?']
+function favorite(){
+ const items=s.elf3
+ return page('가장 마음에 드는 옷을 골라요.',duo(model(items,true),stage(options(items.map(n=>names[n]),items.indexOf(s.fav)),box(s.fav==null?'요정에게 입힌 옷을 살펴요.':'나는 '+names[s.fav]+'! 이 옷이 제일 좋아요.'))),
+ '내 요정을 소개해요. 바꾸려면 뒤로 가요.',s.fav!=null,a=>{s.fav=items[+a]})
+}
+const useful=[
+ [6,7,8],[1,3,5,9,8],[1,5,9,11],[0,2,4,7],[10,11],[0,2,4,10]
+]
+function explain(){
+ const i=s.placeA,items=s['a'+i],same=items.some(n=>cases[i][2].includes(n))
+ const picked=s.overlap,done=picked===same,wrong=picked!=null&&!done
+ const task=done?'이 옷을 추천한 까닭을 말해 봐요.':'내 추천과 예시에 같은 옷이 있나요?'
+ const q=page(task,duo(model(items),stage(box(where(i),'내 추천 · '+list(items),sample(i)),
+   row(btn('match','있어요',picked===true,done?'disabled':''),btn('differ','없어요',picked===false,done?'disabled':'')))),
+   done?'내 옷이 날씨나 장소와 어떻게 어울리는지 말해요.':wrong?'양쪽에 같은 옷 이름이 있는지 다시 봐요.':'내가 고른 옷과 예시를 비교해요.',
+   done?'말했어요':false,a=>{s.first['same'+i]??=a;s.overlap=a==='match'},wrong?'retry':null,wrong?'retry':done?'correct':'')
+ if(!done)q.lines=wrong?['say068']:['sameCloth','say068']
+ return q
+}
+function compare(){
+ const i=s.placeB,items=s['b'+i],weather=s.reason===0
+ const good=n=>items.includes(n)&&useful[i].includes(n)
+ const valid=good(s.evidence),possible=items.some(good)
+ const wrong=weather&&(!possible||s.evidence!=null&&!valid)
+ const done=s.reason!=null&&(!weather||valid)
+ let tip='추천과 달라도 괜찮아요. 바꾸고 싶으면 뒤로 가요.'
+ if(wrong)tip='날씨와 옷을 다시 봐요. 옷이나 까닭을 바꿔도 돼요.'
+ else if(weather)tip=valid?names[s.evidence]+'! 어떻게 도움이 되나요?':'내가 입은 것 중 날씨에 맞는 것을 눌러요.'
+ const choices=weather&&possible&&!valid?
+   '<div class="choices proof">'+items.map(n=>btn('proof'+n,names[n],s.evidence===n)).join('')+btn('rethink','까닭 바꾸기')+'</div>':
+   options(['날씨에 맞아요','놀기 편해요','내가 좋아해요','다른 까닭'],s.reason)
+ const q=page(weather&&possible&&!valid?'날씨에 맞는 옷을 짚어요.':'내가 고른 까닭을 말해 봐요.',duo(model(items),stage(box(where(i),sample(i),'내 선택 · '+list(items)),choices)),
+ tip,done,a=>{
+   if(a.startsWith('proof')){s.evidence=+a.slice(5);s.first['proof'+i]??=s.evidence;return}
+   delete s.evidence
+   if(a==='rethink'){delete s.reason;return}
+   s.reason=+a
+ },wrong?'retry':null,wrong?'retry':valid?'correct':'')
+ if(weather)q.lines=wrong?['tryFit','say069']:valid?['say023']:['findCloth','say076']
+ return q
+}
+const pages=[
+ ['옷장',opening],
+ ...winter.map((v,n)=>['겨울옷',()=>quiz('winter'+n,'겨울에 밖에서 입기 좋을까요?',stage('<div class="piece">'+garment(n)+'</div>',names[n]),ox,v?0:1,hints[n],details[n])]),
+ ['겨울 요정',()=>dress('elf')],['겨울 요정',favorite],
+ ...main,['내 추천',explain],
+ ['내 선택',()=>choose(true)],['내 선택',()=>dress('b')],['내 선택',compare],
+ ['되짚기',()=>page('해나는 왜 비옷을 골랐을까요?',duo(stage(model([7,8]),'추천 · 장화와 우산'),stage(model([6,7]),'해나 “두 손으로 놀고 싶어서 비옷을 입었어.”')),
+ '인공지능은 날씨와 갈 곳을 살펴 옷을 추천해요. 마지막은 내가 골라요.',true)],
+ ['되짚기',()=>quiz('sun','햇빛이 강한 날, 얼굴을 가려 줄 모자는요?',row(model([2]),model([9])),['털모자','챙이 넓은 모자'],1,'어느 쪽에 넓은 챙이 있나요?','넓은 챙 아래로 그늘이 생겨요.')],
+ ['확인',()=>quiz('q1','날씨와 갈 곳을 알려 주면 옷을 추천받을 수 있어요.',row(picture('place'+s.placeB,'','postcard'),box(where(s.placeB),sample(s.placeB))),ox,0,'예시에서 무엇을 보고 골라 주었나요?','그날의 날씨와 장소에 어울리는 옷을 알려 줘요.')],
+ ['확인',()=>quiz('q2','내가 골라도 괜찮을까요?',duo(stage(model([6]),'비 오는 날, 노란 비옷을 추천받았어요.'),stage(model([8]),'나는 무지개 우산이 더 좋아서 우산을 들었어요.')),ox,0,'두 손으로 놀고 싶던 해나를 떠올려요.','다른 옷이나 우산을 골라도 괜찮아요.')],
+ ['확인',()=>seal(stage(model(s['b'+s.placeB]),'<div>'+where(s.placeB)+'</div>','<div>'+list(s['b'+s.placeB])+'</div>'),'내가 고른 옷을 보며 까닭을 이야기해 봐요.')]
+]
+
+;
+// Only request IDs belong here. The player owns availability and fallback clips.
+function narration(task, tip, voice) {
+  const ids = (...ns) => ns.filter(Number.isInteger).map(n => 'say' + String(n).padStart(3, '0'))
+  const example = i => cases[i] ? 81 + i : null
+  if(active.lines){const [exact,backup]=active.lines;return [voices[exact]?exact:backup]}
+  if (voice === 'finishNow') return ['finishNow', 'say076']
+  if (voice === 'pieceRetry') return []
+
+  // Read the evidence for this attempt without repeating the question.
+  const wrong = hints.indexOf(tip), right = details.indexOf(tip)
+  if (wrong >= 0) return ids(60 + wrong)
+  if (right >= 0) return ids(54 + right)
+  for (const [i, c] of cases.entries()) {
+    if (tip === c[6]) return ids(33 + 2*i)
+    if (tip === c[7]) return ids(34 + 2*i)
+  }
+  const response = [
+    '어느 쪽에 넓은 챙이 있나요?', '넓은 챙 아래로 그늘이 생겨요.',
+    '예시에서 무엇을 보고 골라 주었나요?', '그날의 날씨와 장소에 어울리는 옷을 알려 줘요.',
+    '두 손으로 놀고 싶던 해나를 떠올려요.', '다른 옷이나 우산을 골라도 괜찮아요.'
+  ].indexOf(tip)
+  if (response >= 0) return ids(70 + response)
+  if (tip === '먼저 옷을 골라요.') return ids(48)
+  if (voice === 'retry' || voice === 'tryCorrect') return []
+
+  // A selected garment needs a placement cue, not the full scene introduction.
+  if (tip.includes('선택! 요정을 눌러요.')) return ids(78)
+  if (tip.includes('선택! 사람을 눌러요.')) return ids(77)
+  if (tip.includes('같은 옷을 다시 입히면 벗어요.')) return ids(79)
+  if (tip.includes('하나 더 골라요.')) return voices.oneMore?['oneMore']:ids(17)
+  if (tip.includes('내가 고른 옷을 살펴요.')) return voices.myFit?['myFit']:ids(76)
+  const clueIndex = cases.findIndex(c => c[3] === task)
+  if (clueIndex >= 0) return ids(4 + clueIndex)
+  switch (task) {
+    case '해나의 옷장을 열어 봐요.': return ids(11, 10, 53)
+    case '해나는 무엇을 더 골랐나요?': return ids(12, 13, 52, 14)
+    case '겨울에 밖에서 입기 좋을까요?': return ids(15)
+    case '요정에게 겨울옷을 입혀요.': return ids(16, 17)
+    case '가장 마음에 드는 옷을 골라요.': return s.fav == null ? ids(66, 18) : ids(19)
+    case '어떤 날, 어디에 갈까요?': return tip === '그림을 하나 골라요.' ? ids(1, 45) : []
+    case '어떤 옷을 추천할까요?': return ids(2, 3)
+    case '이 옷을 추천한 까닭을 말해 봐요.': return ids(20, 68, example(s.placeA))
+    case '이번에는 다른 곳으로 떠나요.': return tip === '그림을 하나 골라요.' ? ids(21, 45) : []
+    case '이번에는 내가 입을 옷을 골라요.':
+
+      return ids(22, example(s.placeB), 80)
+    case '내가 고른 까닭을 말해 봐요.': return s.reason == null ? ids(23, 69) : ids(23)
+    case '해나는 왜 비옷을 골랐을까요?': return ids(24, 25, 26)
+    case '햇빛이 강한 날, 얼굴을 가려 줄 모자는요?': return ids(27)
+    case '날씨와 갈 곳을 알려 주면 옷을 추천받을 수 있어요.': return ids(example(s.placeB), 28)
+    case '내가 골라도 괜찮을까요?': return ids(30, 31, 29)
+    case '만남 딱지를 붙여요.': return ids(32)
+    default: return []
+  }
+}
+
+
+;paint()</script><script src="../lesson-ui.js"></script></body></html>

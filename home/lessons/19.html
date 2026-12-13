@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>에이랑 아이랑 · 19차시 어떻게 계산했지? · 수업 예시</title>
+<style>/* 강원교육모두체 Bold · 강원특별자치도교육청 https://www.gwe.go.kr/main/content.do?key=m2307211207715 */
+@font-face{font-family:GangwonEduAllBold;src:url('../GangwonEduAllBold.woff') format('woff');font-display:swap}
+:root{
+ --paper:#eaf6ff;--ink:#1c2c58;--blue:#4147bd;--deep:#302f90;--soft:#eaeaff;--line:#7074be;
+ --accent:#64f0e1;--trim:#128780;--cloud:#ccf8f3;--cue:#064c53;
+ --rim:#c6dbed;--shadow:#c7deef;--tile:#f0f5fc;--tag:#243d75;
+ --green:#067662;--size:clamp(50px,8vh,68px);--elev:0 4px 0 var(--shadow);--type:clamp(21px,2.05vw,32px);color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--ink);background:var(--paper);font:400 var(--type)/1.3 GangwonEduAllBold,sans-serif;word-break:keep-all;user-select:none;overscroll-behavior:none}
+button{display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font:inherit;color:inherit;border:0;padding:0;background:none;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible,canvas:focus-visible{outline:4px solid #f28f00;outline-offset:3px}
+button:active:enabled{filter:brightness(.94)}
+button svg{pointer-events:none}
+[hidden]{display:none!important}
+.ico{width:1.18em;height:1.18em;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+#board{height:100vh;height:100dvh;max-width:1840px;margin:auto;display:grid;grid-template-rows:calc(var(--size) + 2vh) 10vh minmax(0,1fr) 15vh;gap:.9vh;padding:1.5vh 4vw .8vh}
+header,footer,.options,#menu{display:flex;align-items:center;gap:clamp(12px,1.4vw,26px)}
+header{position:relative;justify-content:space-between}
+.round,#menu{height:var(--size);border-radius:99px;background:white;box-shadow:var(--elev);color:#284471;border:2px solid #ebe5d6}
+.round{width:var(--size);font-size:calc(var(--size)*.42)}
+#menu{position:absolute;left:50%;transform:translateX(-50%);padding:0 1.7vw;font-size:clamp(20px,2vw,30px);gap:1.2vw}
+#menu .ico{color:var(--blue)}
+#menu .progress{display:flex;gap:.6vw;align-items:center}
+.progress i{width:clamp(13px,1.25vw,22px);aspect-ratio:1;background:#dde3ec;border-radius:50%;display:grid;place-items:center}
+.progress i.on{background:var(--blue);width:clamp(28px,2.7vw,48px);aspect-ratio:2.15;border-radius:40px}
+.progress i.past{background:var(--green)}
+#menu .progress i.past .ico{width:85%;height:85%;color:white;stroke-width:4}
+#task{align-self:center;text-align:center;font-size:clamp(29px,min(3.45vw,5.7vh),54px);letter-spacing:-.02em;line-height:1.25;margin:0;font-weight:400;outline:none;text-wrap:balance}
+#area{position:relative;container-type:size;min-height:0;min-width:0}
+footer{gap:1.2vw;padding:0 .3vw;position:relative}
+#replay{position:relative;height:clamp(64px,13vh,145px);width:clamp(76px,9vw,155px);flex:none}
+#replay img{object-fit:contain;width:100%;height:96%;filter:drop-shadow(0 3px 0 #e3d9c6)}
+#replay span{position:absolute;right:0;bottom:2%;display:grid;place-items:center;width:3.1vw;max-width:44px;min-width:30px;aspect-ratio:1;border:2px solid white;border-radius:50%;background:var(--blue);color:white;font-size:.72em}
+#replay.talking img{animation:nod .65s alternate infinite}
+@keyframes nod{to{rotate:4deg;translate:0 -3px}}
+#tip{position:relative;max-width:64%;border-radius:25px;padding:1.25vh 1.7vw;background:#f1e9d7;color:#4f462f;font-size:clamp(19px,1.92vw,31px);text-wrap:balance;line-height:1.22}
+#tip:before{content:"";position:absolute;left:-9px;top:calc(50% - 10px);width:20px;height:20px;rotate:45deg;background:inherit;border-radius:4px}
+#tip.correct{background:#d7f4e8;color:#05604b}
+#tip.retry{background:#ffebbc;color:#744405}
+#meter{margin-left:auto;display:flex;align-items:center;gap:.5vw}
+#meter .ico{stroke:#d5c7a3;fill:#f1e8cd;width:3.15vw;height:3.15vw;stroke-width:1.6}
+#meter .lit{fill:#ffd343;stroke:#af6d03}
+.blue,.quiet{min-height:var(--size);padding:0 2vw;border-radius:100px;min-width:11vw}
+.blue{background:var(--blue);color:#fff;box-shadow:0 5px 0 #1246ab}
+.quiet{background:#ebeff5}
+#go{flex:none}
+@media(hover:hover){.round:hover,#menu:hover,.quiet:hover{background:#edf5ff}.blue:hover{background:#114fca}}
+#notice{position:absolute;z-index:5;left:11vw;top:1vw;max-width:21vw;background:#ffefc9;color:#663703;border-radius:15px;font-size:clamp(18px,1.5vw,22px);padding:6px 12px;margin:0}
+#rotate{display:none}
+@media(orientation:portrait){#board{display:none}#rotate{height:100dvh;display:grid;place-items:center;padding:6vw}}
+dialog{border:0;border-radius:32px;padding:clamp(20px,3vw,45px);width:min(74vw,940px);max-height:90dvh;background:#fffdf6;color:inherit;text-align:center;box-shadow:0 20px 80px #19274b33}
+dialog::backdrop{background:#101f46aa}
+dialog h2{font-weight:400;font-size:1.35em;margin:0 0 3.6vh}
+#close{position:absolute;right:2vw;top:2vh}
+.places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6vw}
+.places button{position:relative;display:grid;place-items:center;min-height:19vh;align-content:center;gap:1vh;background:#f4edde;border:3px solid transparent;border-radius:25px;font-size:.95em}
+.places button[aria-current=true]{background:#e4efff;border-color:var(--blue)}
+.places button>.ico{position:absolute;top:9px;right:9px;color:var(--green)}
+.places button>svg:first-child{height:9vh;width:10vw}
+.places button:hover{border-color:var(--blue)}
+.promptActions{display:flex;justify-content:center;gap:24px}
+#area.nudge :is(.now,.petal,.answerPair button,.ex-question button,.mv-row:first-child .mv-scene,.mv-tray){animation:bright 1.1s 2}
+#area.nudge .now{outline:4px solid #ffbd35;outline-offset:3px}
+#area.nudge .observed .petal{animation:none}
+@keyframes bright{50%{filter:drop-shadow(0 0 7px #ffc744)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+
+.skies{display:grid;grid-template-columns:1fr 1fr;height:100%;gap:2cqw}
+.night{overflow:hidden;position:relative;border-radius:3cqw;background:linear-gradient(170deg,#111943,#193a74 46%,#466bbe 71%,#b4dcfb 95%);box-shadow:0 6px #e8dfce}
+.horizon{position:absolute;width:100%;height:100%;inset:0}
+.skyName{position:absolute;left:4%;top:5%;background:#ffffff21;border:1px solid #ffffff40;padding:.6vh 1.45vw;border-radius:30px;color:#fff;font-size:clamp(19px,1.8vw,32px)}
+.pin{display:grid;place-items:center;position:absolute;translate:-50% -50%;width:clamp(56px,min(8cqw,22cqh),130px);aspect-ratio:1;border-radius:50%}
+.pin>svg:first-child{width:61%;overflow:visible}
+.pin.bright{color:#ffde51;background:radial-gradient(#ffe67877,transparent 70%)}
+.bright>svg:first-child{filter:drop-shadow(0 0 8px #ffc933a8)}
+.bright>svg:first-child path:first-child{stroke:#fff2a1;stroke-width:4px}
+.pin.dim{color:#c3c9ef;filter:drop-shadow(0 2px 2px #212355)}
+.pin.dim>svg:first-child{width:53%}
+.pin.caught,.pin.same{box-shadow:inset 0 0 0 4px #72ffdf}
+.pin.same{box-shadow:inset 0 0 0 4px white;animation:pairHint .66s 2 alternate}
+.pin>.ico{position:absolute;bottom:-2%;right:-2%;background:#77fde2;padding:4%;width:33%;height:33%;stroke-width:4;stroke:#103750;border-radius:50%}
+@keyframes pairHint{50%{background-color:#ffffff3b}}
+.now .pin:enabled:hover{background-color:#ffffff24}
+#meter .won .ico{fill:#ffcc39;stroke:#b66c02}
+.botany,.petal,.bouquet,.petal>span,.answerPair{display:flex;align-items:center;justify-content:center}
+.botany{height:100%;flex-direction:column;gap:5cqh}
+.bouquet{gap:2.4cqw}
+.petal{flex-direction:column;padding:1.05cqw;border-radius:2.5cqw;background:white;box-shadow:0 5px #e2ddcc;border:3px solid #e5dcc9;gap:2.4cqh;font-size:clamp(20px,2.2cqw,35px)}
+.leafPhoto{width:min(25cqw,67cqh);aspect-ratio:1;background-size:302% 302%;border-radius:1.85cqw}
+.observed .leafPhoto{width:min(23cqw,44cqh)}
+.petal>span{gap:10px}
+.petal .ico{color:var(--blue)}
+.petal.highlight{border-color:var(--blue);box-shadow:0 4px var(--blue)}
+.answerPair{gap:2cqw}
+.answerPair button{background:white;border:3px solid var(--blue);color:var(--blue);padding:0 2vw;min-height:var(--size);border-radius:22px;min-width:24cqw}
+.answerPair button.rightAnswer{background:var(--green);color:white;border-color:var(--green)}
+.answerPair button:disabled:not(.rightAnswer){color:#526077;border-color:#cfd4dd}
+
+
+/* 하늘색 바탕, 조작할 곳은 민트색, 선택과 진행은 보라색 */
+.round,#menu{color:var(--tag);border-color:var(--rim)}
+.progress i:not(.on,.past){background:#aebbd2}
+#tip:not(.retry,.correct){color:var(--cue);background:var(--cloud);box-shadow:inset 0 0 0 2px var(--trim)}
+#tip:not(.retry,.correct)::before{border-left:2px solid var(--trim);border-bottom:2px solid var(--trim)}
+#tip.correct{background:#d4f7de;color:#135230}
+#tip.retry{background:#ffe8a6;color:#6d3900}
+.night{box-shadow:0 5px 0 var(--shadow)}
+.skyName{background:#17214d;border:1px solid #96a7d1}
+.now:has(.pin:enabled){box-shadow:0 0 0 4px var(--accent),0 0 0 6px var(--trim),0 10px 0 var(--shadow)}
+.now:has(.pin:enabled) .skyName{background:var(--accent);color:#112449;border-color:var(--accent)}
+#meter .ico{stroke:#68799c;fill:white}
+#meter .won .ico{stroke:#995306;fill:#ffce40}
+.blue,.ex-jobs button[data-act=finish],:is(.ex-question,.ex-jobs) button[aria-pressed=true]{box-shadow:0 5px 0 var(--deep)}
+.blue:hover{background:var(--deep)}
+dialog{background:white}
+.places button{background:var(--tile)}
+.places button[aria-current=true],.mv-tray[aria-pressed=true]{background:var(--soft);border-color:var(--blue)}
+.places button:hover{border-color:var(--blue)}
+.petal:not(.highlight){border-color:var(--trim);box-shadow:0 4px 0 var(--shadow)}
+.answerPair button:not(:disabled),:is(.ex-question,.ex-jobs) button:not([aria-pressed=true],[data-act=finish]){border-color:var(--blue);color:var(--blue);box-shadow:0 4px 0 var(--shadow)}
+.mv-zone,.mv-slot{border-color:var(--line);color:var(--ink);background:white}
+.mv-zone.mv-hover,.mv-current{background:var(--cloud);border-color:var(--trim);color:var(--cue)}
+.mv-bin.mv-ready .mv-zone{background:var(--cloud);color:var(--cue);border-color:var(--trim)}
+.mv-bin.mv-hover .mv-zone{background:var(--accent);color:#14213e}
+.mv-row:first-child .mv-scene{border-color:var(--trim);box-shadow:0 4px 0 var(--shadow)}
+.mv-placed .mv-tray{background:white}
+.ex-draw:not(.ex-preview) .ex-paper{box-shadow:0 0 0 3px var(--trim),0 6px 0 var(--shadow)}
+.ex-question small{color:var(--tag)}
+
+#board{padding-inline:3vw;grid-template-rows:calc(var(--size) + 1.5vh) 10vh minmax(0,1fr) 15vh}
+#menu{white-space:nowrap;max-width:58vw}
+#task{font-size:clamp(25px,min(3.12vw,5.3vh),52px)}
+#replay img{width:auto;max-width:100%;height:93%;aspect-ratio:640/721}
+#replay:after{content:"";position:absolute;left:50%;top:61.5%;translate:-50% -50%;width:min(2.1vw,3vh);height:min(1.9vw,2.6vh);background:#86ffe9;border:2px solid #39748f;border-radius:50%}
+#tip{max-width:66%;font-size:clamp(19px,min(2vw,3.55vh),31px)}
+#meter{display:none}#go{margin-left:auto}
+#area{padding:0 0 6px;display:grid;place-items:stretch;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#notice{left:9vw;top:0;width:17vw;font-size:17px}
+#menu small{font-size:.8em;color:var(--tag)}
+.row,.stack,.opts,.split,.grid,.panel{display:flex;align-items:center;justify-content:center;gap:clamp(9px,1.3vw,24px);min-height:0;min-width:0}
+.row,.stack,.split,.grid{height:100%}
+.stack{flex-direction:column;gap:2.8cqh}
+.split,.grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:100%;align-items:stretch}
+.grid{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));grid-auto-rows:1fr;grid-template-rows:none;gap:clamp(8px,1.6cqh,18px)}
+.panel,.card,.sheet{background:white;border-radius:clamp(16px,2vw,32px);box-shadow:var(--elev);text-align:center}
+.panel{flex-direction:column;padding:2cqh 2vw;line-height:1.48;font-size:1.1em}
+.panel strong{font-weight:400;font-size:1.25em;color:var(--blue)}
+.card{position:relative;min-width:48px;min-height:48px;border:3px solid var(--trim);padding:5px 1vw;font-size:inherit;line-height:1.15;touch-action:manipulation}
+.card[aria-pressed=true],.card.picked{background:var(--soft);border-color:var(--blue);color:var(--deep);box-shadow:0 0 0 2px var(--blue)}
+.card.yes{background:#d7f9e7;border-color:var(--green);color:#045e46}
+.card.yes:after{content:"✓";position:absolute;top:-2px;right:-2px;color:white;background:var(--green);height:1.23em;width:1.23em;border-radius:60px;display:grid;place-items:center;font-family:sans-serif;font-weight:bold;font-size:.85em}
+.card.no{border-color:#c67200;background:#fff2cc}
+.card:disabled:not(.yes){opacity:.66}
+.card>svg:not(.ico){max-height:100%;max-width:100%;flex-shrink:1;min-width:0}
+.opts{flex:none;width:100%}.opts>.card{min-height:var(--size);min-width:21vw;padding:.32em 1em;font-size:1.1em}
+.picture{display:grid;place-items:center;position:relative;width:100%;flex:1;min-height:0;grid-template-rows:100%;grid-template-columns:100%;overflow:hidden;border-radius:24px}
+.picture>svg,.art>svg{width:100%;height:100%;display:block}
+.paper{background:white;border:3px solid var(--trim);width:100%;height:100%;touch-action:none;border-radius:24px;box-shadow:var(--elev)}
+[data-move]{touch-action:none;cursor:grab}
+.ghost{position:fixed;z-index:50;opacity:.86;pointer-events:none;transform:translate(-50%,-58%);padding:0;background:#fff;border-radius:18px;border:3px solid var(--blue);display:grid;place-items:center}
+.ghost svg{width:100%;height:100%}
+#area .hot{outline:4px solid #ffae00;outline-offset:-4px}
+#popup .grid{height:auto;grid-auto-rows:minmax(var(--size),auto)}
+#popup .grid .card{min-height:var(--size)}
+#popup .quiet{margin-top:2vh}
+.prize{padding:1em 2em;font-size:1.3em}.prize .ico{width:2.8em;height:2.8em;fill:#ffe371;color:#b36b11}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+#popup{width:min(86vw,1200px);padding:2.4vh 2vw;max-height:96dvh}
+#popup h2{margin:0 0 1.5vh}
+#popup .grid{--cols:4!important;gap:1.2vh 1vw}
+#popup .grid button{font-size:.92em}
+#popup .grid .card.yes{padding-right:1.4em}
+.prize{padding:.65em .75em;flex-direction:column}
+
+.credit{font:clamp(13px,1.25vw,19px)/1.3 GangwonEduAllBold,sans-serif;margin-top:1.5vh;color:#344972}.credit span{white-space:nowrap}
+
+.shelf{height:66%;min-height:0}
+.shelf svg{height:96%;width:43%;min-width:0}
+.shelf .card{height:100%;width:44%;padding:4px}
+.shelf .pad{width:33%;background:var(--cloud);border-style:dashed;border-bottom:10px solid var(--trim)}
+.shelf .card svg{width:100%}
+.register{font-size:1.02em}.register .stack{line-height:1.18}
+.picture>.panel{width:80%;height:97%;padding:1cqh}
+.shopLinks{grid-template-rows:minmax(0,1fr)}.shopLinks .shopColumn,.shopLinks .shopWires{min-height:0;min-width:0}
+
+.shopSpot{flex-direction:column}.shopSpot svg{height:70%;width:100%}
+.shopDemo svg{height:92%;width:95%}
+.stack>.grid{width:100%;flex:1}
+.bags svg{width:43%}
+.toolSet{height:98%}.toolSet .panel{width:27%;height:90%}.toolSet .panel svg{width:90%;height:69%}
+
+.paper{height:auto;aspect-ratio:900/240;max-height:100%;align-self:center}
+.sumHint{color:#265194;font-size:.88em}
+</style><link rel="stylesheet" href="../lesson-ui.css"></head>
+<body>
+<main id="board">
+  <header>
+    <button class="round" id="back" aria-label="이전 활동"></button>
+    <button id="menu" aria-label="활동 고르기" aria-haspopup="dialog"></button>
+    <div class="options">
+      <button id="reset" class="round" aria-label="이 차시 처음부터"></button>
+      <button id="audio" class="round" aria-label="소리 끄기" aria-pressed="false"></button>
+    </div>
+  </header>
+  <h1 id="task" tabindex="-1"></h1>
+  <section id="area" aria-labelledby="task"></section>
+  <footer>
+    <button id="replay" aria-label="에이의 안내 다시 듣기"><img src="../media/v1-190d9634998175df5b7067fc.webp" alt=""><span></span></button>
+    <div id="tip" role="status"></div>
+    <div id="meter"></div>
+    <button id="go" class="blue" hidden></button>
+  </footer>
+</main>
+<p id="notice" role="alert" hidden></p>
+<dialog id="popup" aria-labelledby="dialogName"></dialog>
+<div id="rotate">태블릿을 가로로 돌려 주세요.</div>
+<script src="../records.js"></script><script src="../lesson-store.js" data-lesson="19"></script><script>// 원본 실행 전, 연습 창에만 일회용 저장소와 선택한 활동의 시작 위치를 준다.
+;(()=>{
+ const args=new URLSearchParams(location.search)
+ const practice=args.has('practice')||location.pathname.includes('/home/practice/')
+ const n=typeof skyStore==='undefined'?Number(args.get('lesson')):skyStore.n
+ const i=Number(args.get('practice'))||0
+ const ids=['hello','try','ask','cats','draw','finish']
+ const state=n===1?{id:ids[i],states:{}}:
+   n<=5?{pos:i,limit:i,first:{},answers:{}}:
+   n<=9?{at:i,first:{},answers:{}}:
+   n<=13?{i,seen:i,work:{}}:
+   n<=17?{idx:i,states:{}}:
+   n<=21?{at:i,first:{},states:{}}:{index:i,book:{}}
+ if(!practice){window.skyInitial=state;return}
+ state.muted=args.get('silent')==='1'
+ const prefix='sky'+String(n).padStart(2,'0')
+ const store=new Map([[prefix+'-v1',JSON.stringify(state)]])
+ let first=i,furthest=i,current=state
+ const position=d=>n===1?ids.indexOf(d.id):d.pos??d.at??d.i??d.idx??d.index
+ function save(k,value){
+   store.set(k,String(value))
+   if(k!==prefix+'-v1')return
+   current=JSON.parse(value)
+   const at=position(current)
+   if(first>0&&at===0)first=furthest=0 // 차시 처음부터 다시 한 경우
+   furthest=Math.max(furthest,at)
+ }
+ Object.defineProperty(window,'localStorage',{value:{
+   getItem:k=>store.get(k)??null,setItem:save,
+   removeItem:k=>store.delete(k),clear:()=>store.clear()
+ }})
+ window.skyPractice={n,i}
+ window.addEventListener('storage',e=>e.stopImmediatePropagation(),true)
+ if(!i)return
+ // 앞선 작품이 없는 장면으로 역행하지 않는다. 1차시 활동 내부의 이전 단계는 유지한다.
+ document.addEventListener('click',e=>{
+   if(!first||!e.target.closest('#back')||position(current)!==first)return
+   if(n===1){
+     const s=current.states[current.id]||{}
+     if(current.reading||s.n||s.page==='quiz'||s.step||s.compare)return
+   }
+   e.stopImmediatePropagation()
+   e.preventDefault()
+   if(window!==parent)parent.postMessage(prefix+'-practice-list','*')
+ },true)
+ // 차시의 원래 목록에서 이번에 실제 방문한 범위만 이동할 수 있게 한다.
+ document.addEventListener('DOMContentLoaded',()=>{
+   const selectors=n===1?'[data-open]':n<=5?'[data-jump]':n<=9?'.choices [data-act]':
+     n<=13?'[data-a^="at"]':n>=18&&n<=21?'[data-id]':'#jump option'
+   for(const dialog of document.querySelectorAll('dialog')){
+     new MutationObserver(()=>{
+       if(!first||!dialog.open)return
+       for(const el of dialog.querySelectorAll(selectors)){
+         const d=el.dataset
+         const at=n===1?ids.indexOf(d.open):Number(d.jump??d.act??d.a?.slice(2)??d.id??el.value)
+         if(!Number.isInteger(at))continue
+         // 2~13차시는 답을 고쳐 지운 뒤의 잠금도 지킨다.
+         el.disabled=at<first||at>furthest||(n>=2&&n<=13&&el.disabled)
+       }
+     }).observe(dialog,{childList:true,subtree:true,attributeFilter:['open']})
+   }
+ })
+})()
+
+</script><script>'use strict'
+const $ = id => document.getElementById(id)
+
+const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))
+const paths = {
+  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+  record:'M8 5H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3 M8 3h8v4H8z M8 14l3 3 5-6',
+  right:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',close:'M6 6l12 12M6 18 18 6',
+  sound:'M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6M19 5q7 7 0 14',
+  star:'M12 2l3.3 6.4 7 1-5.1 5 1.2 7L12 18l-6.4 3.4 1.2-7-5.1-5 7-1Z',
+  check:'M4 12l5 5L20 6', play:'M7 4l12 8-12 8z', home:'M2 11l10-9 10 9M5 9v12h14V9M10 21v-7h4v7',
+  print:'M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11h1',
+  reset:'M4 4v6h6M4 10a8.3 8.3 0 1 1 .5 6'
+}
+function icon(k) {
+  return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`
+}
+paths.mute='M3 9h4l5-4v14l-5-4H3z M16 9l6 6m0-6-6 6'
+paths.grid='M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'
+paths.undo='M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3'
+
+;
+const number="19", local={"tryWrong":{"text":"다시 생각해 봐요.","url":"../media/v1-e3c37052cb82824eeeeede71.mp3"},"tryCorrect":{"text":"맞았어요!","url":"../media/v1-f65a5eecc4573f95e2769552.mp3"},"tryNext":{"text":"이제 문제를 풀어 볼까요?","url":"../media/v1-8eacb1b953a2acb09d1ba9b4.mp3"},"pieceRetry":{"text":"조금 더 가까이 옮겨 볼까요?","url":"../media/v1-134c3b2831b1ebe0e32f3119.mp3"},"retry":{"text":"다시 생각해 보고 내 답을 골라요.","url":"../media/v1-00739f11fff74017ab881cd4.mp3"},"say1d8p6hs":{"text":"어떻게 계산했지?","url":"../media/v1-ee6475dc53cec6cf64160106.mp3"},"say1ysjd2a":{"text":"우유를 계산대에 올려요.","url":"../media/v1-edbfb80fa96e580b71656cc0.mp3"},"sayzn02o6":{"text":"해나의 장보기 예시예요. 우유를 끌거나 누른 뒤 빈 받침을 눌러요.","url":"../media/v1-0c83f8eaf0b39f1786ddddaa.mp3"},"sayp5bq1f":{"text":"이제 빈 받침을 눌러요.","url":"../media/v1-a625ca30f69a99c8a2834f96.mp3"},"say1wtn9ge":{"text":"먼저 우유를 골라요.","url":"../media/v1-857d3dede0426d2cc8599740.mp3"},"say1mjmhsw":{"text":"이름과 값이 떴어요. 계산하는 사람이 없는데 어떻게 알았을까요?","url":"../media/v1-4132acef537867424a9e375a.mp3"},"say1u6gwhz":{"text":"우유를 놓으니 무엇이 더 나왔나요?","url":"../media/v1-9a71a5863f298b58202aa1a3.mp3"},"sayb6pg7u":{"text":"계산대는 상품 정보를 찾아 값을 알려 줘요.","url":"../media/v1-faa539b815fb7c9bd06e2dd3.mp3"},"say9vi1ms":{"text":"과자 아래에 새로 생긴 줄을 읽어요.","url":"../media/v1-3c5333d37ad85e0fb949e8e3.mp3"},"say1r4m7nj":{"text":"손가락이나 펜으로 써요. 고치려면 한 획씩 지워요.","url":"../media/v1-8b88a19e7cbc11d8ddf50b2e.mp3"},"sayzi51b9":{"text":"다 썼으면 내 글 읽기를 눌러요.","url":"../media/v1-fe777f5984747d5b04f691b4.mp3"},"say1vg1dgr":{"text":"오늘의 딱지를 붙였어요!","url":"../media/v1-ac5a47a19ce9e89b9fd971b3.mp3"},"say6ygg0q":{"text":"딱지를 눌러 붙여요.","url":"../media/v1-00add959f432c6f8c6cfd432.mp3"},"say1tvwdh":{"text":"위에서 내 활동을 다시 볼 수 있어요.","url":"../media/v1-9175280d22f5423bd844804f.mp3"},"sayletg1z":{"text":"무인 계산대를 본 곳을 모두 눌러요.","url":"../media/v1-264d85d2ca9785fb665a82ce.mp3"},"say14740kb":{"text":"계산하는 사람 없이 내가 계산하는 곳이에요.","url":"../media/v1-94588cd3a9de3a0e5a0828df.mp3"},"say1gv50mi":{"text":"오늘 처음 봐요.","url":"../media/v1-6318fdd6faf3543591126244.mp3"},"say1m9dlse":{"text":"처음 봐도 괜찮아요. 함께 살펴봐요.","url":"../media/v1-ef736daac47f7d979ae36e00.mp3"},"saywf9oju":{"text":"더 고르거나 다시 눌러 바꿔요.","url":"../media/v1-5d5bcc3313fd7ef195812ba1.mp3"},"say1fsxtfn":{"text":"한 번 더 누르면 처음 모습을 볼 수 있어요.","url":"../media/v1-81c3c738d3d6db177de29089.mp3"},"say2xluyw":{"text":"과자 봉지를 눌러 뒤집어요.","url":"../media/v1-3a87e8d45bce2d4b2aa317db.mp3"},"say11hwgi7":{"text":"뒤쪽에 어떤 무늬가 있을지 생각해요.","url":"../media/v1-2f34e1c036e2adfb5a137641.mp3"},"say1oyve0n":{"text":"줄무늬를 읽어 미리 적어 둔 상품 이름과 값을 찾아요.","url":"../media/v1-a114136b77651b4ee40e1093.mp3"},"say1187ekb":{"text":"우유를 눌러 받침에 올려요.","url":"../media/v1-2203b51a25ef17c7a711924d.mp3"},"saycbfwdm":{"text":"우유를 놓을 때 받침을 잘 봐요.","url":"../media/v1-55ff5f729374aac102bea148.mp3"},"say1tfkhpn":{"text":"계산대에 물건이 놓인 걸 알아채요.","url":"../media/v1-230c9f864d6455d10e76906e.mp3"},"say3mliap":{"text":"사과를 눌러 사진을 찍어요.","url":"../media/v1-dfc8910d1c544253457ee68f.mp3"},"say1erabo9":{"text":"계산대의 카메라로 찍는 예시예요.","url":"../media/v1-64c782cb254484cabe9236fd.mp3"},"sayk5ds8j":{"text":"상품 모습을 찍어요. 인공지능은 센서와 카메라로 모은 정보를 보고 상품을 알아보는 일을 도와요.","url":"../media/v1-52bd17ccd8530c7e0165b7fd.mp3"},"say175r6cu":{"text":"바코드를 따라 써요.","url":"../media/v1-ee35356b4b0e2a62afc7b7bd.mp3"},"sayxdupy9":{"text":"줄무늬 정보를 읽어요. 쓴 이름을 읽어 봐요.","url":"../media/v1-b0a498aacb912a36e3045f28.mp3"},"sayr3eype":{"text":"센서를 따라 써요.","url":"../media/v1-71bf7dbfe501b2953b9e042c.mp3"},"sayptfcb":{"text":"상품을 놓으면 알아채요. 쓴 이름을 읽어 봐요.","url":"../media/v1-8a233846515762d5a363dd0d.mp3"},"say1dqdomm":{"text":"카메라를 따라 써요.","url":"../media/v1-98614e02c2c353cce29ed515.mp3"},"say1v2l1fk":{"text":"상품의 모습을 찍어요. 쓴 이름을 읽어 봐요.","url":"../media/v1-4f9715b65b0780e386dbbd02.mp3"},"say4pyh35":{"text":"과자 한 봉지를 더 담아요.","url":"../media/v1-60caf26a9df690eef8aa88a6.mp3"},"say93r92l":{"text":"다시 해나의 계산대예요. 과자 한 봉지는 천 원이에요.","url":"../media/v1-6c7b178b9bcd0a08290f70fc.mp3"},"sayyb3e1c":{"text":"상품 정보를 모아 두 봉지의 값을 더했어요. 다시 누르면 한 봉지를 빼요.","url":"../media/v1-ed6051d5e3f05bedeeaf0707.mp3"},"say1bri7r9":{"text":"우유가 부족하대요. 먼저 무엇을 할까요?","url":"../media/v1-efdf6c81756f65584c8b98dd.mp3"},"says951xq":{"text":"진열대를 살펴요.","url":"../media/v1-051754e257210a92d85ca3fd.mp3"},"say3ijakv":{"text":"그냥 지나가요.","url":"../media/v1-9b64dcb0d44f8e30a4e46fe0.mp3"},"sayryfqs1":{"text":"사람이 직접 보고 우유를 채울지 정해요.","url":"../media/v1-b70322c07f7afb4fe9611144.mp3"},"say68owm0":{"text":"안내가 맞는지 어디에서 확인할 수 있나요?","url":"../media/v1-3339de08ef7713abd50333fe.mp3"},"sayp36ly":{"text":"세 가지 모두 상품을 알아보는 데 쓰일까요?","url":"../media/v1-af3da0bc8996295e8b2b3f61.mp3"},"saydced0m":{"text":"아니에요.","url":"../media/v1-8e727483038f973611cbb957.mp3"},"say1ipluks":{"text":"줄무늬를 읽고, 물건을 느끼고, 모습을 찍어 정보를 모아요.","url":"../media/v1-5493c43cf19f45a4f98a6f81.mp3"},"sayk2zoda":{"text":"세 도구가 하는 일이 각각 달랐어요.","url":"../media/v1-9d9e302cac0dec2b8e6e91e6.mp3"},"sayr4jyei":{"text":"바코드와 센서, 카메라가 하는 일을 생각해요.","url":"../media/v1-8a5b7aaa97bd0216de5a0999.mp3"},"sayjijiof":{"text":"빈 칸을 알려 주면 사람은 안 봐도 될까요?","url":"../media/v1-aae297b4194fa931a426e860.mp3"},"say1q3rrzl":{"text":"알림이 와도 사람이 다시 보고 결정해요.","url":"../media/v1-dadb4132331faa5cf6d8d0c9.mp3"},"sayo6gkrx":{"text":"알림을 보고 우유 칸을 확인한 일을 떠올려요.","url":"../media/v1-5530e32e3397594d216f1df4.mp3"},"say1mi14th":{"text":"내가 고른 기능은 어떤 정보를 알려 주나요?","url":"../media/v1-b1e65d3f6b9256893f371eca.mp3"},"say18wwd51":{"text":"왼쪽을 누른 뒤 짝을 찾아 오른쪽을 눌러요. 끌어도 돼요.","url":"../media/v1-5ad7195c2b1343048f4f6e8f.mp3"},"say1nr5f0o":{"text":"오른쪽에서 짝을 눌러요.","url":"../media/v1-0d92fb710a8c5a7f447c3b0c.mp3"},"say1ft9iav":{"text":"왼쪽에서 이을 말을 먼저 눌러요.","url":"../media/v1-afbeb41ace8064ca4414179c.mp3"},"sayaf61ya":{"text":"하는 일과 도구를 이어요.","url":"../media/v1-497c331d8ebd1fbf8a4c6d38.mp3"},"saysupt9x":{"text":"과자 봉지의 줄무늬를 찾아요.","url":"../media/v1-92e390d299f3747ec07bd5ba.mp3"},"sayrj0mpi":{"text":"우유가 놓인 받침을 살펴봐요.","url":"../media/v1-4445b920e3800b905689bd91.mp3"},"say2j2mjg":{"text":"사과 위에 둥근 렌즈가 있나요?","url":"../media/v1-c7d626981d54d76fd5f57dfd.mp3"},"say10vi6gy":{"text":"바코드를 읽어 상품의 이름과 값을 찾아요.","url":"../media/v1-39397a3ef4e9c9cfdc8a0cda.mp3"},"sayxkvzkh":{"text":"센서로 계산대에 물건이 놓인 걸 알아요.","url":"../media/v1-c5a2fe342122e856562b7907.mp3"},"saydcp6e1":{"text":"카메라로 상품의 모습을 찍어요.","url":"../media/v1-3c9f116f34d46240519b1abd.mp3"},"say1ly3pue":{"text":"우유 칸이 어떻게 달라졌나요?","url":"../media/v1-d291aa756537a0298d629f39.mp3"},"say2cwihh":{"text":"마지막 우유를 꺼내요.","url":"../media/v1-165a25d1be17df13b3e87921.mp3"},"say1mpdpip":{"text":"우유를 끌거나 누른 뒤 장바구니를 눌러요.","url":"../media/v1-2abfabe0d2c05791a70a74e8.mp3"},"say15n5krx":{"text":"우유가 부족해요.","url":"../media/v1-667378131927c3614e5bd258.mp3"},"saynxvr3y":{"text":"여기에 담아요.","url":"../media/v1-e1f6c1cc5c7eccb6a51ec353.mp3"},"say1ktl4ld":{"text":"이제 장바구니를 눌러요.","url":"../media/v1-2f091cb2e88ffbe693581f16.mp3"},"say1wyk6i":{"text":"진열대의 우유를 먼저 눌러요.","url":"../media/v1-69f7e4e38dbe0d0d749786a2.mp3"},"say1ap5nd":{"text":"우유 칸이 비었어요. 우유가 부족하다는 알림이 떴어요.","url":"../media/v1-868d4147ee2259c16fb0913b.mp3"},"say1xr5vo6":{"text":"다른 마트예요. 알맞은 안내를 이어요.","url":"../media/v1-0b92654783544b945ed5a556.mp3"},"sayadd9hb":{"text":"과자가 얼마지?","url":"../media/v1-70a809ef82fdc549735b6414.mp3"},"say179n2wh":{"text":"우유가 다 떨어졌네!","url":"../media/v1-fd04fb226be4c0a235bdec54.mp3"},"sayiphvao":{"text":"과자 두 봉지에 3,200원이에요.","url":"../media/v1-76d6e69542af7eb02f84cbdf.mp3"},"sayl0uqoe":{"text":"얼마인지 물었어요. 값이 적힌 곳을 찾아요.","url":"../media/v1-7fb5b51379580e074184ff4b.mp3"},"sayetzcwf":{"text":"진열대에 우유가 남아 있나요?","url":"../media/v1-4c9a0402741c25315b531f1b.mp3"},"say17rv8vr":{"text":"과자 두 봉지의 값을 알려 줬어요.","url":"../media/v1-c1e266ddc90e7de635142f2b.mp3"},"say79wr23":{"text":"우유가 부족한 진열대를 알려 줬어요.","url":"../media/v1-c445c40ac1e2f4119f5b5309.mp3"},"say1i0m8i1":{"text":"카트에 담은 상품의 값을 알려 줘요.","url":"../media/v1-0b3160d19b74354d945100c0.mp3"},"say1ytwyrk":{"text":"물건이 부족한 곳을 알려 줘요.","url":"../media/v1-150a4f372e431f7fbc83f186.mp3"},"saypjwwx4":{"text":"물건을 찾는 길을 보여 줘요.","url":"../media/v1-5946b2ba72bd59380455dd80.mp3"},"say19oamvy":{"text":"새 예시예요. 이 과자는 두 봉지에 1,000원이에요.","url":"../media/v1-c393370617ff58a1ffc123b7.mp3"},"say150r0id":{"text":"우유 칸에 우유가 부족해요.","url":"../media/v1-22dfb94cbfbd100c67cb7340.mp3"},"sayc8eo3a":{"text":"여기에서 우유 칸까지 가는 길이에요.","url":"../media/v1-ed03fb061d7c30d6cee2202f.mp3"},"saysdnaix":{"text":"써 보고 싶은 기능의 하트를 칠해요.","url":"../media/v1-309a2296af7a368187101589.mp3"},"say15ia3mh":{"text":"내가 고른 기능을 소개해요.","url":"../media/v1-39a3131d1cf505dbf16d3246.mp3"},"say773xn9":{"text":"그림을 누르면 하트에 색이 칠해져요.","url":"../media/v1-bbf964e213ea38df3b21e40f.mp3"},"say16o0sll":{"text":"마음에 드는 기능을 하나 골라요.","url":"../media/v1-e41f53b222f56967ba28268e.mp3"},"say9vn0pi":{"text":"소개했어요.","url":"../media/v1-61ce16259782657eae25810b.mp3"},"saytef3b9":{"text":"내 생각을 말했어요. 다른 하트로 바꾸어도 좋아요.","url":"../media/v1-e9a3d42f4be3ebfe873d5319.mp3"},"say1fq89eq":{"text":"왜 골랐나요? 사람이 무엇을 다시 살펴볼지도 말해요.","url":"../media/v1-e3c8b86da0c83abd48279539.mp3"},"sayx5hebe":{"text":"내 생각과 같은 답을 골라요.","url":"../media/v1-833de83414b6c88701083842.mp3"},"say1xhx5ov":{"text":"저장이 안 돼요. 이 창에서 계속해요.","url":"../media/v1-bfb50d5cbf47c1061ee526fb.mp3"},"say1de7j3w":{"text":"소리가 안 나요. 글을 보고 에이를 다시 눌러요.","url":"../media/v1-7ed250ce89e4a30bda41c931.mp3"},"say1uisxky":{"text":"놓을 곳을 다시 살펴봐요.","url":"../media/v1-fead5c3432df629694572514.mp3"},"say1wkmyuj":{"text":"이 차시의 답과 작품을 모두 지울까요?","url":"../media/v1-e740c3d2aea77bfadb1de2aa.mp3"},"say19fsi1v":{"text":"우리 집 주소","url":"../media/v1-520793024add2a6a725e9785.mp3"},"say1cyuoj2":{"text":"우유 이름과 값","url":"../media/v1-705d7d7c687453e1b1f2cce3.mp3"},"say16kzzhd":{"text":"상품의 줄무늬 정보 읽기","url":"../media/v1-e685fb91d211d88396e57346.mp3"},"sayyyoy7u":{"text":"계산대 위에 놓인 상품 알아보기","url":"../media/v1-3c43eb4391a0a67c1ca730be.mp3"},"say1hdjrjb":{"text":"상품의 모습 찍기","url":"../media/v1-d8f9aae13719415e3f460ae9.mp3"},"sayxxeo":{"text":"센서","url":"../media/v1-ad09da47cdea5257ea006125.mp3"},"saysjzmk":{"text":"바코드","url":"../media/v1-995116cc18cc1a9495e02148.mp3"},"sayv5bmk":{"text":"카메라","url":"../media/v1-5ef563790d20b1c306bb2631.mp3"},"sayo9s88w":{"text":"맞아요.","url":"../media/v1-e2e8852084b6ad4ea361277a.mp3"},"saywr8w":{"text":"마트","url":"../media/v1-e19c2581d39487f99fc7534c.mp3"},"sayvze5s":{"text":"편의점","url":"../media/v1-0675fe1a5d40c8a807caf99c.mp3"},"says9snw":{"text":"문구점","url":"../media/v1-d323bb6ae0971eb0d4c7b86f.mp3"},"sayu54pr":{"text":"음식점","url":"../media/v1-e2d5641e36e67e5233cd26bc.mp3"}}
+;
+'use strict'
+
+const shopIcon = (() => {
+  const at = (x,y,size,art,turn=0) => `<g transform="translate(${x} ${y}) scale(${size}) rotate(${turn} 100 100)">${art}</g>`
+  const word = (x,y,size,text,color='#1a3758') => `<text x="${x}" y="${y}" fill="${color}" font-family="GangwonEduAllBold,sans-serif" font-size="${size}" stroke="none" text-anchor="middle">${text}</text>`
+  const milk = `<path d="M38 59L60 26H146L169 59V173L126 191H38Z" fill="#ecfbff"/>
+    <path d="M38 59H126V191H38Z" fill="white"/>
+    <path d="M126 59L148 26L169 59V173L126 191Z" fill="#b0dffa"/>
+    <path d="M38 59L60 26H148L126 59Z" fill="#65c2fb"/>
+    <path d="M61 11H147V26H61Z" fill="white"/>
+    <path d="M64 38H115" stroke="#a3e4ff" stroke-width="6"/>
+    <path d="M41 158Q55 146 77 156T123 153V188H41Z" fill="#5ac3ed" stroke="none"/>
+    <path d="M148 82V129M148 146V156" stroke="#72b9e1" stroke-width="10"/>
+    ${word(82,102,36,'우유','#1366ab')}
+    <path d="M82 109C73 123 65 126 68 136C72 152 97 150 96 134Q95 126 82 109Z" fill="#53bef9" stroke-width="3" stroke="#267eb6"/>
+    <path d="M75 135L76 138" stroke="white"/>`
+  const pack = `<path d="M29 16H171L163 58Q160 78 168 109Q172 130 165 163L171 185H29L34 161Q28 133 34 105Q41 73 34 51Z" fill="#ffb638"/>
+    <path d="M30 32H169M30 167H168" stroke="#be5e2c" stroke-width="4"/>
+    <path d="M141 37Q134 73 145 108Q149 136 142 162H161Q166 134 159 103Q154 69 162 37Z" fill="#f28a21" stroke="none"/>
+    <path d="M43 41L48 66M51 117V143" stroke="#ffe780" stroke-width="8"/>`
+  const chip = `<path d="M-29 -1C-12 -22 10 -27 27 -6C32 0 17 15 -3 16Q-19 15 -29 -1Z" fill="#fff0a6" stroke="#ae5625" stroke-width="3"/>
+    <path d="M-18 0Q-4 -12 14 -7" stroke="#ffb82b" stroke-width="5" fill="none"/>`
+  const snack = `${pack}
+    <path d="M44 65Q65 29 100 46Q146 29 155 65Q172 97 127 106H65Q34 100 44 65Z" fill="#e1453d" stroke="#ac3832" stroke-width="3"/>
+    ${word(100,92,47,'과자','white')}
+    ${at(79,132,1,chip)}${at(116,139,.95,chip)}${at(104,120,.95,chip)}`
+  const apple = `<path d="M100 64C53 30 13 61 19 115Q23 151 46 177Q63 196 100 182Q141 201 163 166C197 115 187 22 100 64Z" fill="#ef4858"/>
+    <path d="M31 135Q65 169 100 157Q151 169 179 113Q164 201 100 179Q53 195 31 135Z" fill="#c82d49" stroke="none"/>
+    <path d="M45 106Q46 88 62 81" stroke="#ffe8d6" stroke-width="14" fill="none"/>
+    <path d="M80 69Q100 81 121 68M99 67Q101 42 88 19" stroke="#7c3925" stroke-width="9" fill="none"/>
+    <path d="M103 47Q108 10 156 14Q151 51 103 47Z" fill="#69d57c" stroke="#28664d"/>`
+  const basket = `<path d="M16 93H184L171 156H31Z" fill="#178274"/>
+    ${at(10,9,.62,snack,-12)}${at(75,3,.61,snack,12)}
+    <path d="M14 100H186L168 178Q166 187 156 187H44Q33 187 31 178Z" fill="#56d7b8"/>
+    <rect x="8" y="92" width="184" height="24" rx="8" fill="#a5f7d7"/>
+    <path d="M56 133L61 169M85 133L87 169M115 133L113 169M144 133L139 169" stroke="#157664" stroke-width="11"/>
+    <path d="M29 105L52 156H148L171 105" fill="none" stroke-width="15"/>
+    <path d="M29 105L52 156H148L171 105" fill="none" stroke="#ff8070" stroke-width="8"/>
+    <circle cx="29" cy="105" r="6" fill="white"/><circle cx="171" cy="105" r="6" fill="white"/>`
+  const barcode = `${at(51,0,.84,pack)}
+    <path d="M98 40H166M98 54H154M98 67H168" stroke="#b75922" stroke-width="6"/>
+    <rect x="83" y="77" width="101" height="58" rx="4" fill="white" stroke-width="3"/>
+    <path d="M91 84V128M108 84V128M122 84V128M146 84V128M164 84V128M177 84V128" stroke-width="4" stroke-linecap="butt"/>
+    <path d="M99 84V128M133 84V128M155 84V128" stroke-width="8" stroke-linecap="butt"/>
+    <path d="M114 84V128M141 84V128M171 84V128" stroke-width="2" stroke-linecap="butt"/>
+    <path d="M63 107L177 94V116Z" stroke="none" fill="#ff214e" opacity=".32"/>
+    <path d="M60 106H178" stroke="#ff264b" stroke-width="4"/>
+    <path d="M24 119L10 180Q20 191 34 187L45 146L60 133V109Z" fill="#4d6393"/>
+    <path d="M51 140L53 154" stroke="#ed3559" stroke-width="7"/>
+    <path d="M9 103Q14 85 32 85H67V127H14Z" fill="#e5f2ff"/>
+    <rect x="58" y="86" width="14" height="41" rx="4" fill="#ef5266"/>`
+  const plate = `<path d="M9 141L95 120L191 141V165L101 192L9 165Z" fill="#213f62"/>
+    <path d="M9 141L95 118L191 141L101 167Z" fill="#6884ae"/>
+    <path d="M27 141L96 125L173 141L101 160Z" fill="#caf9f0" stroke="#00c7a1" stroke-width="5"/>
+    <path d="M123 173L140 168" stroke="#80fbcb" stroke-width="5"/>`
+  const sensor = `${plate}${at(27,2,.72,milk)}
+    <path d="M41 112L27 105M53 99L46 86M159 112L173 105M151 99L159 86" stroke="#069375" stroke-width="7"/>`
+  const camera = `${plate}
+    <path d="M82 41L46 146H154L118 41Z" fill="#ffdc54" opacity=".3" stroke="none"/>
+    <path d="M44 22L57 8H154L168 22V47L148 55H44Z" fill="#a0bddf"/>
+    <rect x="37" y="18" width="121" height="40" rx="10" fill="#2d4366"/>
+    <circle cx="129" cy="38" r="5" fill="#ff7980" stroke="none"/>
+    <circle cx="98" cy="38" r="24" fill="#e9f6fb"/><circle cx="98" cy="38" r="15" fill="#3377ba"/>
+    <circle cx="93" cy="33" r="5" stroke="none" fill="white"/>
+    ${at(55,66,.45,apple)}
+    <path d="M47 96V78H65M135 78H153V96M153 123V141H135M65 141H47V123" fill="none" stroke="#e03063" stroke-width="6"/>`
+
+  // 같은 무인 계산대 옆에 장소마다 다른 상품과 설비를 둔다.
+  const register = `<rect x="120" y="96" width="38" height="72" rx="6" fill="#53799e"/>
+    <rect x="94" y="58" width="89" height="71" rx="10" fill="#edf7ff"/>
+    <rect x="105" y="69" width="67" height="46" rx="4" fill="#28436f"/>
+    <path d="M117 83H153M117 98H139" stroke="#a6ece9" stroke-width="7"/>
+    <path d="M137 140H146" stroke="#60efb4" stroke-width="7"/>`
+  const counter = color => `<rect x="15" y="148" width="170" height="37" rx="8" fill="${color}"/>
+    <rect x="8" y="144" width="184" height="16" rx="5" fill="#fff9e5"/>`
+  const market = `<rect x="14" y="42" width="170" height="130" fill="#e1f6f4"/>
+    <path d="M7 47L25 13H173L192 47Z" fill="#ff7371"/>
+    <path d="M50 16L37 44H67L74 16ZM121 16L130 44H160L146 16Z" stroke="none" fill="#fff6d7"/>
+    ${register}${counter('#5cc8a6')}${at(1,56,.48,basket)}`
+  const convenience = `<rect x="15" y="20" width="170" height="135" rx="8" fill="#cff3fb"/>
+    <path d="M31 52H66M31 75H66M31 98H66" stroke="#76bdd9" stroke-width="9"/>
+    <rect x="9" y="11" width="182" height="35" rx="6" fill="#29ca9e"/>
+    <rect x="12" y="28" width="176" height="11" fill="#fd9639" stroke="none"/>
+    ${register}${counter('#7fccfa')}${at(11,48,.5,milk)}`
+  const pencil = (color,angle) => `<g transform="rotate(${angle} 54 107)">
+    <path d="M45 113V32L54 13L63 32V113Z" fill="${color}" stroke-width="4"/>
+    <path d="M45 32L54 13L63 32Z" fill="#ffe2b3" stroke-width="3"/></g>`
+  const stationery = `${pencil('#ed635b',-20)}${pencil('#26bfad',0)}${pencil('#ffc03b',20)}
+    <path d="M14 83H94L86 149H22Z" fill="#f2a8d1"/>
+    <path d="M43 111L51 109L55 100L60 109L70 111L63 120L65 129L55 124L46 129L47 119Z" stroke-width="3" fill="#fff575"/>
+    ${register}${counter('#ad97ee')}`
+  const restaurant = `${register}${counter('#fa9678')}
+    <path d="M30 65Q19 56 30 44Q41 36 30 23M60 64Q49 54 60 42Q71 33 60 19" fill="none" stroke="#719cb3" stroke-width="8"/>
+    <path d="M16 101Q11 74 40 77Q59 61 83 80Q101 80 102 103Z" fill="#fff6d7"/>
+    <path d="M9 98Q10 135 44 140H67Q103 135 107 98Z" fill="#ff7865"/>
+    <path d="M18 112H98" stroke="#ffefb9" stroke-width="6"/>
+    <path d="M33 145H78" stroke-width="8"/>`
+  const cart = `<path d="M46 86L63 144H151L177 18H191" fill="none" stroke-width="10"/>
+    <path d="M176 18H191" stroke="#ea6863" stroke-width="13"/>
+    <circle cx="70" cy="166" r="16" fill="#587298"/><circle cx="143" cy="166" r="16" fill="#587298"/>
+    ${at(50,6,.53,snack,12)}
+    <path d="M19 61H168L156 124H36Z" fill="#a9d9f7"/>
+    <path d="M112 72L105 110M137 72L130 110" stroke="#487597" stroke-width="8"/>
+    <rect x="7" y="49" width="86" height="74" rx="11" fill="#254367"/>
+    <rect x="17" y="60" width="66" height="52" rx="4" fill="white"/>
+    <path d="M25 79L52 69L73 80L63 96L35 102Z" fill="#ffe36c" stroke-width="3"/>
+    <circle cx="61" cy="82" r="4" fill="#9b5329" stroke="none"/>`
+  const display = `<rect x="7" y="20" width="186" height="159" rx="18" fill="#2f4667"/>
+    <rect x="18" y="32" width="164" height="119" rx="9" fill="#f2fafe"/>
+    <path d="M84 165H116" stroke="#8fa7bf" stroke-width="9"/>`
+  const low = `${display}${at(12,46,.47,milk)}
+    <path d="M125 48L173 131H77Z" stroke="#b82441" fill="#f94453"/>
+    <path d="M125 78V98M125 116V117" stroke="white" stroke-width="11"/>`
+  const route = `${display}
+    <path d="M40 49H106M40 94H105M96 135H154" stroke="#b2e4da" stroke-width="20"/>
+    <path d="M46 126H76V73H149" stroke="#2b56ae" stroke-width="8" stroke-dasharray="5 12" fill="none"/>
+    <circle cx="45" cy="126" r="12" fill="#4075de" stroke="white" stroke-width="4"/>
+    <path d="M147 111Q103 74 124 52C149 27 187 56 169 84Z" fill="#f74f78" stroke="#992b55" stroke-width="4"/>
+    <circle cx="146" cy="68" r="11" fill="white" stroke="none"/>`
+  const icons = {
+    '우유':milk,'과자':snack,'사과':apple,'장바구니':basket,'바코드':barcode,'센서':sensor,'카메라':camera,
+    '마트':market,'편의점':convenience,'문구점':stationery,'음식점':restaurant,
+    '가격 카트':cart,'부족 알림':low,'길 안내':route
+  }
+  return id => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="${id}" stroke="#193557" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${icons[id]}</svg>`
+})()
+
+;
+const key='sky'+number+'-v1',area=$('area'),popup=$('popup'),voice=new Audio()
+const blank=()=>({at:0,states:{},muted:false,first:{}})
+const clipsByText=new Map(Object.entries(local).map(([id,v])=>[v.text,id]))
+let book=blank(),playing=0,guide,autoGuide,activeDrag
+const cur=()=>pages[book.at], state=()=>book.states[cur().id]??={}, get=id=>book.states[id]||{}
+const card=(id,label,cls='',attr='')=>'<button class="card '+cls+'" data-id="'+id+'" '+attr+'>'+label+'</button>'
+const move=(id,label,cls='')=>card(id,label,cls,'data-move')
+const spot=(id,label,cls='')=>card(id,label,cls,'data-drop')
+const wrap=(c,html,style='')=>'<div class="'+c+'" style="'+style+'">'+html+'</div>'
+const grid=(cols,html)=>wrap('grid',html,'--cols:'+cols)
+const picture=html=>wrap('picture',html)
+const fmt=(v,s)=>typeof v==='function'?v(s):v
+function feedback(s,text,mode='',clip=''){
+ s.note=text;s.mode=mode;s.clip=clip||(mode==='retry'?'tryWrong':mode==='correct'&&cur().choices?'tryCorrect':'')
+}
+function decide(s,ok,text,choice,part=cur().id){
+ book.first[part]??=choice
+ s.wrong=ok?null:choice
+ feedback(s,text,ok?'correct':'retry')
+ if(ok)s.done=true
+}
+function quiz(id,title,art,options,correct,why,hint,help='내 생각과 같은 답을 골라요.',say=''){
+ return {id,title,help,say,choices:true,view:s=>wrap('stack',picture(fmt(art,s))+wrap('opts',options.map((v,i)=>card(i,fmt(v,s),s.done&&i===correct?'yes':s.wrong===i?'no':'')).join(''))),
+ act(s,id){if(!s.done)decide(s,+id===correct,+id===correct?why:hint,+id)}}
+}
+// 학습 기록과 소리 설정을 구분하고, 저장 직전에 다른 창의 최신 활동을 대조한다.
+let savedProgress,lastSound,pendingSound=false,damaged,saveNumber=0
+const progress=b=>JSON.stringify({...b,muted:undefined})
+function readBook(reset=false){
+ const raw=skyStore.getItem(key)
+ if(raw===null)return null
+ try{
+   const b=JSON.parse(raw)
+   if(b?.states&&b.first&&Number.isInteger(b.at)&&pages[b.at])return b
+ }catch{}
+ // 정상 자료는 절대 빈 기록으로 대체하지 않는다. 확인한 손상본만 명시적으로 초기화한다.
+ if(reset&&damaged===raw)return null
+ damaged=raw
+ throw Error('저장 기록 읽기 실패')
+}
+function loadBook(){
+ try{book=readBook()||blank()}catch{}
+ savedProgress=progress(book)
+ lastSound=book.muted
+}
+function save(soundOnly,reset){
+ try{
+   const latest=readBook(reset)
+   const changed=latest&&progress(latest)!==savedProgress
+   if(changed){
+     const muted=book.muted
+     book=latest
+     if(pendingSound)book.muted=muted
+   }else if(latest&&!pendingSound&&lastSound!==latest.muted)book.muted=latest.muted
+   // 충돌한 답이나 오래된 초기화는 버린다. 소리만 눌렀을 때도 옛 답을 복사하지 않는다.
+   if(!changed||pendingSound)skyStore.setItem(key,JSON.stringify(book))
+   savedProgress=progress(book)
+   lastSound=book.muted
+   pendingSound=false
+   damaged=undefined
+   $('notice').hidden=true
+   return changed
+ }catch{
+   $('notice').textContent='저장이 안 돼요. 이 창에서 계속해요.'
+   $('notice').hidden=false
+   return false
+ }
+}
+function scheduleSave(soundOnly,reset,done){
+ const ticket=++saveNumber
+ if(soundOnly)pendingSound=true
+ const write=()=>{
+   if(ticket!==saveNumber)return
+   const muted=book.muted,changed=save(soundOnly,reset)
+   done(changed,muted!==book.muted)
+ }
+ // 지원 브라우저에서 두 창의 읽기와 쓰기를 하나의 작업으로 묶는다.
+ if(navigator.locks?.request){
+   navigator.locks.request(key,write).catch(()=>{
+     if(ticket!==saveNumber)return
+     $('notice').textContent='저장이 안 돼요. 이 창에서 계속해요.'
+     $('notice').hidden=false
+   })
+ }else write()
+}
+function stop(){playing++;voice.pause();voice.onended=voice.onerror=null;$('replay').classList.remove('talking')}
+function speak(id){
+ stop()
+ if(book.muted||!id)return
+ const ids=(Array.isArray(id)?id:[id]).filter(k=>local[k]);if(!ids.length)return
+ const run=playing
+ voice.src=local[ids.shift()].url
+ $('replay').classList.add('talking')
+ voice.onended=()=>{if(run===playing){if(ids.length)speak(ids);else stop()}}
+ const fail=()=>{
+   if(run!==playing)return
+   const warning='소리가 안 나요. 글을 보고 에이를 다시 눌러요.'
+   stop();$('tip').textContent=warning
+   // 한 파일이 손상된 경우에만 별도 안내를 한 번 시도한다.
+   if(voice.error&&voice.getAttribute('src')!==local[clipsByText.get(warning)]?.url)speak(clipsByText.get(warning))
+ }
+ voice.onerror=fail
+ voice.play().catch(fail)
+}
+// 화면이 바뀌기 전에 끌기와 포인터 소유권을 함께 정리한다.
+function cancelDrag(){
+ const d=activeDrag
+ area.querySelector('.shopTrace')?.removeAttribute('d')
+ if(!d)return
+ activeDrag=null
+ d.ghost?.remove()
+ d.hot?.classList.remove('hot')
+ if(d.b.hasPointerCapture(d.id))d.b.releasePointerCapture(d.id)
+}
+function paint(auto=true,soundOnly=false,reset=false){
+ stop()
+ render()
+ if(auto)speak(autoGuide)
+ scheduleSave(soundOnly,reset,(changed,volume)=>{
+   if(changed||volume){
+     stop()
+     render()
+     if(changed&&!soundOnly)$('tip').textContent='다른 창에서 한 활동을 열었어요. 여기서 다시 해 봐요.'
+     else if(auto)speak(autoGuide)
+   }
+   if(auto&&!$('notice').hidden)speak(clipsByText.get($('notice').textContent))
+ })
+}
+function render(){
+ cancelDrag()
+ const p=cur(),s=state(),done=!!s.done
+ area.innerHTML=p.view(s)
+ $('task').textContent=fmt(p.title,s)
+ $('menu').innerHTML=icon('grid')+'<span>'+number+'차시 · '+title+'</span><small>'+(book.at+1)+' / '+pages.length+'</small>'
+ $('back').disabled=!book.at
+ $('go').hidden=!done||book.at===pages.length-1
+ $('go').innerHTML='다음'+icon('right')
+ $('tip').className=s.mode||''
+ $('tip').textContent=s.note||fmt(p.help,s)
+ $('audio').innerHTML=$('replay').querySelector('span').innerHTML=icon(book.muted?'mute':'sound')
+ $('audio').setAttribute('aria-pressed',String(book.muted))
+ $('audio').setAttribute('aria-label',book.muted?'소리 켜기':'소리 끄기')
+ const materials=Array.from(area.querySelectorAll('.panel,.opts .card,.marketBag,[data-line]'),v=>clipsByText.get(v.innerText.trim())).filter(Boolean)
+ const heading=clipsByText.get($('task').textContent)
+ const prompt=[heading,clipsByText.get($('tip').textContent),p.say,...materials].filter(Boolean)
+ const response=clipsByText.get(s.note)
+ const changedTitle=typeof p.title==='function'&&(done||s.choice!=null)
+ const introduced=p.id==='heart'&&done
+ const spoken=s.note?[
+   introduced?clipsByText.get(area.querySelector('[data-id="say"]').innerText.trim()):changedTitle?heading:null,
+   ...(p.read&&!introduced?materials:[]),response||s.clip||prompt[0]
+ ].filter(Boolean):prompt
+ autoGuide=spoken.length?[...new Set(spoken)]:null
+ if(p.model&&done)autoGuide=[clipsByText.get(p.model),...spoken].filter(Boolean)
+ guide=autoGuide
+ if(s.note&&(p.id==='experience')){
+   // 평소에는 선택 결과만 읽고, 에이를 눌렀을 때 질문과 보기 전체를 이어서 읽는다.
+   guide=[...new Set([...spoken,clipsByText.get(fmt(p.title,s)),clipsByText.get(fmt(p.help,s)),p.say,...materials].filter(Boolean))]
+ }
+ $('replay').setAttribute('aria-label',!book.muted&&guide?'에이의 안내 다시 듣기':'안내 다시 보기')
+ if(p.mount)p.mount(s)
+
+}
+function action(id,from){
+ if(popup.open||activeDrag)return
+ const p=cur(),s=state()
+ if(id==='miss'){feedback(s,'놓을 곳을 다시 살펴봐요.','retry','pieceRetry')}
+ else p.act(s,id,from)
+ paint()
+}
+function goto(i){if(!pages[i])return;book.at=i;paint();$('task').focus()}
+function startLesson(){
+ loadBook()
+ $('back').innerHTML=icon('back');$('reset').innerHTML=icon('reset')
+ $('back').onclick=()=>{if(!activeDrag)goto(book.at-1)}
+ let last=-Infinity
+ $('go').onclick=()=>{if(activeDrag||performance.now()-last<180||!state().done)return;last=performance.now();goto(book.at+1)}
+ $('audio').onclick=()=>{book.muted=!book.muted;paint(true,true)}
+ $('replay').onclick=()=>{
+   if(guide&&!book.muted){$('tip').textContent=state().note||fmt(cur().help,state());speak(guide)}
+   else {$('tip').textContent=state().note||fmt(cur().help,state());$('tip').animate([{transform:'scale(.95)'},{transform:'scale(1)'}],260)}
+ }
+ const modal=(heading,body)=>{
+   cancelDrag()
+   stop()
+   popup.innerHTML='<h2 id="dialogName">'+heading+'</h2>'+body+'<button class="quiet" id="cancel">닫기</button>'
+   popup.showModal();speak(clipsByText.get(heading==='내 활동 보기'?title:heading))
+   const opening=playing
+   popup.onclose=()=>{if(playing===opening)stop()}
+   $('cancel').onclick=()=>popup.close()
+ }
+ $('reset').onclick=()=>{
+   modal('이 차시의 답과 작품을 모두 지울까요?','<button class="blue" id="erase">지우고 처음부터</button> ')
+   $('erase').onclick=()=>{popup.close();const muted=book.muted;book=blank();book.muted=muted;paint(false,false,true)}
+ }
+ $('menu').onclick=()=>{
+   let open=true
+   modal('내 활동 보기',grid(3,pages.map((p,i)=>{
+     const done=get(p.id).done,ok=open
+     open=open&&done
+     return card(i,(i+1)+' '+p.name,done?'yes':'',ok?'':'disabled')
+   }).join('')))
+   popup.insertAdjacentHTML('beforeend','<div class="credit">이 콘텐츠의 음성은 인공지능 가상 연기자 서비스 타입캐스트의 서연으로 제작했습니다. <span>https://typecast.ai</span></div>')
+   popup.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{popup.close();goto(+b.dataset.id)})
+ }
+ area.onclick=e=>{
+   const b=e.target.closest('[data-id]')
+   if(b&&!b.disabled&&!b.hasAttribute('data-move'))action(b.dataset.id)
+   else if(b&&e.detail===0&&!b.disabled)action(b.dataset.id)
+ }
+ area.onpointerdown=e=>{
+   const b=e.target.closest('[data-move]')
+   if(!b||b.disabled||activeDrag||e.button!==0||!e.isPrimary)return
+   e.preventDefault();b.setPointerCapture(e.pointerId)
+   activeDrag={b,id:e.pointerId,x:e.clientX,y:e.clientY}
+ }
+ const dropAt=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]')
+ area.onpointermove=e=>{
+   const d=activeDrag
+   if(!d||d.id!==e.pointerId)return
+   if(!d.ghost&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>8){
+     d.ghost=document.createElement('div');d.ghost.className='ghost';d.ghost.innerHTML=d.b.innerHTML
+     d.ghost.style.width=d.ghost.style.height='84px';document.body.append(d.ghost)
+   }
+   if(d.ghost){Object.assign(d.ghost.style,{left:e.clientX+'px',top:e.clientY+'px'});d.hot?.classList.remove('hot');d.hot=dropAt(e);d.hot?.classList.add('hot')}
+ }
+ area.onpointerup=area.onpointercancel=area.onlostpointercapture=e=>{
+   const d=activeDrag
+   if(!d||d.id!==e.pointerId)return
+   cancelDrag()
+   if(e.type!=='pointerup')return
+   if(!d.ghost)action(d.b.dataset.id)
+   else action(dropAt(e)?.dataset.id||'miss',d.b.dataset.id)
+ }
+ window.addEventListener('blur',cancelDrag)
+ window.addEventListener('pagehide',()=>{cancelDrag();stop()})
+ paint(false)
+}
+
+;
+const shopLinkStyle=document.createElement('style')
+shopLinkStyle.textContent=[
+  '.shopLinks{display:grid;grid-template-columns:41% 22% 37%;height:100%;min-height:0;align-self:center}',
+  '.shopLinks .shopColumn{display:grid;grid-template-rows:repeat(var(--rows),minmax(0,1fr))}',
+  '.shopLinks .card{height:84%;align-self:center;padding:.25em .85em;line-height:1.34;text-wrap:balance;font-size:clamp(21px,min(2.45cqw,8.2cqh),36px)}',
+  '.shopLinks .card>svg{width:30%;height:88%}',
+  '.shopLinks .card.no{border-style:dashed}',
+  '.shopLinks .card:disabled{cursor:default}',
+  '.shopLinks .shopWires{width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}',
+  '.ghost:has(.shopLeft){background:none;border:none}',
+  '.ghost .shopLeft{font-size:0;display:block;width:22px;height:22px;border:4px solid white;background:var(--blue);border-radius:50%;box-shadow:0 0 0 2px var(--blue)}'
+].join('\n')
+document.head.append(shopLinkStyle)
+
+function linkPairs(id,title,left,right,correct,hints,success){
+  const help='왼쪽을 누른 뒤 짝을 찾아 오른쪽을 눌러요. 끌어도 돼요.'
+  const y=i=>i*100+50
+  function wires(s){
+    const line=(path,color,width)=>'<path d="'+path+'" vector-effect="non-scaling-stroke" stroke="'+color+'" stroke-width="'+width+'"/>'
+    let html=''
+    for(const [i,j] of Object.entries(s.links||{})){
+      const path='M0 '+y(+i)+'L100 '+y(j)
+      html+=line(path,'white',11)+line(path,'var(--green)',6)
+    }
+    for(let i=0;i<left.length;i++){
+      for(const x of [0,100]){
+        const path='M'+x+' '+y(i)+'h.01'
+        const active=x===0&&s.pick===i
+        html+=line(path,'white',20)+line(path,active?'var(--blue)':'var(--green)',active?17:12)
+      }
+    }
+    return '<svg class="shopWires" viewBox="0 0 100 '+left.length*100+'" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke-linecap="round">'+html+
+      '<path class="shopTrace" stroke="var(--blue)" stroke-width="5" vector-effect="non-scaling-stroke"/></svg>'
+  }
+  return {
+    id,title,help,
+    view(s){
+      const column=buttons=>wrap('shopColumn',buttons.join(''),'--rows:'+left.length)
+      const starts=left.map((text,i)=>{
+        const linked=s.links?.[i]!=null,selected=s.pick===i
+        return card('l'+i,'<span class="shopLeft" data-line>'+text+'</span>',
+          linked?'yes':selected?'picked':'',linked?'disabled':'data-move aria-pressed="'+selected+'"')
+      })
+      const ends=right.map((text,j)=>{
+        const linked=Object.values(s.links||{}).includes(j)
+        const art=id==='roles'?shopIcon(text):''
+        return card('r'+j,art+'<span data-line>'+text+'</span>',
+          linked?'yes':s.wrong===j?'no':'',linked?'disabled':'data-drop')
+      })
+      return wrap('shopLinks',column(starts)+wires(s)+column(ends))
+    },
+    mount(){
+      // 손가락을 따라 그리는 임시 선은 이 장면에서만 보이고 저장하지 않는다.
+      const wire=area.querySelector('.shopWires'),trace=wire.querySelector('.shopTrace')
+      for(const button of area.querySelectorAll('.shopLinks [data-move]')){
+        button.onpointermove=e=>{
+          if(activeDrag?.b!==button||activeDrag.id!==e.pointerId)return
+          const r=wire.getBoundingClientRect()
+          const x=Math.min(100,Math.max(0,100*(e.clientX-r.left)/r.width))
+          const end=Math.min(left.length,Math.max(0,(e.clientY-r.top)*left.length/r.height))
+          trace.setAttribute('d','M0 '+y(+button.dataset.id.slice(1))+'L'+x+' '+end*100)
+        }
+        button.onpointercancel=button.onlostpointercapture=()=>trace.removeAttribute('d')
+      }
+    },
+    act(s,key,from){
+      if(s.done)return
+      const n=+key.slice(1)
+      if(key[0]==='l'){
+        if(s.links?.[n]!=null)return
+        s.pick=s.pick===n&&s.wrong==null?null:n
+        s.wrong=null
+        return feedback(s,s.pick==null?help:'오른쪽에서 짝을 눌러요.')
+      }
+      const i=from?+from.slice(1):s.pick
+      if(i==null)return feedback(s,'왼쪽에서 이을 말을 먼저 눌러요.','retry')
+      if(s.links?.[i]!=null||Object.values(s.links||{}).includes(n))return
+      book.first[id+i]??=n
+      if(correct[i]!==n){
+        s.pick=i
+        s.wrong=n
+        return feedback(s,hints[i],'retry')
+      }
+      s.links??={}
+      s.links[i]=n
+      s.pick=null
+      s.wrong=null
+      s.done=Object.keys(s.links).length===left.length
+      feedback(s,success[i],'correct')
+    }
+  }
+}
+
+const roles=linkPairs('roles','하는 일과 도구를 이어요.',
+  ['상품의 줄무늬 정보 읽기','계산대 위에 놓인 상품 알아보기','상품의 모습 찍기'],
+  ['센서','바코드','카메라'],[1,0,2],
+  ['과자 봉지의 줄무늬를 찾아요.','우유가 놓인 받침을 살펴봐요.','사과 위에 둥근 렌즈가 있나요?'],
+  ['바코드를 읽어 상품의 이름과 값을 찾아요.','센서로 계산대에 물건이 놓인 걸 알아요.','카메라로 상품의 모습을 찍어요.'])
+
+;
+const {milkShelf,noticePair,heart,heartArt}=(()=>{
+  const css=document.createElement('style')
+  css.textContent=[
+    '.marketShelf{padding:2cqh 2cqw;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:100%;justify-items:center;gap:2cqh}',
+    '.marketShelf .marketMilk{display:grid;place-items:center;width:100%;height:100%;min-height:0;grid-template:100%/100%;background:linear-gradient(#e3f3ff,#f9fcff);border:2cqh solid #91b4d4;border-bottom-color:#426596;border-radius:14px;padding:1.8cqh}',
+    '.marketShelf .marketMilk .card{height:100%;width:60%;padding:3px}',
+    '.marketShelf .marketMilk svg{height:100%;width:100%}',
+    '.marketShelf .marketBag{position:relative;display:grid;align-content:center;justify-items:center;grid-template: minmax(0,1fr) auto / 100%;gap:1cqh;width:80%;height:100%;border-style:dashed;background:#edfff9}',
+    '.marketShelf .marketBag svg{width:100%;height:100%}',
+    '.marketShelf .marketBag.withMilk{background:#edfff9;border-style:solid}',
+    '.marketShelf .marketEmpty{padding:.5em .8em;border-radius:.6em;background:#fff4ce;color:#6a3c08}',
+    '.marketHeart{display:grid;grid-template-rows:minmax(0,1fr) max(var(--size),18cqh);gap:3cqh;height:100%}',
+    '.marketHeart .grid{gap:1.4cqw;grid-template-rows:minmax(0,1fr)}',
+    '.marketHeart .card.marketFeature,.marketChosen{display:grid;place-items:center;grid-template:minmax(0,1fr) auto/100%;gap:1.3cqh;padding:2cqh 1cqw}',
+    '.marketHeart .marketFeature svg,.marketChosen svg{width:100%;height:100%;display:block}',
+    '.marketHeart span,.marketChosen span{font-size:clamp(20px,2.2cqw,32px);line-height:1.3;text-wrap:balance}',
+    '.marketHeart .marketFeature .marketPaint{position:absolute;right:.4em;top:.4em;width:clamp(36px,4.2cqw,60px);height:auto;filter:drop-shadow(0 2px 1px #fff)}',
+    '.marketHeart .marketResponse{display:flex;gap:1.5cqw;align-items:center;justify-content:center;text-align:center;min-height:0}',
+    '.marketResponse .card{min-height:var(--size);padding:.3em 1em;flex:none}',
+    '.marketChosen{width:100%;height:100%;text-align:center}'
+  ].join('\n')
+  document.head.append(css)
+  const milk=()=>shopIcon('우유')
+  const basket=filled=>'<svg viewBox="0 0 220 160" aria-hidden="true">'+
+    '<path d="M40 82L80 22H140L180 82" fill="none" stroke="#3c5177" stroke-width="10" stroke-linejoin="round"/>'+
+    (filled?'<svg x="45" y="0" width="130" height="130">'+milk()+'</svg>':'')+
+    '<g stroke="#145565" stroke-width="5" stroke-linejoin="round"><path d="M17 77H203L180 150H40Z" fill="#4bd5b7"/><rect x="10" y="69" width="200" height="19" rx="7" fill="#a1f4d8"/><path d="M60 102L66 133M93 102V133M126 102V133M159 102L153 133" stroke-width="10" stroke-linecap="round"/></g></svg>'
+  const milkShelf={
+    id:'milkShelf',
+    title:s=>s.done?'우유 칸이 어떻게 달라졌나요?':'마지막 우유를 꺼내요.',
+    help:'우유를 끌거나 누른 뒤 장바구니를 눌러요.',
+    view(s){
+      const shelf=s.done?wrap('marketEmpty','우유가 부족해요.'):move('last',milk(),s.pick?'picked':'')
+      const bag=s.done?card('again',basket(true)+'다시 넣기','marketBag withMilk'):
+        spot('bag',basket(false)+'여기에 담아요.','marketBag')
+      return wrap('split',wrap('panel marketShelf','<strong>'+'우유 진열대'+'</strong>'+wrap('marketMilk',shelf))+
+        wrap('panel marketShelf','<strong>'+'내 장바구니'+'</strong>'+bag))
+    },
+    act(s,id,from){
+      if(id==='again'){
+        s.done=false
+        s.pick=false
+        return feedback(s,this.help)
+      }
+      if(s.done)return
+      if(id==='last'){
+        s.pick=!s.pick
+        return feedback(s,s.pick?'이제 장바구니를 눌러요.':this.help)
+      }
+      if(!s.pick&&from!=='last')return feedback(s,'진열대의 우유를 먼저 눌러요.','retry')
+      s.pick=false
+      s.done=true
+      feedback(s,'우유 칸이 비었어요. 우유가 부족하다는 알림이 떴어요.')
+    }
+  }
+  const noticePair=linkPairs('noticePair','다른 마트예요. 알맞은 안내를 이어요.',
+    ['과자가 얼마지?','우유가 다 떨어졌네!'],
+    ['우유가 부족해요.','과자 두 봉지에 3,200원이에요.'],[1,0],
+    ['얼마인지 물었어요. 값이 적힌 곳을 찾아요.','진열대에 우유가 남아 있나요?'],
+    ['과자 두 봉지의 값을 알려 줬어요.','우유가 부족한 진열대를 알려 줬어요.'])
+  const features=['가격 카트','부족 알림','길 안내']
+  const labels=['카트에 담은 상품의 값을 알려 줘요.','물건이 부족한 곳을 알려 줘요.','물건을 찾는 길을 보여 줘요.']
+  const examples=['새 예시예요. 이 과자는 두 봉지에 1,000원이에요.','우유 칸에 우유가 부족해요.','여기에서 우유 칸까지 가는 길이에요.']
+  const badge=on=>'<svg class="marketPaint" viewBox="0 0 52 48" aria-hidden="true"><path d="M26 44C21 39 3 27 3 15C3 2 19 -2 26 11C33 -2 49 2 49 15C49 27 31 39 26 44Z" stroke="#a52b59" stroke-width="4" stroke-linejoin="round" fill="'+(on?'#f34b86':'white')+'"/></svg>'
+  const feature=(i,read=true)=>shopIcon(features[i])+(read?'<span data-line>':'<span>')+labels[i]+'</span>'
+  const heart={
+    id:'heart',read:true,
+    title:s=>s.choice==null?'써 보고 싶은 기능의 하트를 칠해요.':'내가 고른 기능을 소개해요.',
+    help:'그림을 누르면 하트에 색이 칠해져요.',
+    view(s){
+      const cards=features.map((_,i)=>card('h'+i,feature(i,s.choice==null||s.choice===i)+badge(s.choice===i),'marketFeature','aria-pressed="'+(s.choice===i)+'"'))
+      const message=s.choice==null?'마음에 드는 기능을 하나 골라요.':examples[s.choice]
+      const said=s.choice==null?'':card('say','소개했어요.',s.done?'yes':'',s.done?'disabled':'')
+      return wrap('marketHeart',grid(3,cards.join(''))+wrap('marketResponse','<span data-line>'+message+'</span>'+said))
+    },
+    act(s,id){
+      if(id==='say'){
+        if(s.choice==null||s.done)return
+        s.done=true
+        return feedback(s,'내 생각을 말했어요. 다른 하트로 바꾸어도 좋아요.')
+      }
+      const i=+id.slice(1)
+      if(s.choice===i)return
+      book.first.heart??=i
+      s.choice=i
+      s.done=false
+      feedback(s,'왜 골랐나요? 사람이 무엇을 다시 살펴볼지도 말해요.')
+    }
+  }
+  function heartArt(){
+    return wrap('marketChosen sheet',feature(get('heart').choice))
+  }
+  return {milkShelf,noticePair,heart,heartArt}
+})()
+
+;
+const title='어떻게 계산했지?'
+const cart={id:'cart',title:'우유를 계산대에 올려요.',help:'해나의 장보기 예시예요. 우유를 끌거나 누른 뒤 빈 받침을 눌러요.',
+ view:s=>wrap('split',wrap('panel','<strong>해나의 장바구니</strong>'+wrap('opts shelf',shopIcon('장바구니')+(s.done?'':move('milk',shopIcon('우유'),'goods '+(s.pick?'picked':'')))))+
+ wrap('panel register','<strong>무인 계산대</strong>'+wrap('opts shelf',spot('pad',s.done?shopIcon('우유'):'빈 받침','pad')+wrap('stack','과자 두 봉지 · 2,000원'+(s.done?'<span>우유 한 개 · 1,400원</span>':'')+'<strong>합계 '+(s.done?'3,400':'2,000')+'원</strong>'))),'grid-template-columns:40% 1fr'),
+ act(s,id,from){
+  if(s.done)return
+  if(id==='milk'){s.pick=!s.pick;return feedback(s,s.pick?'이제 빈 받침을 눌러요.':this.help)}
+  if(!from&&!s.pick)return feedback(s,'먼저 우유를 골라요.','retry')
+  s.done=true;feedback(s,'이름과 값이 떴어요. 계산하는 사람이 없는데 어떻게 알았을까요?','correct','tryNext')
+ }}
+const see=quiz('see','우유를 놓으니 무엇이 더 나왔나요?',()=>wrap('panel','<strong>과자 두 봉지 · 2,000원</strong><strong>우유 한 개 · 1,400원</strong>합계 3,400원<span class="sumHint">왜 1,400원이 늘었나요?</span>'),['우리 집 주소','우유 이름과 값'],1,'계산대는 상품 정보를 찾아 값을 알려 줘요.','과자 아래에 새로 생긴 줄을 읽어요.')
+
+// 흐린 글씨를 쓸 자리만 확인한다. 글자의 뜻과 글씨 모양은 판정하지 않는다.
+function handwriting(id,title,model,after){
+ const step=180
+ const slots=Array.from(model,(ch,i)=>({ch,x:450+(i-model.length/2)*step+8})).filter(v=>v.ch!==' ')
+ const moved=line=>line.some((v,i)=>i>1&&Math.abs(v-line[i%2])>=12)
+ function used(s,x){
+   let left=900,right=0,top=240,bottom=0
+   for(const line of s.ink||[]){
+     if(!moved(line))continue
+     // 칸을 한 번에 가로지른 선과 여백의 점은 제외한다.
+     if(line.some((v,i)=>i%2?v<20||v>220:v<x-12||v>x+176))continue
+     for(let i=0;i<line.length;i+=2){
+       left=Math.min(left,line[i]);right=Math.max(right,line[i])
+       top=Math.min(top,line[i+1]);bottom=Math.max(bottom,line[i+1])
+     }
+   }
+   return right-left>20&&bottom-top>20
+ }
+ const ready=s=>slots.length?slots.every(v=>used(s,v.x)):(s.ink||[]).some(moved)
+ function background(s){
+   if(!slots.length)return '<path d="M35 176H865" stroke="#c6dbed" stroke-dasharray="16 10" stroke-width="3"/>'
+   return slots.map(({ch,x})=>'<rect data-letter="'+ch+'" x="'+x+'" y="38" width="164" height="164" rx="16" stroke="'+(used(s,x)?'#13866a':'#8ca8dd')+'" stroke-width="3" fill="'+(used(s,x)?'#e7faf0':'#f4f9ff')+'"/>'+
+      '<text x="'+(x+82)+'" y="164" fill="#94abd0" stroke="none" text-anchor="middle" font-size="134">'+ch+'</text>').join('')
+ }
+ return {id,title,model,help:'손가락이나 펜으로 써요. 고치려면 한 획씩 지워요.',
+ view:s=>wrap('stack',wrap('split',
+   '<svg class="paper" preserveAspectRatio="none" aria-label="내 글씨" viewBox="0 0 900 240" fill="none" stroke="#243d75" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">'+background(s)+
+   (s.ink||[]).map(line=>'<path d="M'+line.map(Number).join(' ')+'l0 0"/>').join('')+'<path/></svg>'+
+   wrap('stack',card('undo',icon('undo')+'한 획 지우기','',s.ink?.length?'':'disabled')+card('read','내 글 읽기',ready(s)?'picked':'',ready(s)?'':'disabled')),'width:100%;grid-template-columns:1fr 22%')),
+ act(s,key){
+   if(key==='undo'&&s.ink?.length)s.ink.pop()
+   s.done=key==='read'&&ready(s)
+   feedback(s,s.done?after:this.help,s.done?'correct':'')
+ },
+ mount(s){
+   const el=area.querySelector('.paper')
+   let pointer,pts
+   const draw=e=>{
+     if(pointer!==e.pointerId||!el.isConnected)return
+     const v=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse())
+     if(v.x<0||v.x>900||v.y<0||v.y>240)return
+     const x=Math.round(v.x),y=Math.round(v.y)
+     if(pts.at(-2)===x&&pts.at(-1)===y)return
+     pts.push(x,y);el.lastElementChild.setAttribute('d','M'+pts.join(' ')+'l0 0')
+   }
+   el.onpointerdown=e=>{if(!e.isPrimary||e.button||pointer!=null)return;e.preventDefault();el.setPointerCapture(e.pointerId);pointer=e.pointerId;pts=[];draw(e)}
+   el.onpointermove=draw
+   el.onpointerup=el.onlostpointercapture=el.onpointercancel=e=>{
+     if(pointer!==e.pointerId||!el.isConnected)return
+     draw(e);pointer=null
+     if(e.type==='pointerup'&&pts.length){
+       (s.ink??=[]).push(pts);s.done=false
+       const next=slots.find(v=>!used(s,v.x))
+       feedback(s,ready(s)?'다 썼으면 내 글 읽기를 눌러요.':next?'‘'+next.ch+'’ 칸에도 글씨를 써요.':this.help,'',clipsByText.get(title))
+     }
+     paint(false)
+   }
+ }}
+}
+
+function finish(art,summary){
+ return {id:'finish',title:s=>s.done?'오늘의 딱지를 붙였어요!':'딱지를 눌러 붙여요.',help:summary,
+ view:s=>wrap('split',picture(fmt(art,s)), 'grid-template-columns:1.6fr 1fr').replace(/<\/div>$/,wrap('panel',card('badge',icon('star')+(s.done?'참 잘했어요':'내 딱지'),'prize '+(s.done?'yes':''))+'<span>'+summary+'</span>')+'</div>'),
+ act(s){s.done=true;feedback(s,'위에서 내 활동을 다시 볼 수 있어요.','correct','')}}
+}
+
+const places=['마트','편의점','문구점','음식점']
+const experience={id:'experience',title:'무인 계산대를 본 곳을 모두 눌러요.',help:'계산하는 사람 없이 내가 계산하는 곳이에요.',
+ view:s=>wrap('stack',grid(4,places.map((v,i)=>card(i,shopIcon(v)+'<span data-line>'+v+'</span>','shopSpot '+(s.visited?.includes(i)?'yes':''))).join(''))+wrap('opts',card(4,'오늘 처음 봐요.',s.visited?.includes(4)?'picked':''))),
+ act(s,id){
+  const i=+id
+  let a=(s.visited||[]).filter(v=>v!==4)
+  s.visited=i===4?[4]:a.includes(i)?a.filter(v=>v!==i):[...a,i]
+  s.done=!!s.visited.length
+  feedback(s,i===4?'처음 봐도 괜찮아요. 함께 살펴봐요.':s.done?'더 고르거나 다시 눌러 바꿔요.':this.help)
+ }}
+function reveal(id,title,help,product,tool,result){
+ return {id,title,help,read:true,
+ view:s=>wrap('split',card('show',shopIcon(s.done?tool:product),'shopDemo')+wrap('panel',s.done?'<strong>'+tool+'</strong><span data-line>'+result+'</span>':help)),
+ act(s){s.done=!s.done;feedback(s,s.done?'한 번 더 누르면 처음 모습을 볼 수 있어요.':help,s.done?'correct':'')}}
+}
+const barcode=reveal('barcode','과자 봉지를 눌러 뒤집어요.','뒤쪽에 어떤 무늬가 있을지 생각해요.','과자','바코드','줄무늬를 읽어 미리 적어 둔 상품 이름과 값을 찾아요.')
+const sense=reveal('sense','우유를 눌러 받침에 올려요.','우유를 놓을 때 받침을 잘 봐요.','우유','센서','계산대에 물건이 놓인 걸 알아채요.')
+const photo=reveal('photo','사과를 눌러 사진을 찍어요.','계산대의 카메라로 찍는 예시예요.','사과','카메라','상품 모습을 찍어요. 인공지능은 센서와 카메라로 모은 정보를 보고 상품을 알아보는 일을 도와요.')
+const trace1=handwriting('trace1','바코드를 따라 써요.','바코드','줄무늬 정보를 읽어요. 쓴 이름을 읽어 봐요.')
+const trace2=handwriting('trace2','센서를 따라 써요.','센서','상품을 놓으면 알아채요. 쓴 이름을 읽어 봐요.')
+const trace3=handwriting('trace3','카메라를 따라 써요.','카메라','상품의 모습을 찍어요. 쓴 이름을 읽어 봐요.')
+const sum={id:'sum',title:'과자 한 봉지를 더 담아요.',help:'다시 해나의 계산대예요. 과자 한 봉지는 천 원이에요.',read:true,
+ view:s=>wrap('split',card('bag',shopIcon('과자')+(s.done?shopIcon('과자'):''),'bags')+wrap('panel',s.done?'<strong>합계 2,000원</strong>과자 두 봉지':'<strong>1,000원</strong>과자 한 봉지')),
+ act(s){s.done=!s.done;feedback(s,s.done?'상품 정보를 모아 두 봉지의 값을 더했어요. 다시 누르면 한 봉지를 빼요.':this.help)}}
+const reviewStore=quiz('reviewStore','우유가 부족하대요. 먼저 무엇을 할까요?',()=>shopIcon('부족 알림'),['진열대를 살펴요.','그냥 지나가요.'],0,'사람이 직접 보고 우유를 채울지 정해요.','안내가 맞는지 어디에서 확인할 수 있나요?')
+const real=quiz('real','세 가지 모두 상품을 알아보는 데 쓰일까요?',()=>wrap('opts toolSet',['바코드','센서','카메라'].map(v=>wrap('panel',shopIcon(v)+v)).join('')),['맞아요.','아니에요.'],0,'줄무늬를 읽고, 물건을 느끼고, 모습을 찍어 정보를 모아요.','세 도구가 하는 일이 각각 달랐어요.','바코드와 센서, 카메라가 하는 일을 생각해요.')
+const checkShelf=quiz('checkShelf','빈 칸을 알려 주면 사람은 안 봐도 될까요?',()=>shopIcon('부족 알림'),['맞아요.','아니에요.'],1,'알림이 와도 사람이 다시 보고 결정해요.','알림을 보고 우유 칸을 확인한 일을 떠올려요.')
+const pages=[cart,see,experience,barcode,trace1,sense,trace2,photo,trace3,roles,milkShelf,noticePair,heart,sum,reviewStore,real,checkShelf,finish(heartArt,'내가 고른 기능은 어떤 정보를 알려 주나요?')]
+pages.forEach((p,i)=>p.name=['장바구니','상품 정보','본 곳','줄무늬','바코드 쓰기','받침','센서 쓰기','사진','카메라 쓰기','역할 잇기','우유 꺼내기','안내 잇기','하트','두 봉지','진열대','세 도구','사람의 일','내 딱지'][i])
+
+;
+startLesson()</script><script src="../lesson-ui.js"></script></body></html>

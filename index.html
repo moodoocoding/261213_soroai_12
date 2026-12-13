@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko" data-combined>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>에이랑 아이랑 · 초급</title>
+<link rel="icon" href="home/a.webp">
+<link rel="stylesheet" href="home/home.css">
+<script defer src="home/records.js"></script>
+<script defer src="home/pictures.js"></script>
+<script defer src="home/activities.js"></script>
+<script defer src="home/home.js"></script>
+</head>
+<body>
+<main id="home">
+  <header>
+    <h1><img src="home/logo.webp" alt="난생처음 인공지능 에이랑 아이랑" draggable="false"></h1>
+    <div class="tools left"><button id="stars" class="pill" aria-label="내 별 딱지"><span data-icon="star"></span>별 딱지<span id="tally"></span></button><button class="round" id="sound" aria-label="홈 소리 끄기"></button></div>
+    <div class="tools">
+      <button class="pill" id="gallery"><span data-icon="art"></span>내 작품</button>
+      <button class="pill" id="all"><span data-icon="grid"></span>전체 수업</button>
+    </div>
+  </header>
+  <section class="hero" aria-label="오늘의 수업">
+    <button class="robot pink" id="aGuide" aria-label="에이의 별 딱지 안내" aria-describedby="badgeTip"><img src="home/a.webp" alt="" draggable="false"><span class="cue" data-icon="sound"></span><span class="tip" role="status" id="badgeTip">별 딱지를 눌러요.</span></button>
+    <div class="welcome">
+      <button id="start"></button>
+    </div>
+    <button class="robot mint" id="iGuide" aria-label="아이의 수업 안내" aria-describedby="chooseTip"><img src="home/i.webp" alt="" draggable="false"><span class="cue" data-icon="sound"></span><span class="tip" role="status" id="chooseTip">궁금한 그림을 눌러 봐요.</span></button>
+  </section>
+  <section id="shelf" aria-label="수업 고르기">
+    <div class="track">
+      <button class="round" id="prev" aria-label="앞 수업 다섯 개"><span data-icon="left"></span></button>
+      <div id="cards" aria-live="polite"></div>
+      <button class="round" id="next" aria-label="뒤 수업 다섯 개"><span data-icon="right"></span></button>
+    </div>
+    <nav id="pages" aria-label="수업 묶음"></nav>
+  </section>
+  <p id="warning" role="status" hidden>이 창에서는 기록을 저장할 수 없어요.</p>
+</main>
+<dialog id="panel" aria-labelledby="heading">
+  <div class="bar"><h2 id="heading"></h2><button class="round" id="close" aria-label="닫기" autofocus><span data-icon="close"></span></button></div>
+  <div id="content"></div>
+</dialog>
+<section id="room" hidden aria-label="수업">
+  <div class="toolbar">
+    <button id="exit"><span data-icon="home"></span>홈</button>
+    <strong id="current"></strong>
+    <button id="continue"></button>
+  </div>
+  <div id="screen"></div>
+</section>
+</body>
+</html>

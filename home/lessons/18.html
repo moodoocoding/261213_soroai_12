@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>에이랑 아이랑 · 18차시 스스로 달리는 자동차 · 수업 예시</title>
+<style>/* 강원교육모두체 Bold · 강원특별자치도교육청 https://www.gwe.go.kr/main/content.do?key=m2307211207715 */
+@font-face{font-family:GangwonEduAllBold;src:url('../GangwonEduAllBold.woff') format('woff');font-display:swap}
+:root{
+ --paper:#eaf6ff;--ink:#1c2c58;--blue:#4147bd;--deep:#302f90;--soft:#eaeaff;--line:#7074be;
+ --accent:#64f0e1;--trim:#128780;--cloud:#ccf8f3;--cue:#064c53;
+ --rim:#c6dbed;--shadow:#c7deef;--tile:#f0f5fc;--tag:#243d75;
+ --green:#067662;--size:clamp(50px,8vh,68px);--elev:0 4px 0 var(--shadow);--type:clamp(21px,2.05vw,32px);color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--ink);background:var(--paper);font:400 var(--type)/1.3 GangwonEduAllBold,sans-serif;word-break:keep-all;user-select:none;overscroll-behavior:none}
+button{display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font:inherit;color:inherit;border:0;padding:0;background:none;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible,canvas:focus-visible{outline:4px solid #f28f00;outline-offset:3px}
+button:active:enabled{filter:brightness(.94)}
+button svg{pointer-events:none}
+[hidden]{display:none!important}
+.ico{width:1.18em;height:1.18em;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+#board{height:100vh;height:100dvh;max-width:1840px;margin:auto;display:grid;grid-template-rows:calc(var(--size) + 2vh) 10vh minmax(0,1fr) 15vh;gap:.9vh;padding:1.5vh 4vw .8vh}
+header,footer,.options,#menu{display:flex;align-items:center;gap:clamp(12px,1.4vw,26px)}
+header{position:relative;justify-content:space-between}
+.round,#menu{height:var(--size);border-radius:99px;background:white;box-shadow:var(--elev);color:#284471;border:2px solid #ebe5d6}
+.round{width:var(--size);font-size:calc(var(--size)*.42)}
+#menu{position:absolute;left:50%;transform:translateX(-50%);padding:0 1.7vw;font-size:clamp(20px,2vw,30px);gap:1.2vw}
+#menu .ico{color:var(--blue)}
+#menu .progress{display:flex;gap:.6vw;align-items:center}
+.progress i{width:clamp(13px,1.25vw,22px);aspect-ratio:1;background:#dde3ec;border-radius:50%;display:grid;place-items:center}
+.progress i.on{background:var(--blue);width:clamp(28px,2.7vw,48px);aspect-ratio:2.15;border-radius:40px}
+.progress i.past{background:var(--green)}
+#menu .progress i.past .ico{width:85%;height:85%;color:white;stroke-width:4}
+#task{align-self:center;text-align:center;font-size:clamp(29px,min(3.45vw,5.7vh),54px);letter-spacing:-.02em;line-height:1.25;margin:0;font-weight:400;outline:none;text-wrap:balance}
+#area{position:relative;container-type:size;min-height:0;min-width:0}
+footer{gap:1.2vw;padding:0 .3vw;position:relative}
+#replay{position:relative;height:clamp(64px,13vh,145px);width:clamp(76px,9vw,155px);flex:none}
+#replay img{object-fit:contain;width:100%;height:96%;filter:drop-shadow(0 3px 0 #e3d9c6)}
+#replay span{position:absolute;right:0;bottom:2%;display:grid;place-items:center;width:3.1vw;max-width:44px;min-width:30px;aspect-ratio:1;border:2px solid white;border-radius:50%;background:var(--blue);color:white;font-size:.72em}
+#replay.talking img{animation:nod .65s alternate infinite}
+@keyframes nod{to{rotate:4deg;translate:0 -3px}}
+#tip{position:relative;max-width:64%;border-radius:25px;padding:1.25vh 1.7vw;background:#f1e9d7;color:#4f462f;font-size:clamp(19px,1.92vw,31px);text-wrap:balance;line-height:1.22}
+#tip:before{content:"";position:absolute;left:-9px;top:calc(50% - 10px);width:20px;height:20px;rotate:45deg;background:inherit;border-radius:4px}
+#tip.correct{background:#d7f4e8;color:#05604b}
+#tip.retry{background:#ffebbc;color:#744405}
+#meter{margin-left:auto;display:flex;align-items:center;gap:.5vw}
+#meter .ico{stroke:#d5c7a3;fill:#f1e8cd;width:3.15vw;height:3.15vw;stroke-width:1.6}
+#meter .lit{fill:#ffd343;stroke:#af6d03}
+.blue,.quiet{min-height:var(--size);padding:0 2vw;border-radius:100px;min-width:11vw}
+.blue{background:var(--blue);color:#fff;box-shadow:0 5px 0 #1246ab}
+.quiet{background:#ebeff5}
+#go{flex:none}
+@media(hover:hover){.round:hover,#menu:hover,.quiet:hover{background:#edf5ff}.blue:hover{background:#114fca}}
+#notice{position:absolute;z-index:5;left:11vw;top:1vw;max-width:21vw;background:#ffefc9;color:#663703;border-radius:15px;font-size:clamp(18px,1.5vw,22px);padding:6px 12px;margin:0}
+#rotate{display:none}
+@media(orientation:portrait){#board{display:none}#rotate{height:100dvh;display:grid;place-items:center;padding:6vw}}
+dialog{border:0;border-radius:32px;padding:clamp(20px,3vw,45px);width:min(74vw,940px);max-height:90dvh;background:#fffdf6;color:inherit;text-align:center;box-shadow:0 20px 80px #19274b33}
+dialog::backdrop{background:#101f46aa}
+dialog h2{font-weight:400;font-size:1.35em;margin:0 0 3.6vh}
+#close{position:absolute;right:2vw;top:2vh}
+.places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6vw}
+.places button{position:relative;display:grid;place-items:center;min-height:19vh;align-content:center;gap:1vh;background:#f4edde;border:3px solid transparent;border-radius:25px;font-size:.95em}
+.places button[aria-current=true]{background:#e4efff;border-color:var(--blue)}
+.places button>.ico{position:absolute;top:9px;right:9px;color:var(--green)}
+.places button>svg:first-child{height:9vh;width:10vw}
+.places button:hover{border-color:var(--blue)}
+.promptActions{display:flex;justify-content:center;gap:24px}
+#area.nudge :is(.now,.petal,.answerPair button,.ex-question button,.mv-row:first-child .mv-scene,.mv-tray){animation:bright 1.1s 2}
+#area.nudge .now{outline:4px solid #ffbd35;outline-offset:3px}
+#area.nudge .observed .petal{animation:none}
+@keyframes bright{50%{filter:drop-shadow(0 0 7px #ffc744)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+
+.skies{display:grid;grid-template-columns:1fr 1fr;height:100%;gap:2cqw}
+.night{overflow:hidden;position:relative;border-radius:3cqw;background:linear-gradient(170deg,#111943,#193a74 46%,#466bbe 71%,#b4dcfb 95%);box-shadow:0 6px #e8dfce}
+.horizon{position:absolute;width:100%;height:100%;inset:0}
+.skyName{position:absolute;left:4%;top:5%;background:#ffffff21;border:1px solid #ffffff40;padding:.6vh 1.45vw;border-radius:30px;color:#fff;font-size:clamp(19px,1.8vw,32px)}
+.pin{display:grid;place-items:center;position:absolute;translate:-50% -50%;width:clamp(56px,min(8cqw,22cqh),130px);aspect-ratio:1;border-radius:50%}
+.pin>svg:first-child{width:61%;overflow:visible}
+.pin.bright{color:#ffde51;background:radial-gradient(#ffe67877,transparent 70%)}
+.bright>svg:first-child{filter:drop-shadow(0 0 8px #ffc933a8)}
+.bright>svg:first-child path:first-child{stroke:#fff2a1;stroke-width:4px}
+.pin.dim{color:#c3c9ef;filter:drop-shadow(0 2px 2px #212355)}
+.pin.dim>svg:first-child{width:53%}
+.pin.caught,.pin.same{box-shadow:inset 0 0 0 4px #72ffdf}
+.pin.same{box-shadow:inset 0 0 0 4px white;animation:pairHint .66s 2 alternate}
+.pin>.ico{position:absolute;bottom:-2%;right:-2%;background:#77fde2;padding:4%;width:33%;height:33%;stroke-width:4;stroke:#103750;border-radius:50%}
+@keyframes pairHint{50%{background-color:#ffffff3b}}
+.now .pin:enabled:hover{background-color:#ffffff24}
+#meter .won .ico{fill:#ffcc39;stroke:#b66c02}
+.botany,.petal,.bouquet,.petal>span,.answerPair{display:flex;align-items:center;justify-content:center}
+.botany{height:100%;flex-direction:column;gap:5cqh}
+.bouquet{gap:2.4cqw}
+.petal{flex-direction:column;padding:1.05cqw;border-radius:2.5cqw;background:white;box-shadow:0 5px #e2ddcc;border:3px solid #e5dcc9;gap:2.4cqh;font-size:clamp(20px,2.2cqw,35px)}
+.leafPhoto{width:min(25cqw,67cqh);aspect-ratio:1;background-size:302% 302%;border-radius:1.85cqw}
+.observed .leafPhoto{width:min(23cqw,44cqh)}
+.petal>span{gap:10px}
+.petal .ico{color:var(--blue)}
+.petal.highlight{border-color:var(--blue);box-shadow:0 4px var(--blue)}
+.answerPair{gap:2cqw}
+.answerPair button{background:white;border:3px solid var(--blue);color:var(--blue);padding:0 2vw;min-height:var(--size);border-radius:22px;min-width:24cqw}
+.answerPair button.rightAnswer{background:var(--green);color:white;border-color:var(--green)}
+.answerPair button:disabled:not(.rightAnswer){color:#526077;border-color:#cfd4dd}
+
+
+/* 하늘색 바탕, 조작할 곳은 민트색, 선택과 진행은 보라색 */
+.round,#menu{color:var(--tag);border-color:var(--rim)}
+.progress i:not(.on,.past){background:#aebbd2}
+#tip:not(.retry,.correct){color:var(--cue);background:var(--cloud);box-shadow:inset 0 0 0 2px var(--trim)}
+#tip:not(.retry,.correct)::before{border-left:2px solid var(--trim);border-bottom:2px solid var(--trim)}
+#tip.correct{background:#d4f7de;color:#135230}
+#tip.retry{background:#ffe8a6;color:#6d3900}
+.night{box-shadow:0 5px 0 var(--shadow)}
+.skyName{background:#17214d;border:1px solid #96a7d1}
+.now:has(.pin:enabled){box-shadow:0 0 0 4px var(--accent),0 0 0 6px var(--trim),0 10px 0 var(--shadow)}
+.now:has(.pin:enabled) .skyName{background:var(--accent);color:#112449;border-color:var(--accent)}
+#meter .ico{stroke:#68799c;fill:white}
+#meter .won .ico{stroke:#995306;fill:#ffce40}
+.blue,.ex-jobs button[data-act=finish],:is(.ex-question,.ex-jobs) button[aria-pressed=true]{box-shadow:0 5px 0 var(--deep)}
+.blue:hover{background:var(--deep)}
+dialog{background:white}
+.places button{background:var(--tile)}
+.places button[aria-current=true],.mv-tray[aria-pressed=true]{background:var(--soft);border-color:var(--blue)}
+.places button:hover{border-color:var(--blue)}
+.petal:not(.highlight){border-color:var(--trim);box-shadow:0 4px 0 var(--shadow)}
+.answerPair button:not(:disabled),:is(.ex-question,.ex-jobs) button:not([aria-pressed=true],[data-act=finish]){border-color:var(--blue);color:var(--blue);box-shadow:0 4px 0 var(--shadow)}
+.mv-zone,.mv-slot{border-color:var(--line);color:var(--ink);background:white}
+.mv-zone.mv-hover,.mv-current{background:var(--cloud);border-color:var(--trim);color:var(--cue)}
+.mv-bin.mv-ready .mv-zone{background:var(--cloud);color:var(--cue);border-color:var(--trim)}
+.mv-bin.mv-hover .mv-zone{background:var(--accent);color:#14213e}
+.mv-row:first-child .mv-scene{border-color:var(--trim);box-shadow:0 4px 0 var(--shadow)}
+.mv-placed .mv-tray{background:white}
+.ex-draw:not(.ex-preview) .ex-paper{box-shadow:0 0 0 3px var(--trim),0 6px 0 var(--shadow)}
+.ex-question small{color:var(--tag)}
+
+#board{padding-inline:3vw;grid-template-rows:calc(var(--size) + 1.5vh) 10vh minmax(0,1fr) 15vh}
+#menu{white-space:nowrap;max-width:58vw}
+#task{font-size:clamp(25px,min(3.12vw,5.3vh),52px)}
+#replay img{width:auto;max-width:100%;height:93%;aspect-ratio:640/721}
+#replay:after{content:"";position:absolute;left:50%;top:61.5%;translate:-50% -50%;width:min(2.1vw,3vh);height:min(1.9vw,2.6vh);background:#86ffe9;border:2px solid #39748f;border-radius:50%}
+#tip{max-width:66%;font-size:clamp(19px,min(2vw,3.55vh),31px)}
+#meter{display:none}#go{margin-left:auto}
+#area{padding:0 0 6px;display:grid;place-items:stretch;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#notice{left:9vw;top:0;width:17vw;font-size:17px}
+#menu small{font-size:.8em;color:var(--tag)}
+.row,.stack,.opts,.split,.grid,.panel{display:flex;align-items:center;justify-content:center;gap:clamp(9px,1.3vw,24px);min-height:0;min-width:0}
+.row,.stack,.split,.grid{height:100%}
+.stack{flex-direction:column;gap:2.8cqh}
+.split,.grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:100%;align-items:stretch}
+.grid{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));grid-auto-rows:1fr;grid-template-rows:none;gap:clamp(8px,1.6cqh,18px)}
+.panel,.card,.sheet{background:white;border-radius:clamp(16px,2vw,32px);box-shadow:var(--elev);text-align:center}
+.panel{flex-direction:column;padding:2cqh 2vw;line-height:1.48;font-size:1.1em}
+.panel strong{font-weight:400;font-size:1.25em;color:var(--blue)}
+.card{position:relative;min-width:48px;min-height:48px;border:3px solid var(--trim);padding:5px 1vw;font-size:inherit;line-height:1.15;touch-action:manipulation}
+.card[aria-pressed=true],.card.picked{background:var(--soft);border-color:var(--blue);color:var(--deep);box-shadow:0 0 0 2px var(--blue)}
+.card.yes{background:#d7f9e7;border-color:var(--green);color:#045e46}
+.card.yes:after{content:"✓";position:absolute;top:-2px;right:-2px;color:white;background:var(--green);height:1.23em;width:1.23em;border-radius:60px;display:grid;place-items:center;font-family:sans-serif;font-weight:bold;font-size:.85em}
+.card.no{border-color:#c67200;background:#fff2cc}
+.card:disabled:not(.yes){opacity:.66}
+.card>svg:not(.ico){max-height:100%;max-width:100%;flex-shrink:1;min-width:0}
+.opts{flex:none;width:100%}.opts>.card{min-height:var(--size);min-width:21vw;padding:.32em 1em;font-size:1.1em}
+.picture{display:grid;place-items:center;position:relative;width:100%;flex:1;min-height:0;grid-template-rows:100%;grid-template-columns:100%;overflow:hidden;border-radius:24px}
+.picture>svg,.art>svg{width:100%;height:100%;display:block}
+.paper{background:white;border:3px solid var(--trim);width:100%;height:100%;touch-action:none;border-radius:24px;box-shadow:var(--elev)}
+[data-move]{touch-action:none;cursor:grab}
+.ghost{position:fixed;z-index:50;opacity:.86;pointer-events:none;transform:translate(-50%,-58%);padding:0;background:#fff;border-radius:18px;border:3px solid var(--blue);display:grid;place-items:center}
+.ghost svg{width:100%;height:100%}
+#area .hot{outline:4px solid #ffae00;outline-offset:-4px}
+#popup .grid{height:auto;grid-auto-rows:minmax(var(--size),auto)}
+#popup .grid .card{min-height:var(--size)}
+#popup .quiet{margin-top:2vh}
+.prize{padding:1em 2em;font-size:1.3em}.prize .ico{width:2.8em;height:2.8em;fill:#ffe371;color:#b36b11}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+#popup{width:min(86vw,1200px);padding:2.4vh 2vw;max-height:96dvh}
+#popup h2{margin:0 0 1.5vh}
+#popup .grid{--cols:4!important;gap:1.2vh 1vw}
+#popup .grid button{font-size:.92em}
+#popup .grid .card.yes{padding-right:1.4em}
+.prize{padding:.65em .75em;flex-direction:column}
+
+.credit{font:clamp(13px,1.25vw,19px)/1.3 GangwonEduAllBold,sans-serif;margin-top:1.5vh;color:#344972}.credit span{white-space:nowrap}
+
+.road{position:relative;align-self:center;justify-self:center;width:100%;max-width:calc(298cqh - 18px);aspect-ratio:3;overflow:hidden;border-radius:24px}
+.road>svg{width:100%;height:100%}
+.child{flex-direction:column;width:100%;height:83%;padding:.4em}
+.child svg{height:72%;width:100%}
+.stripe{position:absolute;left:68%;top:68%;translate:-50% -50%;width:16%;height:50%;border:4px dashed #087266;background:#cbfffa96;color:#053e41;text-shadow:0 2px white;font-size:1.12em}
+.bus{height:auto;min-height:var(--size);top:58%;width:auto;background:#fff}
+.thing,.noun{height:100%;white-space:nowrap;overflow:hidden}
+.thing svg{width:32%;height:95%}
+.noun{flex-direction:column;gap:0}
+.noun svg{height:62%;width:86%}
+.stack>.grid{width:100%;flex:1}
+.comp{flex-direction:column;gap:1em;padding:1vw}
+.comp svg{width:100%;height:65%}
+.lessonPicture{width:100%;min-height:0;flex:1}
+.lessonPicture svg{height:100%;width:100%}
+.stack>.panel{flex:none}
+
+.lessonPicture{position:relative}
+.timeMark{position:absolute;top:3%;left:2%;background:white;border-radius:40px;padding:.23em .62em;color:var(--cue)}
+.finalRoad{width:100%;text-align:center}
+.distances{width:100%;height:clamp(64px,22cqh,116px);flex:none}
+.distance{display:flex;align-items:center;justify-content:center;gap:.55em}
+.squares{display:flex;gap:.14em}
+.squares i{width:1.12em;height:1.12em;border-radius:5px;background:#f1f7fc;border:2px solid #90aeca}
+.squares .covered{background:#3659b3;border-color:#294691}
+</style><link rel="stylesheet" href="../lesson-ui.css"></head>
+<body>
+<main id="board">
+  <header>
+    <button class="round" id="back" aria-label="이전 활동"></button>
+    <button id="menu" aria-label="활동 고르기" aria-haspopup="dialog"></button>
+    <div class="options">
+      <button id="reset" class="round" aria-label="이 차시 처음부터"></button>
+      <button id="audio" class="round" aria-label="소리 끄기" aria-pressed="false"></button>
+    </div>
+  </header>
+  <h1 id="task" tabindex="-1"></h1>
+  <section id="area" aria-labelledby="task"></section>
+  <footer>
+    <button id="replay" aria-label="에이의 안내 다시 듣기"><img src="../media/v1-190d9634998175df5b7067fc.webp" alt=""><span></span></button>
+    <div id="tip" role="status"></div>
+    <div id="meter"></div>
+    <button id="go" class="blue" hidden></button>
+  </footer>
+</main>
+<p id="notice" role="alert" hidden></p>
+<dialog id="popup" aria-labelledby="dialogName"></dialog>
+<div id="rotate">태블릿을 가로로 돌려 주세요.</div>
+<script src="../records.js"></script><script src="../lesson-store.js" data-lesson="18"></script><script>// 원본 실행 전, 연습 창에만 일회용 저장소와 선택한 활동의 시작 위치를 준다.
+;(()=>{
+ const args=new URLSearchParams(location.search)
+ const practice=args.has('practice')||location.pathname.includes('/home/practice/')
+ const n=typeof skyStore==='undefined'?Number(args.get('lesson')):skyStore.n
+ const i=Number(args.get('practice'))||0
+ const ids=['hello','try','ask','cats','draw','finish']
+ const state=n===1?{id:ids[i],states:{}}:
+   n<=5?{pos:i,limit:i,first:{},answers:{}}:
+   n<=9?{at:i,first:{},answers:{}}:
+   n<=13?{i,seen:i,work:{}}:
+   n<=17?{idx:i,states:{}}:
+   n<=21?{at:i,first:{},states:{}}:{index:i,book:{}}
+ if(!practice){window.skyInitial=state;return}
+ state.muted=args.get('silent')==='1'
+ const prefix='sky'+String(n).padStart(2,'0')
+ const store=new Map([[prefix+'-v1',JSON.stringify(state)]])
+ let first=i,furthest=i,current=state
+ const position=d=>n===1?ids.indexOf(d.id):d.pos??d.at??d.i??d.idx??d.index
+ function save(k,value){
+   store.set(k,String(value))
+   if(k!==prefix+'-v1')return
+   current=JSON.parse(value)
+   const at=position(current)
+   if(first>0&&at===0)first=furthest=0 // 차시 처음부터 다시 한 경우
+   furthest=Math.max(furthest,at)
+ }
+ Object.defineProperty(window,'localStorage',{value:{
+   getItem:k=>store.get(k)??null,setItem:save,
+   removeItem:k=>store.delete(k),clear:()=>store.clear()
+ }})
+ window.skyPractice={n,i}
+ window.addEventListener('storage',e=>e.stopImmediatePropagation(),true)
+ if(!i)return
+ // 앞선 작품이 없는 장면으로 역행하지 않는다. 1차시 활동 내부의 이전 단계는 유지한다.
+ document.addEventListener('click',e=>{
+   if(!first||!e.target.closest('#back')||position(current)!==first)return
+   if(n===1){
+     const s=current.states[current.id]||{}
+     if(current.reading||s.n||s.page==='quiz'||s.step||s.compare)return
+   }
+   e.stopImmediatePropagation()
+   e.preventDefault()
+   if(window!==parent)parent.postMessage(prefix+'-practice-list','*')
+ },true)
+ // 차시의 원래 목록에서 이번에 실제 방문한 범위만 이동할 수 있게 한다.
+ document.addEventListener('DOMContentLoaded',()=>{
+   const selectors=n===1?'[data-open]':n<=5?'[data-jump]':n<=9?'.choices [data-act]':
+     n<=13?'[data-a^="at"]':n>=18&&n<=21?'[data-id]':'#jump option'
+   for(const dialog of document.querySelectorAll('dialog')){
+     new MutationObserver(()=>{
+       if(!first||!dialog.open)return
+       for(const el of dialog.querySelectorAll(selectors)){
+         const d=el.dataset
+         const at=n===1?ids.indexOf(d.open):Number(d.jump??d.act??d.a?.slice(2)??d.id??el.value)
+         if(!Number.isInteger(at))continue
+         // 2~13차시는 답을 고쳐 지운 뒤의 잠금도 지킨다.
+         el.disabled=at<first||at>furthest||(n>=2&&n<=13&&el.disabled)
+       }
+     }).observe(dialog,{childList:true,subtree:true,attributeFilter:['open']})
+   }
+ })
+})()
+
+</script><script>'use strict'
+const $ = id => document.getElementById(id)
+
+const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))
+const paths = {
+  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+  record:'M8 5H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3 M8 3h8v4H8z M8 14l3 3 5-6',
+  right:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',close:'M6 6l12 12M6 18 18 6',
+  sound:'M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6M19 5q7 7 0 14',
+  star:'M12 2l3.3 6.4 7 1-5.1 5 1.2 7L12 18l-6.4 3.4 1.2-7-5.1-5 7-1Z',
+  check:'M4 12l5 5L20 6', play:'M7 4l12 8-12 8z', home:'M2 11l10-9 10 9M5 9v12h14V9M10 21v-7h4v7',
+  print:'M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11h1',
+  reset:'M4 4v6h6M4 10a8.3 8.3 0 1 1 .5 6'
+}
+function icon(k) {
+  return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`
+}
+paths.mute='M3 9h4l5-4v14l-5-4H3z M16 9l6 6m0-6-6 6'
+paths.grid='M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'
+paths.undo='M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3'
+
+;
+const number="18", local={"tryWrong":{"text":"다시 생각해 봐요.","url":"../media/v1-e3c37052cb82824eeeeede71.mp3"},"tryCorrect":{"text":"맞았어요!","url":"../media/v1-f65a5eecc4573f95e2769552.mp3"},"tryNext":{"text":"이제 문제를 풀어 볼까요?","url":"../media/v1-8eacb1b953a2acb09d1ba9b4.mp3"},"pieceRetry":{"text":"조금 더 가까이 옮겨 볼까요?","url":"../media/v1-134c3b2831b1ebe0e32f3119.mp3"},"tryChoice":{"text":"네, 또는 아니요를 골라요.","url":"../media/v1-025174ec608cc47b118660a1.mp3"},"retry":{"text":"다시 생각해 보고 내 답을 골라요.","url":"../media/v1-00739f11fff74017ab881cd4.mp3"},"sayjono6":{"text":"태풍이를 횡단보도로 옮겨요.","url":"../media/v1-6d92c3800d58933ced595960.mp3"},"say1bgiuvj":{"text":"미래 도시 체험관이에요. 태풍이를 끌거나 누른 뒤 줄무늬를 눌러요.","url":"../media/v1-86dcf27461f3506af9a3b2b6.mp3"},"saymwg7y1":{"text":"차가 스스로 멈췄어요!","url":"../media/v1-b28a5696b893918971574c7c.mp3"},"saywc39wh":{"text":"흰 줄무늬가 있는 곳을 눌러요.","url":"../media/v1-2becfd979905b6c47f274f58.mp3"},"say150h2p1":{"text":"먼저 태풍이를 눌러요.","url":"../media/v1-5138f62ecf169e87b3197627.mp3"},"say1wggorz":{"text":"차가 스스로 멈춘 까닭을 말해 봐요.","url":"../media/v1-30daafb7265a59a31d1c4f48.mp3"},"say1j8qa8c":{"text":"차가 무엇을 보고 멈췄을까요?","url":"../media/v1-325694a1d537f283aeb0447f.mp3"},"say143da4a":{"text":"카메라와 센서로 길을 건너는 사람을 살펴봤어요.","url":"../media/v1-2d9af823ce476c99b6bbcaf4.mp3"},"says6xi0x":{"text":"횡단보도 위를 다시 살펴봐요.","url":"../media/v1-f2181fbe149a308f2f7cab4e.mp3"},"say2jcuqp":{"text":"버스 뒤에 사람이 없다고 할 수 있나요?","url":"../media/v1-969c997d999c6545b2f725ac.mp3"},"say1vit8sk":{"text":"버스가 가렸어요. 뒤에 누가 있는지 살펴봐요.","url":"../media/v1-6c6af42d69606bd02e6221ff.mp3"},"sayr15zwr":{"text":"버스 너머까지 다 보이나요?","url":"../media/v1-94e4a123cf53f2f54470657a.mp3"},"sayddgfgr":{"text":"버스에 가린 곳을 생각해 봐요.","url":"../media/v1-265bfb0e7abb1468649e2ffa.mp3"},"sayqby2ua":{"text":"버스 뒤를 살펴요.","url":"../media/v1-c9f1d43cd90180bc60d6a7e6.mp3"},"say13a5hn4":{"text":"버스를 눌러 옆으로 보내요.","url":"../media/v1-79b39fcb0d6e3d9cb32bb13f.mp3"},"say17ffbss":{"text":"버스 뒤에 태풍이가 있었어요. 보이지 않아 놓칠 수 있어요.","url":"../media/v1-9eb370194089717766b85979.mp3"},"say6sjivg":{"text":"사람도 길을 함께 살피는 까닭은 뭘까요?","url":"../media/v1-8a267b9668995e53b83cdf67.mp3"},"sayqgp3dx":{"text":"가려진 사람을 놓칠 수 있어요.","url":"../media/v1-6526a8aa690907ed46cf675b.mp3"},"say1mjlio2":{"text":"차가 언제나 다 알아봐요.","url":"../media/v1-1f365b8b50f217f82d9d3341.mp3"},"say1559vap":{"text":"보이지 않는 곳이 있어 사람이 함께 살펴야 해요.","url":"../media/v1-7a0fc5f5693b87d1424d81bc.mp3"},"say1dk9mbw":{"text":"버스가 있을 때 태풍이가 보였나요?","url":"../media/v1-7df372ca13e50cd72f282c9b.mp3"},"say1120xpv":{"text":"앞차를 따라갈 때 속도를 줄인 모습은요?","url":"../media/v1-b4a8264076e44272a8663ad6.mp3"},"sayjducpm":{"text":"아예 멈춰 서요.","url":"../media/v1-8b288dfeed7c49e7fd7d5aca.mp3"},"say1k90652":{"text":"조금씩 움직여요.","url":"../media/v1-cb90182e1abae8cf847205f8.mp3"},"saylvsx9r":{"text":"천천히 가는 차는 움직여요. 멈춘 차는 제자리에 있어요.","url":"../media/v1-51ec389ceb2ed1d42c62d353.mp3"},"sayq33npv":{"text":"앞차를 따라가는 차가 움직이는지 살펴봐요.","url":"../media/v1-054aa995ae13eda4eabd0423.mp3"},"say1r4m7nj":{"text":"손가락이나 펜으로 써요. 고치려면 한 획씩 지워요.","url":"../media/v1-8b88a19e7cbc11d8ddf50b2e.mp3"},"sayzi51b9":{"text":"다 썼으면 내 글 읽기를 눌러요.","url":"../media/v1-fe777f5984747d5b04f691b4.mp3"},"say1vg1dgr":{"text":"오늘의 딱지를 붙였어요!","url":"../media/v1-ac5a47a19ce9e89b9fd971b3.mp3"},"say6ygg0q":{"text":"딱지를 눌러 붙여요.","url":"../media/v1-00add959f432c6f8c6cfd432.mp3"},"say1tvwdh":{"text":"위에서 내 활동을 다시 볼 수 있어요.","url":"../media/v1-9175280d22f5423bd844804f.mp3"},"say1et4vof":{"text":"차가 살필 그림 다섯 개를 찾아요.","url":"../media/v1-ac5a6e4e8515ebf5cbce1347.mp3"},"say11o7ue9":{"text":"이 길에서 먼저 살펴야 할 것을 눌러요.","url":"../media/v1-3109ebb57f48782ded35f8dd.mp3"},"say1derzbj":{"text":"길 위에 있거나 차에 신호를 주는 것을 찾아요.","url":"../media/v1-8ccc323ec48eaa683c77618c.mp3"},"say1ulvtep":{"text":"다섯 가지를 찾았어요. 이제 이름을 채워요.","url":"../media/v1-e1bfd961340929ad4a9565a7.mp3"},"say13cbd1f":{"text":"다섯 이름을 채워요.","url":"../media/v1-c34fe57d45cf908ba1da3edc.mp3"},"say1cvnol6":{"text":"그림 이름을 끌거나 누른 뒤 빈칸을 눌러요.","url":"../media/v1-7f036edef831e19869e68a9b.mp3"},"sayc1c2i7":{"text":"넣을 칸을 눌러요.","url":"../media/v1-e34ee48dee2b732aa1ca8809.mp3"},"saymuoqsa":{"text":"먼저 그림 이름을 골라요.","url":"../media/v1-17f75337b6f3bbdc101b32f6.mp3"},"say1shrh2w":{"text":"다섯 이름을 넣어 문장을 읽어 봐요.","url":"../media/v1-a678230d77a7e56946741d81.mp3"},"sayot31m1":{"text":"남은 이름도 채워요. 넣은 이름은 눌러서 빼요.","url":"../media/v1-39d8642791ac06f486564522.mp3"},"say1krq939":{"text":"또 살필 것을 한 가지 써요.","url":"../media/v1-1184d1dc41b18812bf2736bb.mp3"},"say1pzlyoq":{"text":"내가 쓴 것을 놓치면 어떤 일이 생길까요? 말해 봐요.","url":"../media/v1-432ba97094e1eaa0db623c98.mp3"},"say1auttou":{"text":"내 생각과 다른 예를 비교해요.","url":"../media/v1-730428c0643c4596c4fd30f8.mp3"},"saya395y1":{"text":"내가 쓴 것을 놓치면 생길 일을 말한 뒤 예를 열어요.","url":"../media/v1-319b5733b2e9637b330e323f.mp3"},"say16ojtys":{"text":"예를 들어, 길로 뛰어든 동물을 못 보면 부딪힐 수 있어요.","url":"../media/v1-5a3970de4224db3ee5eeddd2.mp3"},"sayrla3hz":{"text":"고칠 생각이 있다면 왼쪽 위 화살표를 눌러요.","url":"../media/v1-b460d28db5f491c8361aedc7.mp3"},"say16pvk7p":{"text":"어느 차가 사람 앞에 멈췄나요?","url":"../media/v1-4586c7203a7042a9a33f7fc2.mp3"},"saywyxtr9":{"text":"횡단보도와 차 사이의 틈을 살펴봐요.","url":"../media/v1-b60cc5b0fdf56e0d8b1d8a7b.mp3"},"say4456b3":{"text":"차가 흰 선 앞에 섰어요. 태풍이가 건널 자리가 있어요.","url":"../media/v1-cf2457717268fb4a4a214fae.mp3"},"say18rofsl":{"text":"태풍이가 놀랐어요. 흰 선과 차 사이를 다시 봐요.","url":"../media/v1-64ca1e7ac008c39134b84852.mp3"},"say189vie8":{"text":"차는 어떻게 길을 살펴볼까요?","url":"../media/v1-1b5fedc889867ed5a6290d72.mp3"},"sayhb6rye":{"text":"그림을 누르면 이야기가 이어져요.","url":"../media/v1-b4969fa53450eecbbfe58049.mp3"},"say17kvn19":{"text":"자율주행 자동차는 사람이 직접 운전하지 않아도 움직일 수 있어요.","url":"../media/v1-3d98f2847b66de4c7f0f9cdf.mp3"},"say1inr73h":{"text":"카메라와 센서가 사람, 신호등, 자전거, 다른 차를 살펴요.","url":"../media/v1-d592a59a4af51fd453174a48.mp3"},"saydidpy4":{"text":"인공지능은 모은 정보를 보고 차가 어떻게 움직일지 정하는 일을 도와요.","url":"../media/v1-26fcdaf95907304505ff99c7.mp3"},"say1igoxhd":{"text":"모든 것을 알아볼 수는 없어요. 사람도 함께 길을 살펴요.","url":"../media/v1-6b4094c304d633c38aa3cca5.mp3"},"say16cno4c":{"text":"다음에는 앞차를 따라가 봐요.","url":"../media/v1-62b6f8f47a8b6db357f26c6f.mp3"},"say5z7lqu":{"text":"그림을 눌러 두 차가 간 거리를 봐요.","url":"../media/v1-04a2780dc088655ac25c6038.mp3"},"saybburbg":{"text":"차가 간 거리를 보세요. 수업용 예시예요.","url":"../media/v1-7bdd14e3acdec42bec25a148.mp3"},"sayqeiph7":{"text":"잠시 뒤 · 뒤차도 조금 앞으로 갔어요.","url":"../media/v1-14266f3181a626973bcab872.mp3"},"sayw5rlw7":{"text":"처음 · 두 차가 가까워요.","url":"../media/v1-afea12d19904ce149088fabf.mp3"},"say1o96c3a":{"text":"다시 누르면 두 차의 자리를 비교할 수 있어요.","url":"../media/v1-49fc39286a806fcfba3dd8c1.mp3"},"say1sjxfod":{"text":"사람이 횡단보도를 건너요. 어떻게 할까요?","url":"../media/v1-3c03f1f6769645a1cbacb5a3.mp3"},"sayad9f7i":{"text":"빨리 가요.","url":"../media/v1-fbe6471485a5cd2db1b4025f.mp3"},"saywgr3oa":{"text":"사람이 다 건널 수 있게 멈춰요.","url":"../media/v1-1caeaf3b2e08f7688f87e59e.mp3"},"say15op2c5":{"text":"흰 줄무늬 위에 아직 사람이 있어요.","url":"../media/v1-885387bf1b079bfcaddeabad.mp3"},"saye4j5hd":{"text":"움직이는 앞차가 가까워요. 어떻게 할까요?","url":"../media/v1-c6faa6630bbfe226d668aaeb.mp3"},"say1fo9qte":{"text":"천천히 가요.","url":"../media/v1-3ba1313c1f9fce431a421a42.mp3"},"saykn8ive":{"text":"더 빨리 가요.","url":"../media/v1-8b62c83f591cbfed4139ff89.mp3"},"saylbfd7b":{"text":"속도를 줄여 앞차와의 거리를 지켜요.","url":"../media/v1-06f673c8360081f628e46f9d.mp3"},"say4e7i9w":{"text":"더 빨리 가면 앞차와의 틈이 어떻게 될까요?","url":"../media/v1-189c405bf5f01dd6e3ee40cc.mp3"},"say33a353":{"text":"내 도시에서 차가 살필 곳을 소개해요.","url":"../media/v1-1ee377cddc2374bae8735809.mp3"},"sayf0x0ep":{"text":"더 꾸며도 좋아요. 다 꾸몄으면 다음을 눌러요.","url":"../media/v1-eeb2140d597214559e45e5cf.mp3"},"say1eb6yk7":{"text":"걸어가는 사람도 놓아요.","url":"../media/v1-e4ec7607b36e1b24f67b7a62.mp3"},"say1buol8z":{"text":"자동차를 어디에 놓을까요?","url":"../media/v1-c3053cc23b4cd862265390f4.mp3"},"saymb1qqh":{"text":"좋아하는 딱지를 하나 더 놓아요.","url":"../media/v1-a9fa0ba10e9d1104296dcb4a.mp3"},"say1ipw77e":{"text":"내 미래 도시에 딱지를 놓아요.","url":"../media/v1-8ad97bf8768d769e4af261ef.mp3"},"sayow4gdu":{"text":"사람과 자동차부터 놓아요. 딱지를 누른 뒤 동그란 점을 눌러요.","url":"../media/v1-b5af5281e9d51eb388911e4d.mp3"},"say1k5rtb6":{"text":"옮길 곳의 동그란 점을 눌러요.","url":"../media/v1-8a9cda6332c62330e7601a83.mp3"},"say13xr8xu":{"text":"다른 딱지를 골라도 좋아요.","url":"../media/v1-81ebfe43416ec99fef6a9f04.mp3"},"say1tajiao":{"text":"먼저 놓을 딱지를 눌러요.","url":"../media/v1-6749e8975f8e3ab92643b339.mp3"},"sayigz478":{"text":"같은 자리에 놓았어요.","url":"../media/v1-07acdc1260f1349680a21c87.mp3"},"sayjbvker":{"text":"여기엔 딱지가 있어요. 빈 점을 눌러요.","url":"../media/v1-3f4a710501e41b1d0b677b3f.mp3"},"sayf8qsha":{"text":"내 미래 도시를 소개해요.","url":"../media/v1-6c711b4be7fbba14336872ad.mp3"},"saypfwa3c":{"text":"내가 놓은 자동차를 짚어요.","url":"../media/v1-ac876e6de84a1b64390b9f7c.mp3"},"saydvv55b":{"text":"내가 놓은 사람을 짚어요.","url":"../media/v1-c136d3f8de3eb57a1fb226e8.mp3"},"saygj4eel":{"text":"꾸민 도시에서 딱지를 눌러요.","url":"../media/v1-32f855aa4a945b2e0db315bc.mp3"},"say1ypjwxn":{"text":"이번에는 자동차를 찾아요.","url":"../media/v1-1061ccb2bc72c31fd59c02e8.mp3"},"saybtj9uz":{"text":"사람은 어디에 있나요?","url":"../media/v1-ecc6b11e6b52b81cc0451034.mp3"},"say1uxi596":{"text":"내가 꾸민 도시를 소개했어요.","url":"../media/v1-f213ef7ac9e4282768727142.mp3"},"say18mphiv":{"text":"바퀴가 달린 작은 차를 찾아요.","url":"../media/v1-53658321baa7c3b0c84c5418.mp3"},"sayxp6sl8":{"text":"두 발로 걷는 모습을 찾아요.","url":"../media/v1-ea29a3b7c7f17a192415b204.mp3"},"say1nrnuyz":{"text":"말로 소개해요. 고치려면 위쪽 이전을 눌러요.","url":"../media/v1-2790e98ae8d052f47025ce37.mp3"},"say1djht3g":{"text":"사람을 찾았어요. 이번에는 차를 찾아요.","url":"../media/v1-f42f45a47197c92ff60a1e2c.mp3"},"sayx5hebe":{"text":"내 생각과 같은 답을 골라요.","url":"../media/v1-833de83414b6c88701083842.mp3"},"say1xhx5ov":{"text":"저장이 안 돼요. 이 창에서 계속해요.","url":"../media/v1-bfb50d5cbf47c1061ee526fb.mp3"},"say1de7j3w":{"text":"소리가 안 나요. 글을 보고 에이를 다시 눌러요.","url":"../media/v1-7ed250ce89e4a30bda41c931.mp3"},"say1uisxky":{"text":"놓을 곳을 다시 살펴봐요.","url":"../media/v1-fead5c3432df629694572514.mp3"},"say1wkmyuj":{"text":"이 차시의 답과 작품을 모두 지울까요?","url":"../media/v1-e740c3d2aea77bfadb1de2aa.mp3"},"sayk9ezs":{"text":"멀리 있는 건물","url":"../media/v1-e1a1c8ac94d43703373de6d7.mp3"},"say11tvjf8":{"text":"길을 건너는 사람","url":"../media/v1-fd287638fa1d4287c0af9bc8.mp3"},"sayocwbk2":{"text":"멈춰요.","url":"../media/v1-532fc454d4230c255590f7fe.mp3"}}
+;
+'use strict'
+
+// 그림 내부 좌표는 모두 횡단보도 중앙 (610, 200)을 기준으로 맞춘다.
+const {road, roadItem, citySky} = (() => {
+  const svg = (box, label, shapes) => `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}" viewBox="${box}" stroke-linejoin="round" stroke-linecap="round">${shapes}</svg>`
+  const at = (x, y, shape, size=1) => `<g transform="translate(${x} ${y}) scale(${size})">${shape}</g>`
+  const repeat = (n, draw) => Array.from({length:n}, (_,i) => draw(i)).join('')
+  const shadow = (x,y,w,h) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="#1d2a4e" opacity=".34"/>`
+
+  function child(alarm=false) {
+    return `<g stroke="#442842" stroke-width="3.2">
+      <path d="M40 98L26 124M57 98L73 124" stroke-width="16"/>
+      <path d="M40 98L26 124M57 98L73 124" stroke="#ffcf9f" stroke-width="10"/>
+      <path d="M27 119L19 129Q16 134 24 134H45Q47 124 36 124L34 120ZM71 119L66 131Q65 134 70 134H92Q94 125 81 124L79 118Z" fill="#25385c"/>
+      <path d="M22 133H43M69 133H90" stroke="white" stroke-width="3"/>
+      <path d="M34 83L25 103L43 112L50 100L56 111L76 102L64 81Z" fill="#dcb459"/>
+      <rect x="15" y="55" width="30" height="45" rx="12" fill="#e94d5f"/>
+      <path d="M26 65Q19 68 21 83" stroke="#ffb685" fill="none"/>
+      <path d="${alarm?'M57 66L76 74L89 60M39 67L23 79L9 67':'M56 64L82 82M38 67L18 87'}" stroke-width="14"/>
+      <path d="${alarm?'M57 66L76 74L89 60M39 67L23 79L9 67':'M56 64L82 82M38 67L18 87'}" stroke="#ffcca2" stroke-width="8"/>
+      <path d="M40 52Q31 52 23 69L32 76L33 88Q47 94 69 87L66 73L73 70Q65 53 57 52Z" fill="#286cba"/>
+      <path d="M40 57L37 86" stroke="#ff6c5c" stroke-width="6"/>
+      <path d="M54 63L57 69L63 70L58 74L59 80L54 77L48 80L49 74L44 70L51 69Z" stroke="none" fill="#b9f5ff"/>
+      <path d="M21 23Q17 57 50 60Q81 61 81 27L72 11L36 10Z" fill="#ffd3a6"/>
+      <path d="M25 44Q10 42 17 31Q2 24 18 20Q11 5 31 10Q35 -2 49 6Q60 -3 68 9Q81 6 80 17Q94 26 80 32Q72 28 68 18Q67 30 57 29Q52 27 52 20Q48 31 35 31L32 42Z" fill="#613132"/>
+      <path d="M24 20Q29 15 36 15M43 14L52 11" stroke="#ac6042" stroke-width="4"/>
+      <path d="M31 39C18 26 18 48 31 47" fill="#ffc39b"/>
+      <g stroke="none">
+        <ellipse cx="43" cy="45" rx="6" ry="3.2" fill="#ff9a7b"/><ellipse cx="74" cy="44" rx="5" ry="3.2" fill="#ff9a7b"/>
+        ${[50,70].map(x=>`<ellipse cx="${x}" cy="37" rx="${alarm?5:3.4}" ry="${alarm?7:5}" fill="#35253d"/><circle cx="${x+1}" cy="35" r="1.4" fill="white"/>`).join('')}
+      </g>
+      ${alarm?'<ellipse cx="59" cy="49" rx="4.5" ry="6" fill="#cc3450"/><path d="M10 8L2 0M7 22L-4 20M19 3L16 -6" stroke="#da3743" stroke-width="5"/>':'<path d="M56 48Q61 54 66 48" fill="none"/>'}
+    </g>`
+  }
+  const wheel = `<circle r="24" stroke="#122646" stroke-width="4" fill="#293d5c"/><circle r="14" fill="#d8e9ff"/><circle r="7" fill="#6687b2"/><path d="M-10 -8L-5 -12" stroke="white" stroke-width="3"/>`
+  function car(red=false) {
+    return `<g stroke="#19365a" stroke-width="4">
+      ${red?'':`<rect x="78" y="10" width="38" height="24" rx="10" fill="#2788cd"/>
+      <circle cx="104" cy="19" r="6" fill="#64f0e1"/>
+      <path d="M78 2Q93 -9 111 2M66 -9Q93 -28 121 -10" fill="none" stroke="#1760c0" stroke-width="6"/>`}
+      <path d="M8 91L10 58L31 32Q38 25 63 25H116Q133 25 149 38L176 62Q207 70 212 88L214 106Q202 119 180 117H30Q3 116 8 91Z" fill="${red?'#f9695c':'#f7fdff'}"/>
+      <path d="M10 97Q119 113 211 95L211 105Q199 115 177 115H35Q17 116 10 107Z" fill="${red?'#b63649':'#7fd9ec'}" stroke="none"/>
+      <path d="M23 65L43 38H82V65ZM95 38H123Q135 39 160 65H95Z" fill="#305783"/>
+      <path d="M49 41H64L46 61H34ZM111 41H124L107 61H98Z" fill="#75bee9" stroke="none"/>
+      <path d="M9 72H27V83H9Z" fill="#fe645a"/>
+      <path d="M209 86H193Q184 84 181 75L199 77Z" fill="#ffe66b" stroke-width="3"/>
+      <path d="M95 75H106" stroke="#376585" stroke-width="6"/>
+      <path d="M142 61Q160 54 158 68L144 70Z" fill="#27c9c8" stroke-width="3"/>
+    </g>${at(54,111,wheel)}${at(166,111,wheel)}`
+  }
+  const bus = `<g stroke="#23395c" stroke-width="5">
+    <rect x="3" y="5" width="295" height="166" rx="27" fill="#ffb54a"/>
+    <path d="M7 119H294V145H7Z" fill="#fff3ca" stroke="none"/>
+    ${repeat(4,i=>at(17+i*70,26,'<rect width="57" height="67" rx="8" fill="#315b85"/><path d="M5 45L40 4H54L5 60Z" fill="#70aed6" stroke="none"/>'))}
+    <rect x="8" y="104" width="12" height="27" rx="4" fill="#ff5567"/>
+    <rect x="279" y="119" width="17" height="16" rx="6" fill="#fffec5"/>
+    <path d="M85 111H212" stroke="#ffc866"/>
+  </g>${at(57,168,wheel,1.15)}${at(238,168,wheel,1.15)}`
+  const tree = `<path d="M-5 36V0H6V36Z" fill="#a3725b"/><path d="M-26 3Q-40 -10 -26 -23Q-23 -47 0 -46Q23 -45 24 -22Q38 -9 28 6Q23 16 -1 15Q-19 16 -26 3Z" fill="#48b892"/><path d="M-19 -12Q-23 -28 -8 -34" fill="none" stroke="#86dda0" stroke-width="10"/>`
+  const skyline = `<rect width="900" height="300" fill="#b8e9ff"/>
+    <path d="M0 110Q92 10 204 101Q351 -35 476 103Q702 -11 900 102V122H0Z" fill="#9ad9c3"/>
+    ${[52,314,742].map((x,i)=>at(x,26+i*4,'<path d="M0 5C0 -10 17 -9 21 -8C25 -31 59 -26 61 -7C91 -10 89 13 77 13H6Q0 13 0 5Z" fill="#fff"/>')).join('')}
+    ${[111,180,395,463,735,802].map((x,i)=>at(x,[50,18,59,36,55,30][i],`<rect width="61" height="91" rx="4" fill="${i%2?'#92badc':'#accfe4'}"/>${repeat(12,n=>`<rect x="${9+n%3*17}" y="${9+Math.floor(n/3)*19}" width="10" height="12" rx="2" fill="#def2fc"/>`)}`)).join('')}
+    <path d="M0 99Q77 90 143 102T307 98T477 101T669 99T900 98V124H0Z" fill="#72ce9f"/>
+    ${[31,77,271,364,516,795,868].map((x,i)=>at(x,81+(i%2)*9,tree,i%2?.77:1)).join('')}`
+  const sky = `${skyline}
+    <rect y="116" width="900" height="20" fill="#fff2d8"/><rect y="132" width="900" height="7" fill="#b1bcd4"/>
+    <rect y="139" width="900" height="161" fill="#54627d"/>
+    <path d="M0 283H900" stroke="#ffe398" stroke-width="7"/>`
+  const cross = `<path d="M493 146L482 270" stroke="#fff" stroke-width="13"/>
+    ${repeat(6,i=>`<rect x="${537-i*4}" y="${145+23*i}" width="${146+i*8}" height="14" rx="2" fill="#f9fcff"/>`)}`
+  const trails = `<path d="M-37 68H-10M-59 85H-9M-36 102H-16" stroke="white" stroke-width="7"/>`
+  function road(mode) {
+    const x = {start:90, stop:244, near:335, hidden:212, early:148, slow:260, follow:316}[mode]
+    const front = {early:491, slow:577, follow:663}[mode]
+    const label = {
+      start:'횡단보도로 다가가는 자율주행 자동차', stop:'횡단보도 앞에 멈춘 차와 길을 건너는 태풍이',
+      near:'태풍이에게 바짝 다가온 차', hidden:'버스가 앞을 가린 길', early:'같은 길을 달리는 두 차의 처음 자리', slow:'움직이는 앞차와 뒤따라가는 차',
+      follow:'조금 더 앞으로 간 두 차와 벌어진 간격'
+    }[mode]
+    return svg('0 0 900 300',label,`${sky}${front?'':cross}
+      ${shadow(x+114,258,117,15)}${at(x,128,car())}
+      ${front?`${at(x,128,trails,.72)}${shadow(front+110,258,117,15)}${at(front,128,car(true))}${at(front,128,trails)}` : ''}
+      ${front?repeat(7,i=>`<rect x="${148+i*28}" y="272" width="23" height="14" rx="4" fill="${148+i*28<x?(i<4?'#bceaff':'#ffdc7a'):'#7c91a9'}"/>`):''}
+      ${mode==='start'?at(x,128,trails):''}
+      ${mode==='stop'||mode==='near'?`${shadow(610,257,57,12)}${at(554,108,child(mode==='near'),1.1)}`:''}
+      ${mode==='hidden'?`${shadow(610,266,158,15)}${at(460,72,bus)}`:''}`)
+  }
+  const cloud = `<path d="M20 64C-1 64 -2 32 18 29Q25 9 45 17C61 -5 93 8 94 32C119 35 115 66 94 65Z" stroke="#7eaccf" stroke-width="5" fill="#f5fbff"/>
+    <path d="M21 54H93" stroke="#c9e7ff" stroke-width="9"/>`
+  const cycle = `<g stroke="#21385c" stroke-width="6" fill="none">
+    <circle cx="31" cy="74" r="26"/><circle cx="128" cy="74" r="26"/>
+    <path d="M31 74L57 34H107L77 74H31M50 14L77 74M128 74L98 9H118L116 20" stroke-width="7" stroke="#345dba"/>
+    <path d="M36 12H61M98 9H118L116 20" stroke-width="8"/>
+    <path d="M67 64L86 84H94" stroke="#617ca1"/>
+    <circle cx="77" cy="74" r="7" fill="#fff"/>
+  </g>`
+  const blossom = color => `<g fill="${color}" stroke="#943e50" stroke-width="2.5">
+    <path d="M-10 -13A10 10 0 1 1 10 -13A10 10 0 1 1 16 5A10 10 0 1 1 0 17A10 10 0 1 1 -16 5A10 10 0 1 1 -10 -13Z"/>
+    <circle r="8" fill="#ffe66e"/></g>`
+  const signPole = '<rect x="52" y="56" width="12" height="90" rx="5" fill="#879fb5"/><path d="M28 146H88"/>'
+  const walker = '<g stroke="#122746" stroke-width="9" fill="none"><circle r="3" cy="-21"/><path d="M0 -10L-3 6L-12 23M-3 6L11 23M-14 3L0 -10L12 1"/></g>'
+  const items = {
+    '사람':['0 0 100 138', child()],
+    '자동차':['0 20 221 120', car(true)],
+    '버스':['0 0 304 199', bus],
+    '구름':['0 0 115 71', cloud],
+    '무지개':['0 0 200 110', `${['#ea4056','#fe8f32','#ffda36','#40b875','#3389ed','#5545b2','#bc65cc'].map((color,i)=>
+      `<path d="M${15+8*i} 94A${85-8*i} ${85-8*i} 0 0 1 ${185-8*i} 94" fill="none" stroke="${color}" stroke-width="9"/>`).join('')}${at(0,64,cloud,.6)}${at(131,64,cloud,.6)}`],
+    '신호등':['0 0 116 154', `${signPole}<rect x="32" y="5" width="52" height="110" rx="14" fill="#2d4763"/>
+      ${['#ff5c58','#ffd54d','#39db94'].map((color,i)=>at(58,27+i*33,`<circle r="14" fill="${color}" stroke-width="3"/><path d="M-6 -4L-4 -6" stroke="white" stroke-width="4"/>`)).join('')}`],
+    '비행기':['0 0 183 126', `<g transform="rotate(-13 87 64)">
+      <path d="M71 50L44 6H65L120 50Z" fill="#55bffc"/>
+      <path d="M29 65L10 18H29L58 47H134Q163 47 173 67Q178 82 139 82H59Q37 82 29 65Z" fill="#f7fbff"/>
+      <path d="M65 71L30 110H57L123 71Z" fill="#55bffc"/>
+      <path d="M72 58H116" stroke="#335f9b" stroke-width="8" stroke-dasharray="1 13"/>
+      <path d="M150 53L146 62H168M19 38H43" stroke="#335f9b" stroke-width="8"/></g>`],
+    '자전거':['0 0 160 106', cycle],
+    '횡단보도':['0 0 158 105', `<path d="M24 8H134L155 98H3Z" fill="#52607a"/>
+      ${repeat(5,i=>`<path d="M${30+i*21} 15H${44+i*21}L${30+i*28} 91H${11+i*28}Z" fill="white" stroke="none"/>`)}`],
+    '꽃':['0 0 156 119', `<ellipse cx="78" cy="88" rx="74" ry="25" fill="#6ed78e" stroke="#27986f"/>
+      <path d="M43 86L32 54M76 86L77 30M109 90L122 55" stroke="#25855b" stroke-width="8"/>
+      <path d="M75 74Q48 72 51 51Q73 50 75 74Q85 52 101 61Q101 78 75 74" fill="#3ec271" stroke="#25855b"/>
+      ${at(32,50,blossom('#ff617d'))}${at(79,30,blossom('#ffab34'))}${at(121,48,blossom('#fff9e8'))}`],
+    '정류장':['0 0 156 137', `<rect x="16" y="20" width="124" height="103" fill="#cdf3ff"/>
+      <path d="M20 26V131M138 26V131M40 110V131M109 110V131" stroke-width="8"/>
+      <path d="M16 6H137L151 31H5Z" fill="#22c6a2"/>
+      <rect x="30" y="98" width="91" height="14" rx="6" fill="#ed9e48"/>${at(42,40,bus,.24)}`],
+    '표지판':['0 0 116 154', `${signPole}<circle cx="58" cy="55" r="50" fill="#3271ce"/>
+      <path d="M28 55H86M63 31L87 55L63 79" fill="none" stroke="white" stroke-width="13"/>`],
+    '어린이 보호':['0 0 116 154', `${signPole}<path d="M58 6L110 100H6Z" fill="#ffdc4e" stroke="#d63b47" stroke-width="10"/>
+      ${at(47,68,walker,.79)}${at(72,73,walker,.58)}`],
+    '배달 로봇':['0 0 129 137', `<rect x="12" y="27" width="103" height="86" rx="22" fill="#edfaff"/>
+      <path d="M65 26V9"/><circle cx="65" cy="10" r="7" fill="#ff615f"/>
+      <rect x="24" y="36" width="80" height="36" rx="16" fill="#154460"/>
+      <path d="M48 49V57M82 49V57" stroke="#6bf4d5" stroke-width="9"/>
+      <rect x="41" y="80" width="45" height="32" rx="3" fill="#ffc16c"/><path d="M64 82V91" stroke="#b56443"/>
+      ${at(29,116,wheel,.65)}${at(100,116,wheel,.65)}`],
+    '자전거 길':['0 0 180 146', `<rect x="5" y="5" width="170" height="136" rx="24" fill="#fbffff" stroke="#2f74c6" stroke-width="10"/>${at(10,20,cycle)}`],
+    '충전기':['0 0 122 150', `<path d="M76 49Q110 50 105 99Q100 140 83 112" fill="none" stroke-width="8"/>
+      <rect x="11" y="4" width="73" height="137" rx="11" fill="#5ae1c4"/><rect x="23" y="17" width="49" height="33" rx="6" fill="#214366"/>
+      <path d="M51 60L29 96H46L38 123L68 84H50Z" fill="#ffdf53" stroke-width="3"/>
+      <path d="M5 143H91" stroke-width="8"/><path d="M97 34V21M111 34V21"/>
+      <rect x="92" y="33" width="24" height="25" rx="6" fill="#e8f6ff"/>`]
+  }
+  function roadItem(id) {
+    const [box, art] = items[id]
+    return svg(box, id==='사람'?'태풍이':id, `<g stroke="#1e385b" stroke-width="4">${art}</g>`)
+  }
+  function citySky() {
+    // 활동지 위에서 위치가 맞도록 배경만 판 크기에 늘린다. 딱지는 비율 유지.
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" preserveAspectRatio="none" role="img" aria-label="굽은 도로와 횡단보도, 붉은 자전거 길이 있는 미래 도시">
+      ${skyline}
+      <path d="M0 133Q215 99 445 113Q650 100 900 131V450H0Z" fill="#f5deba"/>
+      <path d="M451 113C360 154 737 137 558 450H723C798 145 416 152 480 113Z" fill="#cd6053" stroke="white" stroke-width="4"/>
+      <path d="M422 113C276 154 704 143 0 338V450H563C748 143 370 164 456 113Z" fill="#8e9ca9"/>
+      <path d="M426 113C295 155 717 150 0 352V450H538C741 144 350 163 451 113Z" fill="#4c5972"/>
+      <path d="M438 113C320 151 722 164 150 450" fill="none" stroke="white" stroke-width="5" stroke-dasharray="22 16"/>
+      <rect x="408" y="210" width="78" height="56" fill="#4c5972"/>
+      ${repeat(7,i=>`<path d="M${406+23*i} 216H${422+23*i}L${327+39*i} 260H${301+39*i}Z" fill="white"/>`)}
+    </svg>`
+  }
+  return {road, roadItem, citySky}
+})()
+
+;
+const key='sky'+number+'-v1',area=$('area'),popup=$('popup'),voice=new Audio()
+const blank=()=>({at:0,states:{},muted:false,first:{}})
+const clipsByText=new Map(Object.entries(local).map(([id,v])=>[v.text,id]))
+let book=blank(),playing=0,guide,autoGuide,activeDrag
+const cur=()=>pages[book.at], state=()=>book.states[cur().id]??={}, get=id=>book.states[id]||{}
+const card=(id,label,cls='',attr='')=>'<button class="card '+cls+'" data-id="'+id+'" '+attr+'>'+label+'</button>'
+const move=(id,label,cls='')=>card(id,label,cls,'data-move')
+const spot=(id,label,cls='')=>card(id,label,cls,'data-drop')
+const wrap=(c,html,style='')=>'<div class="'+c+'" style="'+style+'">'+html+'</div>'
+const grid=(cols,html)=>wrap('grid',html,'--cols:'+cols)
+const picture=html=>wrap('picture',html)
+const fmt=(v,s)=>typeof v==='function'?v(s):v
+function feedback(s,text,mode='',clip=''){
+ s.note=text;s.mode=mode;s.clip=clip||(mode==='retry'?'tryWrong':mode==='correct'&&cur().choices?'tryCorrect':'')
+}
+function decide(s,ok,text,choice,part=cur().id){
+ book.first[part]??=choice
+ s.wrong=ok?null:choice
+ feedback(s,text,ok?'correct':'retry')
+ if(ok)s.done=true
+}
+function quiz(id,title,art,options,correct,why,hint,help='내 생각과 같은 답을 골라요.',say=''){
+ return {id,title,help,say,choices:true,view:s=>wrap('stack',picture(fmt(art,s))+wrap('opts',options.map((v,i)=>card(i,fmt(v,s),s.done&&i===correct?'yes':s.wrong===i?'no':'')).join(''))),
+ act(s,id){if(!s.done)decide(s,+id===correct,+id===correct?why:hint,+id)}}
+}
+// 학습 기록과 소리 설정을 구분하고, 저장 직전에 다른 창의 최신 활동을 대조한다.
+let savedProgress,lastSound,pendingSound=false,damaged,saveNumber=0
+const progress=b=>JSON.stringify({...b,muted:undefined})
+function readBook(reset=false){
+ const raw=skyStore.getItem(key)
+ if(raw===null)return null
+ try{
+   const b=JSON.parse(raw)
+   if(b?.states&&b.first&&Number.isInteger(b.at)&&pages[b.at])return b
+ }catch{}
+ // 정상 자료는 절대 빈 기록으로 대체하지 않는다. 확인한 손상본만 명시적으로 초기화한다.
+ if(reset&&damaged===raw)return null
+ damaged=raw
+ throw Error('저장 기록 읽기 실패')
+}
+function loadBook(){
+ try{book=readBook()||blank()}catch{}
+ savedProgress=progress(book)
+ lastSound=book.muted
+}
+function save(soundOnly,reset){
+ try{
+   const latest=readBook(reset)
+   const changed=latest&&progress(latest)!==savedProgress
+   if(changed){
+     const muted=book.muted
+     book=latest
+     if(pendingSound)book.muted=muted
+   }else if(latest&&!pendingSound&&lastSound!==latest.muted)book.muted=latest.muted
+   // 충돌한 답이나 오래된 초기화는 버린다. 소리만 눌렀을 때도 옛 답을 복사하지 않는다.
+   if(!changed||pendingSound)skyStore.setItem(key,JSON.stringify(book))
+   savedProgress=progress(book)
+   lastSound=book.muted
+   pendingSound=false
+   damaged=undefined
+   $('notice').hidden=true
+   return changed
+ }catch{
+   $('notice').textContent='저장이 안 돼요. 이 창에서 계속해요.'
+   $('notice').hidden=false
+   return false
+ }
+}
+function scheduleSave(soundOnly,reset,done){
+ const ticket=++saveNumber
+ if(soundOnly)pendingSound=true
+ const write=()=>{
+   if(ticket!==saveNumber)return
+   const muted=book.muted,changed=save(soundOnly,reset)
+   done(changed,muted!==book.muted)
+ }
+ // 지원 브라우저에서 두 창의 읽기와 쓰기를 하나의 작업으로 묶는다.
+ if(navigator.locks?.request){
+   navigator.locks.request(key,write).catch(()=>{
+     if(ticket!==saveNumber)return
+     $('notice').textContent='저장이 안 돼요. 이 창에서 계속해요.'
+     $('notice').hidden=false
+   })
+ }else write()
+}
+function stop(){playing++;voice.pause();voice.onended=voice.onerror=null;$('replay').classList.remove('talking')}
+function speak(id){
+ stop()
+ if(book.muted||!id)return
+ const ids=(Array.isArray(id)?id:[id]).filter(k=>local[k]);if(!ids.length)return
+ const run=playing
+ voice.src=local[ids.shift()].url
+ $('replay').classList.add('talking')
+ voice.onended=()=>{if(run===playing){if(ids.length)speak(ids);else stop()}}
+ const fail=()=>{if(run===playing){stop();$('tip').textContent='소리가 안 나요. 글을 보고 에이를 다시 눌러요.'}}
+ voice.onerror=fail
+ voice.play().catch(fail)
+}
+// 화면이 바뀌기 전에 끌기와 포인터 소유권을 함께 정리한다.
+function cancelDrag(){
+ const d=activeDrag
+ if(!d)return
+ activeDrag=null
+ d.ghost?.remove()
+ d.hot?.classList.remove('hot')
+ if(d.b.hasPointerCapture(d.id))d.b.releasePointerCapture(d.id)
+}
+function paint(auto=true,soundOnly=false,reset=false){
+ stop()
+ render()
+ if(auto)speak(autoGuide)
+ scheduleSave(soundOnly,reset,(changed,volume)=>{
+   if(changed||volume){
+     stop()
+     render()
+     if(changed&&!soundOnly)$('tip').textContent='다른 창에서 한 활동을 열었어요. 여기서 다시 해 봐요.'
+     else if(auto)speak(autoGuide)
+   }
+   if(auto&&!$('notice').hidden)speak(clipsByText.get($('notice').textContent))
+ })
+}
+function render(){
+ cancelDrag()
+ const p=cur(),s=state(),done=p.ready?p.ready(s):!!s.done
+ area.innerHTML=p.view(s)
+ $('task').textContent=fmt(p.title,s)
+ $('menu').innerHTML=icon('grid')+'<span>'+number+'차시 · '+title+'</span><small>'+(book.at+1)+' / '+pages.length+'</small>'
+ $('back').disabled=!book.at
+ $('go').hidden=!done||book.at===pages.length-1
+ $('go').innerHTML='다음'+icon('right')
+ $('tip').className=s.mode||''
+ $('tip').textContent=s.note||fmt(p.help,s)
+ $('audio').innerHTML=$('replay').querySelector('span').innerHTML=icon(book.muted?'mute':'sound')
+ $('audio').setAttribute('aria-pressed',String(book.muted))
+ $('audio').setAttribute('aria-label',book.muted?'소리 켜기':'소리 끄기')
+ const materials=Array.from(area.querySelectorAll('.panel,.opts .card,[data-line]'),v=>clipsByText.get(v.innerText.trim())).filter(Boolean)
+ const prompt=[clipsByText.get($('task').textContent),clipsByText.get($('tip').textContent),p.say,...materials].filter(Boolean)
+ const response=clipsByText.get(s.note)
+ const spoken=s.note?[...(p.read?materials:[]),response||s.clip||prompt[0]].filter(Boolean):prompt
+ autoGuide=spoken.length?[...new Set(spoken)]:null
+ if(p.id==='find'&&s.mode==='correct'&&s.foundName){
+   const found=[s.foundName,s.foundCount].map(t=>clipsByText.get(t)).filter(Boolean)
+   if(found.length)autoGuide=found
+ }
+ if(p.id==='motion'&&s.step===2&&!done){
+   autoGuide=[clipsByText.get(fmt(p.title,s)),...spoken].filter(Boolean)
+ }
+ guide=autoGuide
+ $('replay').setAttribute('aria-label',!book.muted&&guide?'에이의 안내 다시 듣기':'안내 다시 보기')
+ if(p.mount)p.mount(s)
+
+}
+function action(id,from){
+ if(popup.open||activeDrag)return
+ const p=cur(),s=state()
+ if(id==='miss'){feedback(s,'놓을 곳을 다시 살펴봐요.','retry','pieceRetry')}
+ else p.act(s,id,from)
+ paint()
+}
+function goto(i){if(!pages[i])return;book.at=i;paint();$('task').focus()}
+function startLesson(){
+ loadBook()
+ $('back').innerHTML=icon('back');$('reset').innerHTML=icon('reset')
+ $('back').onclick=()=>{if(!activeDrag)goto(book.at-1)}
+ let last=-Infinity
+ $('go').onclick=()=>{if(activeDrag||performance.now()-last<180||$('go').hidden||!state().done)return;last=performance.now();goto(book.at+1)}
+ $('audio').onclick=()=>{book.muted=!book.muted;paint(true,true)}
+ $('replay').onclick=()=>{
+   if(guide&&!book.muted){$('tip').textContent=state().note||fmt(cur().help,state());speak(guide)}
+   else {$('tip').textContent=state().note||fmt(cur().help,state());$('tip').animate([{transform:'scale(.95)'},{transform:'scale(1)'}],260)}
+ }
+ const modal=(heading,body)=>{
+   cancelDrag()
+   stop()
+   popup.innerHTML='<h2 id="dialogName">'+heading+'</h2>'+body+'<button class="quiet" id="cancel">닫기</button>'
+   popup.showModal();speak(clipsByText.get(heading));popup.onclose=()=>{if(heading.includes('지울까요'))stop()};$('cancel').onclick=()=>popup.close()
+ }
+ $('reset').onclick=()=>{
+   modal('이 차시의 답과 작품을 모두 지울까요?','<button class="blue" id="erase">지우고 처음부터</button> ')
+   $('erase').onclick=()=>{popup.close();const muted=book.muted;book=blank();book.muted=muted;paint(false,false,true)}
+ }
+ $('menu').onclick=()=>{
+   let open=true
+   modal('내 활동 보기',grid(3,pages.map((p,i)=>{
+     const done=get(p.id).done,ok=open
+     open=open&&done
+     return card(i,(i+1)+' '+p.name,done?'yes':'',ok?'':'disabled')
+   }).join('')))
+   popup.insertAdjacentHTML('beforeend','<div class="credit">이 콘텐츠의 음성은 인공지능 가상 연기자 서비스 타입캐스트의 서연으로 제작했습니다. <span>https://typecast.ai</span></div>')
+   popup.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{popup.close();goto(+b.dataset.id)})
+ }
+ area.onclick=e=>{
+   const b=e.target.closest('[data-id]')
+   if(b&&!b.disabled&&!b.hasAttribute('data-move'))action(b.dataset.id)
+   else if(b&&e.detail===0&&!b.disabled)action(b.dataset.id)
+ }
+ area.onpointerdown=e=>{
+   const b=e.target.closest('[data-move]')
+   if(!b||b.disabled||activeDrag||e.button!==0||!e.isPrimary)return
+   e.preventDefault();b.setPointerCapture(e.pointerId)
+   activeDrag={b,id:e.pointerId,x:e.clientX,y:e.clientY}
+ }
+ const dropAt=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]')
+ area.onpointermove=e=>{
+   const d=activeDrag
+   if(!d||d.id!==e.pointerId)return
+   if(!d.ghost&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>8){
+     d.ghost=document.createElement('div');d.ghost.className='ghost';d.ghost.innerHTML=d.b.innerHTML
+     d.ghost.style.width=d.ghost.style.height='84px';document.body.append(d.ghost)
+   }
+   if(d.ghost){Object.assign(d.ghost.style,{left:e.clientX+'px',top:e.clientY+'px'});d.hot?.classList.remove('hot');d.hot=dropAt(e);d.hot?.classList.add('hot')}
+ }
+ area.onpointerup=area.onpointercancel=area.onlostpointercapture=e=>{
+   const d=activeDrag
+   if(!d||d.id!==e.pointerId)return
+   cancelDrag()
+   if(e.type!=='pointerup')return
+   if(!d.ghost)action(d.b.dataset.id)
+   else action(dropAt(e)?.dataset.id||'miss',d.b.dataset.id)
+ }
+ window.addEventListener('blur',cancelDrag)
+ window.addEventListener('pagehide',()=>{cancelDrag();stop()})
+ paint(false)
+}
+
+;
+const {town,locate,townPreview}=(()=>{
+  const css=document.createElement('style')
+  css.textContent=[
+    '.cityWork{grid-template-columns:minmax(0,1fr) 36%;gap:1.5cqw}',
+    '.cityTools{align-self:center;height:min(100%,51cqw);grid-template-rows:repeat(4,minmax(0,1fr))}',
+    '.cityTools .card{padding:2px;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);gap:2px;font-size:clamp(17px,1.86cqw,27px);white-space:nowrap}',
+    '.cityTools .card svg,.citySlot svg,.cityMap>svg{display:block;width:100%;height:100%}',
+    '.cityTools .cityUndo{display:flex;color:var(--deep);border-color:var(--blue)}',
+    '.cityTools .used:after{content:"✓";position:absolute;top:-2px;right:-2px;color:white;background:var(--green);border-radius:50%;width:1.25em;height:1.25em;font-family:sans-serif}',
+    '.cityFrame{container-type:size;display:grid;width:100%;height:100%;min-height:0;min-width:0;place-items:center}',
+    '.cityMap{position:relative;width:min(100cqw,200cqh);aspect-ratio:2;overflow:hidden;border-radius:3cqw;box-shadow:var(--elev);background:white}',
+    '.citySlots{position:absolute;inset:12% 1% 1%;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(6,minmax(0,1fr));gap:1cqw}',
+    '.citySlot{position:relative;min-height:0;display:grid;place-items:center;grid-template:100%/100%;padding:3%;background:none;border-radius:19%;border:0;box-shadow:none}',
+    '.citySlot svg{filter:drop-shadow(0 2px 1px #22345a66) drop-shadow(0 0 2px white)}',
+    '.citySlot.free:before{content:"";display:block;width:20%;aspect-ratio:1;border-radius:50%;border:2px solid var(--green);background:#e2ffffad;box-shadow:0 0 0 2px white}',
+    '.citySlot.free.ready{outline:2px dashed #087266;outline-offset:-2px;background:#e2ffff55}',
+    '.citySlot.picked,.citySlot.yes,.citySlot.no{box-shadow:inset 0 0 0 4px currentColor}',
+    '.cityTalk{padding:1em;font-size:clamp(20px,2.3cqw,34px);text-wrap:balance}',
+    '.cityTalk .card{min-height:var(--size);padding:.35em .75em}'
+  ].join('\n')
+  document.head.append(css)
+  const names=['사람','자동차','신호등','꽃','버스','정류장','표지판','배달 로봇','어린이 보호','자전거 길','충전기']
+  const tile=i=>roadItem(names[i])
+  const tray=s=>names.map((name,i)=>{
+    const used=Object.values(s.items||{}).includes(i)
+    return move('tile'+i,tile(i)+'<span>'+name+'</span>',(used?'used ':'')+(s.pick===i?'picked':''))
+  }).join('')+card('undo','되돌리기','cityUndo',s.history?.length?'':'disabled')
+
+  // 같은 작품 좌표를 꾸미기, 위치 찾기, 마지막 작품 보기에 쓴다.
+  function city(mode,s={}){
+    const items=get('town').items||{}
+    const slots=Array.from({length:18},(_,i)=>{
+      const n=items[i], empty=n==null, image=empty?'':tile(n)
+      if(mode==='preview'||(mode==='locate'&&(empty||s.found===2)))
+        return wrap('citySlot',image)
+      const label='aria-label="'+(empty?'빈 곳':names[n])+' '+(Math.floor(i/6)+1)+'줄 '+(i%6+1)+'칸"'
+      let cls='citySlot ',attr=''
+      if(mode==='town'){
+        attr=empty?'data-drop':'data-drop data-move'
+        cls+=empty?'free'+(s.pick!=null?' ready':''):s.pick===n?'picked':''
+      }else{
+        cls+=n<(s.found||0)?'yes':s.wrong===i?'no':''
+      }
+      return card('cell'+i,image,cls,attr+' '+label)
+    }).join('')
+    return wrap('cityFrame',wrap('cityMap',citySky()+wrap('citySlots',slots)))
+  }
+  function afterEdit(s){
+    const pieces=Object.values(s.items)
+    s.pick=null
+    s.done=pieces.includes(0)&&pieces.includes(1)&&pieces.length>=3
+    delete book.states.locate
+    feedback(s,s.done?'더 꾸며도 좋아요. 다 꾸몄으면 다음을 눌러요.':
+      !pieces.includes(0)?'걸어가는 사람도 놓아요.':
+      !pieces.includes(1)?'자동차를 어디에 놓을까요?':'좋아하는 딱지를 하나 더 놓아요.')
+  }
+  const town={
+    id:'town', title:'내 미래 도시에 딱지를 놓아요.',
+    help:'사람과 자동차부터 놓아요. 딱지를 누른 뒤 동그란 점을 눌러요.',
+    view:s=>wrap('split cityWork',city('town',s)+wrap('grid cityTools',tray(s),'--cols:3')),
+    act(s,id,from){
+      const items=s.items??={}
+      if(id==='undo'){
+        if(!s.history?.length)return
+        s.items=s.history.pop()
+        return afterEdit(s)
+      }
+      const piece=key=>key.startsWith('tile')?+key.slice(4):items[+key.slice(4)]
+      const selected=from?piece(from):s.pick
+      const dest=+id.slice(4)
+      if(id.startsWith('tile')||(!from&&items[dest]!=null&&(selected==null||selected===items[dest]))){
+        const n=piece(id)
+        s.pick=n===s.pick?null:n
+        return feedback(s,s.pick!=null?'옮길 곳의 동그란 점을 눌러요.':'다른 딱지를 골라도 좋아요.')
+      }
+      if(selected==null)return feedback(s,'먼저 놓을 딱지를 눌러요.','retry')
+      if(items[dest]===selected){s.pick=null;return feedback(s,'같은 자리에 놓았어요.')}
+      if(items[dest]!=null){
+        s.pick=selected
+        return feedback(s,'여기엔 딱지가 있어요. 빈 점을 눌러요.','retry')
+      }
+      ;(s.history??=[]).push({...items})
+      const old=Object.keys(items).find(k=>items[k]===selected)
+      if(old!=null)delete items[old]
+      items[dest]=selected
+      afterEdit(s)
+    }
+  }
+  const locate={
+    id:'locate', title:s=>s.found===2?'내 미래 도시를 소개해요.':s.found?'내가 놓은 자동차를 짚어요.':'내가 놓은 사람을 짚어요.',
+    help:'꾸민 도시에서 딱지를 눌러요.',
+    view(s){
+      const prompt=s.found===2?
+        '<div>사람과 차 사이가 얼마나 떨어져 있나요?</div><div>또 무엇이 생기면 좋을까요?</div>'+card('say','소개했어요',s.done?'yes':'',s.done?'disabled':''):
+        s.found?'이번에는 자동차를 찾아요.':'사람은 어디에 있나요?'
+      return wrap('split cityWork',city('locate',s)+wrap('panel cityTalk',prompt))
+    },
+    act(s,id){
+      if(s.found===2){
+        if(id!=='say'||s.done)return
+        s.done=true
+        return feedback(s,'내가 꾸민 도시를 소개했어요.')
+      }
+      const i=+id.slice(4),n=s.found||0
+      book.first['locate'+n]??=i
+      if(get('town').items[i]!==n){
+        s.wrong=i
+        return feedback(s,n?'바퀴가 달린 작은 차를 찾아요.':'두 발로 걷는 모습을 찾아요.','retry')
+      }
+      s.found=n+1
+      s.wrong=null
+      feedback(s,n?'말로 소개해요. 고치려면 위쪽 이전을 눌러요.':'사람을 찾았어요. 이번에는 차를 찾아요.')
+    }
+  }
+  return {town,locate,townPreview:()=>city('preview')}
+})()
+
+;const title='스스로 달리는 자동차'
+const meet={id:'meet',title:'태풍이를 횡단보도로 옮겨요.',help:'미래 도시 체험관이에요. 태풍이를 끌거나 누른 뒤 줄무늬를 눌러요.',
+ view:s=>wrap('split',wrap('panel',s.done?'차가 스스로 멈췄어요!':move('child',roadItem('사람')+'태풍이','child '+(s.pick?'picked':'')))+
+ wrap('road',road(s.done?'stop':'start')+(s.done?'':spot('stripe','여기','stripe'))),'grid-template-columns:17% 1fr'),
+ act(s,id,from){
+   if(s.done)return
+   if(id==='child'){s.pick=!s.pick;feedback(s,s.pick?'흰 줄무늬가 있는 곳을 눌러요.':this.help);return}
+   if(!s.pick&&!from)return feedback(s,'먼저 태풍이를 눌러요.','retry')
+   s.done=true;feedback(s,'차가 스스로 멈춘 까닭을 말해 봐요.','correct','tryNext')
+ }}
+const clue=quiz('clue','차가 무엇을 보고 멈췄을까요?',()=>road('stop'),['멀리 있는 건물','길을 건너는 사람'],1,'카메라와 센서로 길을 건너는 사람을 살펴봤어요.','횡단보도 위를 다시 살펴봐요.')
+const hidden=quiz('hidden','버스 뒤에 사람이 없다고 할 수 있나요?',()=>road('hidden'),['네','아니요'],1,'버스가 가렸어요. 뒤에 누가 있는지 살펴봐요.','버스 너머까지 다 보이나요?','버스에 가린 곳을 생각해 봐요.','tryChoice')
+const uncover={id:'uncover',title:'버스 뒤를 살펴요.',help:'버스를 눌러 옆으로 보내요.',
+ view:s=>wrap('road',road(s.done?'stop':'hidden')+(s.done?'':spot('bus','버스 옮기기','stripe bus'))),
+ act(s){s.done=true;feedback(s,'버스 뒤에 태풍이가 있었어요. 보이지 않아 놓칠 수 있어요.','correct','tryNext')}}
+const limit=quiz('limit','사람도 길을 함께 살피는 까닭은 뭘까요?',()=>road('stop'),['가려진 사람을 놓칠 수 있어요.','차가 언제나 다 알아봐요.'],0,'보이지 않는 곳이 있어 사람이 함께 살펴야 해요.','버스가 있을 때 태풍이가 보였나요?')
+const slow=quiz('slow','앞차를 따라갈 때 속도를 줄인 모습은요?',()=>road('slow'),['아예 멈춰 서요.','조금씩 움직여요.'],1,'천천히 가는 차는 움직여요. 멈춘 차는 제자리에 있어요.','앞차를 따라가는 차가 움직이는지 살펴봐요.')
+
+// 흐린 글씨를 쓸 자리만 확인한다. 글자의 뜻과 글씨 모양은 판정하지 않는다.
+function handwriting(id,title,model,after){
+ const step=180
+ const slots=Array.from(model,(ch,i)=>({ch,x:450+(i-model.length/2)*step+8})).filter(v=>v.ch!==' ')
+ const moved=line=>line.some((v,i)=>i>1&&Math.abs(v-line[i%2])>=12)
+ function used(s,x){
+   let left=900,right=0,top=240,bottom=0
+   for(const line of s.ink||[]){
+     if(!moved(line))continue
+     // 칸을 한 번에 가로지른 선과 여백의 점은 제외한다.
+     if(line.some((v,i)=>i%2?v<20||v>220:v<x-12||v>x+176))continue
+     for(let i=0;i<line.length;i+=2){
+       left=Math.min(left,line[i]);right=Math.max(right,line[i])
+       top=Math.min(top,line[i+1]);bottom=Math.max(bottom,line[i+1])
+     }
+   }
+   return right-left>20&&bottom-top>20
+ }
+ const ready=s=>slots.length?slots.every(v=>used(s,v.x)):(s.ink||[]).some(moved)
+ function background(s){
+   if(!slots.length)return '<path d="M35 176H865" stroke="#c6dbed" stroke-dasharray="16 10" stroke-width="3"/>'
+   return slots.map(({ch,x})=>'<rect data-letter="'+ch+'" x="'+x+'" y="38" width="164" height="164" rx="16" stroke="'+(used(s,x)?'#13866a':'#8ca8dd')+'" stroke-width="3" fill="'+(used(s,x)?'#e7faf0':'#f4f9ff')+'"/>'+
+      '<text x="'+(x+82)+'" y="164" fill="#94abd0" stroke="none" text-anchor="middle" font-size="134">'+ch+'</text>').join('')
+ }
+ return {id,title,model,help:'손가락이나 펜으로 써요. 고치려면 한 획씩 지워요.',
+ view:s=>wrap('stack',wrap('split',
+   '<svg class="paper" preserveAspectRatio="none" aria-label="내 글씨" viewBox="0 0 900 240" fill="none" stroke="#243d75" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">'+background(s)+
+   (s.ink||[]).map(line=>'<path d="M'+line.map(Number).join(' ')+'l0 0"/>').join('')+'<path/></svg>'+
+   wrap('stack',card('undo',icon('undo')+'한 획 지우기','',s.ink?.length?'':'disabled')+card('read','내 글 읽기',ready(s)?'picked':'',ready(s)?'':'disabled')),'width:100%;grid-template-columns:1fr 22%')),
+ act(s,key){
+   if(key==='undo'&&s.ink?.length)s.ink.pop()
+   s.done=key==='read'&&ready(s)
+   feedback(s,s.done?after:this.help,s.done?'correct':'')
+ },
+ mount(s){
+   const el=area.querySelector('.paper')
+   let pointer,pts
+   const draw=e=>{
+     if(pointer!==e.pointerId||!el.isConnected)return
+     const v=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse())
+     if(v.x<0||v.x>900||v.y<0||v.y>240)return
+     const x=Math.round(v.x),y=Math.round(v.y)
+     if(pts.at(-2)===x&&pts.at(-1)===y)return
+     pts.push(x,y);el.lastElementChild.setAttribute('d','M'+pts.join(' ')+'l0 0')
+   }
+   el.onpointerdown=e=>{if(!e.isPrimary||e.button||pointer!=null)return;e.preventDefault();el.setPointerCapture(e.pointerId);pointer=e.pointerId;pts=[];draw(e)}
+   el.onpointermove=draw
+   el.onpointerup=el.onlostpointercapture=el.onpointercancel=e=>{
+     if(pointer!==e.pointerId||!el.isConnected)return
+     draw(e);pointer=null
+     if(e.type==='pointerup'&&pts.length){
+       (s.ink??=[]).push(pts);s.done=false
+       const next=slots.find(v=>!used(s,v.x))
+       feedback(s,ready(s)?'다 썼으면 내 글 읽기를 눌러요.':next?'‘'+next.ch+'’ 칸에도 글씨를 써요.':this.help,'',clipsByText.get(title))
+     }
+     paint(false)
+   }
+ }}
+}
+
+function finish(art,summary){
+ return {id:'finish',title:s=>s.done?'오늘의 딱지를 붙였어요!':'딱지를 눌러 붙여요.',help:summary,
+ view:s=>wrap('split',picture(fmt(art,s)), 'grid-template-columns:1.6fr 1fr').replace(/<\/div>$/,wrap('panel',card('badge',icon('star')+(s.done?'참 잘했어요':'내 딱지'),'prize '+(s.done?'yes':''))+'<span>'+summary+'</span>')+'</div>'),
+ act(s){s.done=true;feedback(s,'위에서 내 활동을 다시 볼 수 있어요.','correct','')}}
+}
+const things=['사람','무지개','자동차','신호등','구름','비행기','자전거','횡단보도','꽃']
+const labels=['길을 걷는 사람','무지개','다른 자동차','신호등','하늘의 구름','멀리 나는 비행기','자전거','횡단보도','공원에 핀 꽃']
+const wanted=[0,2,3,6,7]
+const find={id:'find',title:'차가 살필 그림 다섯 개를 찾아요.',help:'이 길에서 먼저 살펴야 할 것을 눌러요.',
+ view:s=>grid(3,things.map((v,i)=>card(i,roadItem(v)+labels[i],'thing '+(s.got?.includes(i)?'yes':s.wrong===i?'no':''))).join('')),
+ act(s,id){
+  const i=+id
+  if(s.done)return
+  s.got??=[]
+  book.first.find??=i
+  if(!wanted.includes(i)){s.wrong=i;return feedback(s,'길 위에 있거나 차에 신호를 주는 것을 찾아요.','retry')}
+  if(!s.got.includes(i))s.got.push(i)
+  s.wrong=null;s.done=s.got.length===5
+  s.foundName=labels[i]
+  s.foundCount=['','한 개를 찾았어요.','두 개를 찾았어요.','세 개를 찾았어요.','네 개를 찾았어요.','다섯 가지를 찾았어요. 이제 이름을 채워요.'][s.got.length]
+  feedback(s,s.foundName+'! '+s.foundCount,'correct',s.done?clipsByText.get(s.foundCount):'tryCorrect')
+ }}
+const fill={id:'fill',title:'다섯 이름을 채워요.',help:'그림 이름을 끌거나 누른 뒤 빈칸을 눌러요.',
+ view:s=>wrap('stack','<span>자율주행 자동차는 길 위에 있는</span>'+grid(5,wanted.map((v,i)=>spot('s'+i,s.filled?.[i]??'빈칸',s.filled?.[i]?'yes':'')).join(''))+
+ '<span>같은 것들을 잘 알아봐요.</span>'+grid(5,[6,3,7,0,2].map(i=>move('n'+i,roadItem(things[i])+things[i],'noun '+(s.pick==='n'+i?'picked':s.filled?.includes(things[i])?'yes':''))).join(''))),
+ act(s,id,from){
+  const a=s.filled??=Array(5).fill(null),k=+id.slice(1)
+  if(id.startsWith('n')){s.pick=s.pick===id?null:id;return feedback(s,s.pick?'넣을 칸을 눌러요.':this.help)}
+  const chosen=from||s.pick
+  if(!chosen){if(a[k]){a[k]=null;s.done=false;return feedback(s,this.help)}return feedback(s,'먼저 그림 이름을 골라요.','retry')}
+  const word=things[+chosen.slice(1)],old=a.indexOf(word)
+  if(old!==-1)a[old]=a[k]
+  a[k]=word;s.pick=null;s.done=a.every(Boolean)
+  feedback(s,s.done?'다섯 이름을 넣어 문장을 읽어 봐요.':'남은 이름도 채워요. 넣은 이름은 눌러서 빼요.',s.done?'correct':'')
+ }}
+const write=handwriting('write','또 살필 것을 한 가지 써요.','','내가 쓴 것을 놓치면 어떤 일이 생길까요? 말해 봐요.')
+const share={id:'share',read:true,title:'내 생각과 다른 예를 비교해요.',help:'내가 쓴 것을 놓치면 생길 일을 말한 뒤 예를 열어요.',
+ view:s=>wrap('split',wrap('panel','<strong>내 생각</strong>'+write.view(get('write')).split('<svg class="paper"')[1].split('</svg>')[0].replace(/^/,'<svg class="paper"')+'</svg>')+
+ wrap('panel',s.done?'예를 들어, 길로 뛰어든 동물을 못 보면 부딪힐 수 있어요.':card('open','다른 예 보기'))),
+ act(s){s.done=true;feedback(s,'고칠 생각이 있다면 왼쪽 위 화살표를 눌러요.','correct')}}
+const compare={id:'compare',title:'어느 차가 사람 앞에 멈췄나요?',help:'횡단보도와 차 사이의 틈을 살펴봐요.',
+ view:s=>wrap('split',['stop','near'].map((mode,i)=>card(i,road(mode)+(i?'오른쪽 그림':'왼쪽 그림'),'comp '+(s.done&&!i?'yes':s.wrong===i?'no':''))).join('')),
+ act(s,id){if(!s.done)decide(s,id==='0',id==='0'?'차가 흰 선 앞에 섰어요. 태풍이가 건널 자리가 있어요.':'태풍이가 놀랐어요. 흰 선과 차 사이를 다시 봐요.',+id)}}
+const learn={id:'learn',read:true,title:'차는 어떻게 길을 살펴볼까요?',help:'그림을 누르면 이야기가 이어져요.',
+ view:s=>wrap('stack',card('read',road('stop'),'lessonPicture')+wrap('panel',[
+ '자율주행 자동차는 사람이 직접 운전하지 않아도 움직일 수 있어요.',
+ '카메라와 센서가 사람, 신호등, 자전거, 다른 차를 살펴요.',
+ '인공지능은 모은 정보를 보고 차가 어떻게 움직일지 정하는 일을 도와요.',
+ '모든 것을 알아볼 수는 없어요. 사람도 함께 길을 살펴요.'
+ ][s.part||0])),
+ act(s){s.part=((s.part||0)+1)%4;s.done=s.part===3;feedback(s,s.done?'다음에는 앞차를 따라가 봐요.':this.help)}}
+// 한 칸 28, 한 구간 1초인 수업 예시. 같은 차를 세 시점에서 비교한다.
+const motion={id:'motion',read:true,
+ // 이전 판에서 본 그림과 여기서 고른 거리 답은 별도로 기억한다.
+ ready:s=>s.done===true&&s.step===2&&s.distance===true,
+ title:s=>s.step===2?'같은 시간에 뒤차가 더 짧게 간 때는 언제인가요?':'그림을 눌러 두 차가 간 거리를 봐요.',
+ help:'차가 간 거리를 보세요. 수업용 예시예요.',
+ view(s){
+   const step=s.step||0
+   const bar=(id,label,n)=>card(id,'<span>'+label+'</span><span class="squares">'+[1,2,3,4].map(i=>'<i class="'+(i<=n?'covered':'')+'"></i>').join('')+'</span>'+n+'칸','distance '+(this.ready(s)&&n===2?'yes':s.wrong===id?'no':''))
+   const strip=step===2?wrap('split distances',bar('longer','처음 1초',4)+bar('shorter','다음 1초',2)):
+     wrap('panel',step?'잠시 뒤 · 뒤차도 조금 앞으로 갔어요.':'처음 · 두 차가 가까워요.')
+   const image=road(['early','slow','follow'][step])+'<span class="timeMark">'+['처음','1초 뒤 · 4칸','2초 뒤 · 2칸 더'][step]+'</span>'
+   return wrap('stack', (step===2?wrap('lessonPicture finalRoad',image):card('follow',image,'lessonPicture'))+strip)
+ },
+ act(s,id){
+   if(this.ready(s))return
+   if(id==='follow'&&(s.step||0)<2){
+     s.step=(s.step||0)+1
+     return feedback(s,s.step===1?'다시 누르면 두 차의 자리를 비교할 수 있어요.':'두 줄에서 색칠한 칸을 비교해요.','',clipsByText.get('차가 간 거리를 보세요. 수업용 예시예요.'))
+   }
+   if(s.step===2&&(id==='shorter'||id==='longer')){
+     s.distance=id==='shorter'
+     decide(s,s.distance,id==='shorter'?'네 칸에서 두 칸으로 줄었어요. 천천히 움직여요.':'같은 시간에 색칠한 칸이 더 적은 쪽을 찾아요.',id)
+   }
+ }}
+const stopTest=quiz('stopTest','사람이 횡단보도를 건너요. 어떻게 할까요?',()=>road('stop'),['멈춰요.','빨리 가요.'],0,'사람이 다 건널 수 있게 멈춰요.','흰 줄무늬 위에 아직 사람이 있어요.')
+const slowTest=quiz('slowTest','움직이는 앞차가 가까워요. 어떻게 할까요?',()=>road('slow'),['천천히 가요.','더 빨리 가요.'],0,'속도를 줄여 앞차와의 거리를 지켜요.','더 빨리 가면 앞차와의 틈이 어떻게 될까요?')
+const pages=[meet,clue,find,fill,write,share,compare,hidden,uncover,limit,town,locate,learn,motion,stopTest,slowTest,slow,finish(townPreview,'내 도시에서 차가 살필 곳을 소개해요.')]
+pages.forEach((p,i)=>p.name=['체험관','차가 본 것','그림 찾기','다섯 이름','내 생각','다른 예','그림 비교','버스 뒤','살펴보기','함께 보기','도시 꾸미기','내 도시','차의 눈','앞차 따라가기','건너는 사람','앞차와 거리','두 움직임','내 딱지'][i])
+
+;
+startLesson()</script><script src="../lesson-ui.js"></script></body></html>

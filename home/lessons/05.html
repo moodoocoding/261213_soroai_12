@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>5차시 여러 나라 말도 척척! · 하늘 1판</title>
+<style>/* 강원교육모두체 Bold · 강원특별자치도교육청 https://www.gwe.go.kr/main/content.do?key=m2307211207715 */
+@font-face{font-family:GangwonEduAllBold;src:url('../GangwonEduAllBold.woff') format('woff');font-display:swap}
+:root{
+ --paper:#eaf6ff;--ink:#1c2c58;--blue:#4147bd;--deep:#302f90;--soft:#eaeaff;--line:#7074be;
+ --accent:#64f0e1;--trim:#128780;--cloud:#ccf8f3;--cue:#064c53;
+ --rim:#c6dbed;--shadow:#c7deef;--tile:#f0f5fc;--tag:#243d75;
+ --green:#067662;--size:clamp(50px,8vh,68px);--elev:0 4px 0 var(--shadow);--type:clamp(21px,2.05vw,32px);color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--ink);background:var(--paper);font:400 var(--type)/1.3 GangwonEduAllBold,sans-serif;word-break:keep-all;user-select:none;overscroll-behavior:none}
+button{display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font:inherit;color:inherit;border:0;padding:0;background:none;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible,canvas:focus-visible{outline:4px solid #f28f00;outline-offset:3px}
+button:active:enabled{filter:brightness(.94)}
+button svg{pointer-events:none}
+[hidden]{display:none!important}
+.ico{width:1.18em;height:1.18em;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+#board{height:100vh;height:100dvh;max-width:1840px;margin:auto;display:grid;grid-template-rows:calc(var(--size) + 2vh) 10vh minmax(0,1fr) 15vh;gap:.9vh;padding:1.5vh 4vw .8vh}
+header,footer,.options,#menu{display:flex;align-items:center;gap:clamp(12px,1.4vw,26px)}
+header{position:relative;justify-content:space-between}
+.round,#menu{height:var(--size);border-radius:99px;background:white;box-shadow:var(--elev);color:#284471;border:2px solid #ebe5d6}
+.round{width:var(--size);font-size:calc(var(--size)*.42)}
+#menu{position:absolute;left:50%;transform:translateX(-50%);padding:0 1.7vw;font-size:clamp(20px,2vw,30px);gap:1.2vw}
+#menu .ico{color:var(--blue)}
+#menu .progress{display:flex;gap:.6vw;align-items:center}
+.progress i{width:clamp(13px,1.25vw,22px);aspect-ratio:1;background:#dde3ec;border-radius:50%;display:grid;place-items:center}
+.progress i.on{background:var(--blue);width:clamp(28px,2.7vw,48px);aspect-ratio:2.15;border-radius:40px}
+.progress i.past{background:var(--green)}
+#menu .progress i.past .ico{width:85%;height:85%;color:white;stroke-width:4}
+#task{align-self:center;text-align:center;font-size:clamp(29px,min(3.45vw,5.7vh),54px);letter-spacing:-.02em;line-height:1.25;margin:0;font-weight:400;outline:none;text-wrap:balance}
+#area{position:relative;container-type:size;min-height:0;min-width:0}
+footer{gap:1.2vw;padding:0 .3vw;position:relative}
+#replay{position:relative;height:clamp(64px,13vh,145px);width:clamp(76px,9vw,155px);flex:none}
+#replay img{object-fit:contain;width:100%;height:96%;filter:drop-shadow(0 3px 0 #e3d9c6)}
+#replay span{position:absolute;right:0;bottom:2%;display:grid;place-items:center;width:3.1vw;max-width:44px;min-width:30px;aspect-ratio:1;border:2px solid white;border-radius:50%;background:var(--blue);color:white;font-size:.72em}
+#replay.talking img{animation:nod .65s alternate infinite}
+@keyframes nod{to{rotate:4deg;translate:0 -3px}}
+#tip{position:relative;max-width:64%;border-radius:25px;padding:1.25vh 1.7vw;background:#f1e9d7;color:#4f462f;font-size:clamp(19px,1.92vw,31px);text-wrap:balance;line-height:1.22}
+#tip:before{content:"";position:absolute;left:-9px;top:calc(50% - 10px);width:20px;height:20px;rotate:45deg;background:inherit;border-radius:4px}
+#tip.correct{background:#d7f4e8;color:#05604b}
+#tip.retry{background:#ffebbc;color:#744405}
+#meter{margin-left:auto;display:flex;align-items:center;gap:.5vw}
+#meter .ico{stroke:#d5c7a3;fill:#f1e8cd;width:3.15vw;height:3.15vw;stroke-width:1.6}
+#meter .lit{fill:#ffd343;stroke:#af6d03}
+.blue,.quiet{min-height:var(--size);padding:0 2vw;border-radius:100px;min-width:11vw}
+.blue{background:var(--blue);color:#fff;box-shadow:0 5px 0 #1246ab}
+.quiet{background:#ebeff5}
+#go{flex:none}
+@media(hover:hover){.round:hover,#menu:hover,.quiet:hover{background:#edf5ff}.blue:hover{background:#114fca}}
+#notice{position:absolute;z-index:5;left:11vw;top:1vw;max-width:21vw;background:#ffefc9;color:#663703;border-radius:15px;font-size:clamp(18px,1.5vw,22px);padding:6px 12px;margin:0}
+#rotate{display:none}
+@media(orientation:portrait){#board{display:none}#rotate{height:100dvh;display:grid;place-items:center;padding:6vw}}
+dialog{border:0;border-radius:32px;padding:clamp(20px,3vw,45px);width:min(74vw,940px);max-height:90dvh;background:#fffdf6;color:inherit;text-align:center;box-shadow:0 20px 80px #19274b33}
+dialog::backdrop{background:#101f46aa}
+dialog h2{font-weight:400;font-size:1.35em;margin:0 0 3.6vh}
+#close{position:absolute;right:2vw;top:2vh}
+.places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6vw}
+.places button{position:relative;display:grid;place-items:center;min-height:19vh;align-content:center;gap:1vh;background:#f4edde;border:3px solid transparent;border-radius:25px;font-size:.95em}
+.places button[aria-current=true]{background:#e4efff;border-color:var(--blue)}
+.places button>.ico{position:absolute;top:9px;right:9px;color:var(--green)}
+.places button>svg:first-child{height:9vh;width:10vw}
+.places button:hover{border-color:var(--blue)}
+.promptActions{display:flex;justify-content:center;gap:24px}
+#area.nudge :is(.now,.petal,.answerPair button,.ex-question button,.mv-row:first-child .mv-scene,.mv-tray){animation:bright 1.1s 2}
+#area.nudge .now{outline:4px solid #ffbd35;outline-offset:3px}
+#area.nudge .observed .petal{animation:none}
+@keyframes bright{50%{filter:drop-shadow(0 0 7px #ffc744)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+
+.skies{display:grid;grid-template-columns:1fr 1fr;height:100%;gap:2cqw}
+.night{overflow:hidden;position:relative;border-radius:3cqw;background:linear-gradient(170deg,#111943,#193a74 46%,#466bbe 71%,#b4dcfb 95%);box-shadow:0 6px #e8dfce}
+.horizon{position:absolute;width:100%;height:100%;inset:0}
+.skyName{position:absolute;left:4%;top:5%;background:#ffffff21;border:1px solid #ffffff40;padding:.6vh 1.45vw;border-radius:30px;color:#fff;font-size:clamp(19px,1.8vw,32px)}
+.pin{display:grid;place-items:center;position:absolute;translate:-50% -50%;width:clamp(56px,min(8cqw,22cqh),130px);aspect-ratio:1;border-radius:50%}
+.pin>svg:first-child{width:61%;overflow:visible}
+.pin.bright{color:#ffde51;background:radial-gradient(#ffe67877,transparent 70%)}
+.bright>svg:first-child{filter:drop-shadow(0 0 8px #ffc933a8)}
+.bright>svg:first-child path:first-child{stroke:#fff2a1;stroke-width:4px}
+.pin.dim{color:#c3c9ef;filter:drop-shadow(0 2px 2px #212355)}
+.pin.dim>svg:first-child{width:53%}
+.pin.caught,.pin.same{box-shadow:inset 0 0 0 4px #72ffdf}
+.pin.same{box-shadow:inset 0 0 0 4px white;animation:pairHint .66s 2 alternate}
+.pin>.ico{position:absolute;bottom:-2%;right:-2%;background:#77fde2;padding:4%;width:33%;height:33%;stroke-width:4;stroke:#103750;border-radius:50%}
+@keyframes pairHint{50%{background-color:#ffffff3b}}
+.now .pin:enabled:hover{background-color:#ffffff24}
+#meter .won .ico{fill:#ffcc39;stroke:#b66c02}
+.botany,.petal,.bouquet,.petal>span,.answerPair{display:flex;align-items:center;justify-content:center}
+.botany{height:100%;flex-direction:column;gap:5cqh}
+.bouquet{gap:2.4cqw}
+.petal{flex-direction:column;padding:1.05cqw;border-radius:2.5cqw;background:white;box-shadow:0 5px #e2ddcc;border:3px solid #e5dcc9;gap:2.4cqh;font-size:clamp(20px,2.2cqw,35px)}
+.leafPhoto{width:min(25cqw,67cqh);aspect-ratio:1;background-size:302% 302%;border-radius:1.85cqw}
+.observed .leafPhoto{width:min(23cqw,44cqh)}
+.petal>span{gap:10px}
+.petal .ico{color:var(--blue)}
+.petal.highlight{border-color:var(--blue);box-shadow:0 4px var(--blue)}
+.answerPair{gap:2cqw}
+.answerPair button{background:white;border:3px solid var(--blue);color:var(--blue);padding:0 2vw;min-height:var(--size);border-radius:22px;min-width:24cqw}
+.answerPair button.rightAnswer{background:var(--green);color:white;border-color:var(--green)}
+.answerPair button:disabled:not(.rightAnswer){color:#526077;border-color:#cfd4dd}
+
+
+/* 하늘색 바탕, 조작할 곳은 민트색, 선택과 진행은 보라색 */
+.round,#menu{color:var(--tag);border-color:var(--rim)}
+.progress i:not(.on,.past){background:#aebbd2}
+#tip:not(.retry,.correct){color:var(--cue);background:var(--cloud);box-shadow:inset 0 0 0 2px var(--trim)}
+#tip:not(.retry,.correct)::before{border-left:2px solid var(--trim);border-bottom:2px solid var(--trim)}
+#tip.correct{background:#d4f7de;color:#135230}
+#tip.retry{background:#ffe8a6;color:#6d3900}
+.night{box-shadow:0 5px 0 var(--shadow)}
+.skyName{background:#17214d;border:1px solid #96a7d1}
+.now:has(.pin:enabled){box-shadow:0 0 0 4px var(--accent),0 0 0 6px var(--trim),0 10px 0 var(--shadow)}
+.now:has(.pin:enabled) .skyName{background:var(--accent);color:#112449;border-color:var(--accent)}
+#meter .ico{stroke:#68799c;fill:white}
+#meter .won .ico{stroke:#995306;fill:#ffce40}
+.blue,.ex-jobs button[data-act=finish],:is(.ex-question,.ex-jobs) button[aria-pressed=true]{box-shadow:0 5px 0 var(--deep)}
+.blue:hover{background:var(--deep)}
+dialog{background:white}
+.places button{background:var(--tile)}
+.places button[aria-current=true],.mv-tray[aria-pressed=true]{background:var(--soft);border-color:var(--blue)}
+.places button:hover{border-color:var(--blue)}
+.petal:not(.highlight){border-color:var(--trim);box-shadow:0 4px 0 var(--shadow)}
+.answerPair button:not(:disabled),:is(.ex-question,.ex-jobs) button:not([aria-pressed=true],[data-act=finish]){border-color:var(--blue);color:var(--blue);box-shadow:0 4px 0 var(--shadow)}
+.mv-zone,.mv-slot{border-color:var(--line);color:var(--ink);background:white}
+.mv-zone.mv-hover,.mv-current{background:var(--cloud);border-color:var(--trim);color:var(--cue)}
+.mv-bin.mv-ready .mv-zone{background:var(--cloud);color:var(--cue);border-color:var(--trim)}
+.mv-bin.mv-hover .mv-zone{background:var(--accent);color:#14213e}
+.mv-row:first-child .mv-scene{border-color:var(--trim);box-shadow:0 4px 0 var(--shadow)}
+.mv-placed .mv-tray{background:white}
+.ex-draw:not(.ex-preview) .ex-paper{box-shadow:0 0 0 3px var(--trim),0 6px 0 var(--shadow)}
+.ex-question small{color:var(--tag)}
+
+.row,.col,.panel,.question{display:flex;align-items:center;justify-content:center;text-align:center;gap:clamp(10px,1.3vw,24px);min-width:0;min-height:0}
+.col{flex-direction:column}
+.fill,.split{width:100%;height:100%}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:2vw;text-align:center}
+.panel{padding:clamp(12px,1.5vw,24px);border-radius:28px;background:white;box-shadow:0 5px 0 var(--shadow)}
+.pick,select{font:inherit;color:var(--ink);min-width:var(--size);min-height:var(--size);padding:.2em .9em;border:3px solid var(--trim);border-radius:22px;background:white;box-shadow:0 4px 0 var(--shadow)}
+.pick[aria-pressed=true]{color:var(--deep);background:var(--soft);border-color:var(--blue)}
+.pick:disabled{border-color:var(--rim);background:var(--tile);opacity:.68}
+#back:disabled{opacity:.5}
+#replay img{width:100%;height:100%;object-fit:cover;object-position:center top;clip-path:ellipse(47% 49% at 50% 50%)}
+#replay{width:clamp(86px,11vw,192px);height:clamp(62px,12.4vh,126px)}
+#replay:before{content:"";position:absolute;inset:4% 12%;background:white;border-radius:50%}
+#replay img{position:relative}
+#replay:after{content:"";position:absolute;height:100%;width:100%;pointer-events:none}
+#replay span{z-index:1}
+#menu{white-space:nowrap}
+#meter{font-size:.9em;white-space:nowrap}
+#tip{max-width:59%;overflow-wrap:anywhere}
+#task{font-size:clamp(26px,min(3vw,5.2vh),50px)}
+.stamp{flex-direction:column;width:min(38cqh,22vw);height:min(38cqh,22vw);min-height:115px;min-width:140px;border-radius:60%;border-style:dashed}
+.stamp[aria-pressed=true]{background:#ffedaa;color:#803900;border-style:solid;border-color:#ffb338}
+.stamp .ico{fill:#ffca29;width:1.8em;height:1.8em}
+.question>.panel{width:min(87%,1100px);min-height:40%;font-size:1.24em;text-wrap:balance}
+.question>.row .pick{min-width:17vw;min-height:clamp(64px,12vh,135px);font-size:1.24em}
+.jumps{display:grid;grid-template-columns:1fr 1fr;gap:2vh;margin-bottom:2vh}
+#notice{left:10vw;top:.5vh;max-width:20vw}
+#board:after{content:"수업 예시";position:absolute;top:3.5vh;left:13vw;font-size:.85em;color:var(--tag);pointer-events:none}
+#board:has(~#notice:not([hidden])):after{display:none}
+@media(max-height:620px){#board{padding-inline:3vw}#tip{padding-block:1vh}}
+@media(min-height:720px){:root{--size:64px}}
+@media(orientation:portrait){#board:after,#notice{display:none}}
+.credit{font-size:.85em;margin:1vh auto}
+.credit summary{cursor:pointer;padding:12px;min-height:48px}
+#replay img{object-position:50% 11%;clip-path:ellipse(44% 47% at 50% 47%)}
+@media (min-height:810px){#replay{width:clamp(140px,16vh,205px)}}
+
+.note,.meaning{border-radius:16px;padding:.42em 1em;display:flex;justify-content:space-evenly;align-items:center;gap:1em;white-space:nowrap}
+.note{width:100%}
+.shade0{background:#ffdaeb}.shade1{background:#fff1a9}.shade2{background:#cdefff}
+.signs{font-family:system-ui,sans-serif;letter-spacing:.12em}
+.slips{display:grid;gap:2cqh;width:100%}
+.capture{display:grid;grid-template-columns:30% 1fr;gap:4cqw}
+.lens{width:92%;margin:auto;height:100%;gap:4cqh}
+.film{position:relative;width:100%;background:#fff;border-radius:20px;padding:3cqh 1cqw;overflow:visible}
+.film .note{padding:1.7cqh 2cqw;justify-content:space-between}
+.film .signs{letter-spacing:.46em}
+.scope{position:absolute;inset:0 auto 0 0;border:4px solid var(--trim);border-radius:20px;pointer-events:none}
+.scope:after{content:'';position:absolute;left:100%;top:0;height:100%;background:#20386f55;border-radius:0 16px 16px 0;width:calc(var(--rest) - 3px)}
+.width0{width:47%;--rest:calc(53cqw * .60)}
+.width1{width:71%;--rest:calc(29cqw * .60)}
+.width2{width:100%;--rest:0px}
+.grip{touch-action:none;pointer-events:auto;position:absolute;left:100%;top:50%;transform:translate(-50%,-50%);width:var(--size);padding:0;background:var(--cloud);font-family:system-ui;font-size:1.3em}
+.question>.note,.meaning{width:max-content;font-size:1.18em}
+.question .objart{height:37cqh;width:17cqw}
+.parts{width:100%;gap:clamp(12px,1.4cqw,22px)}
+.piece{display:flex;flex:1;flex-direction:column;padding:1cqh .1em;touch-action:none;position:relative}
+.piece .objart{height:26cqh;width:98%}
+.piece:disabled,.slot:disabled{background:#e0f8ef;opacity:1;color:#135230;border-color:#9edccb;box-shadow:none}
+.sentence{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:clamp(14px,2.8cqh,26px) 1.4cqw;font-size:1.15em}
+.slot{min-width:15cqw;min-height:max(var(--size),18cqh);border-style:dashed}
+.slot:disabled{border-style:solid}
+.slot.over{outline:4px solid var(--blue)}
+.clue-name{font-size:1.12em;color:var(--cue)}
+.bag-clue{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:clamp(12px,4cqh,26px) 1.6cqw;text-align:left}
+.bag-clue .signs{padding:.5em .65em;border-radius:14px;letter-spacing:.05em;text-align:center;white-space:nowrap}
+.bag-phrase{font-size:1.18em;white-space:nowrap}
+.bag-room{position:relative;width:min(100%,111cqh);aspect-ratio:360/280}
+.bag-room>svg{display:block;width:100%;height:100%}
+.schoolbag{position:absolute;width:23.333%;aspect-ratio:1;padding:0;border-radius:22%;box-shadow:none}
+.schoolbag[data-act=bag]{left:23.05%;top:2.7%}
+.schoolbag[data-act=bagInside]{left:34.72%;top:54.5%}
+.schoolbag[data-act=bagBeside]{left:70%;top:62.5%}
+.schoolbag .objart{width:110%;flex:none}
+.schoolbag[aria-pressed=true]{background:#fff6da;border-color:#ab5b0c}
+.schoolbag span{position:absolute;right:-.35em;top:-.3em;border-radius:100%;background:#8d4800;color:white;width:1.4em;height:1.4em;line-height:1.4}
+.opened .schoolbag[aria-pressed=true]{background:#e0f8ef;border-color:var(--green)}
+.opened .schoolbag span{background:var(--green)}
+
+.bookcase{background:#fff1dc;width:92%;border-radius:14px 14px 0 0;border-bottom:1.8cqh solid #985d3d;display:flex;align-items:end;justify-content:center;height:29cqh;gap:.34cqw}
+.bookcase i{width:4.5%;background:#647fd2;position:relative;border-radius:5px 5px 0 0}
+.bookcase i:before{content:'';position:absolute;left:8%;top:16%;width:84%;height:11%;background:#fff4}
+.bookcase i:nth-child(3n){background:#0c9e97}.bookcase i:nth-child(2n){background:#f3bd5c}.bookcase i:nth-child(5n){background:#df6874;rotate:8deg}
+.magic{background:#fbfdff;color:var(--deep);font-size:1.24em;gap:5cqh}
+.sphere{display:block;position:relative;height:56cqh;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 21%,#fff 2%,#f9ffffbd 7%,transparent 16%),radial-gradient(ellipse 74% 50% at 51% 84%,#7fe9ff 0%,transparent 67%),linear-gradient(31deg,#3945a7,#e479ee 32%,#6763e1 45%,#92f4ff 55%,#7b81f3 75%);box-shadow:0 2cqh 3cqh #6673e54d,inset 0 0 2cqh 1cqh #44329388,inset 0 0 3cqh 1.5cqh #b9ffff}
+.sphere:before,.sphere:after{position:absolute;content:'';background:#ffcc4b;clip-path:polygon(50% 0,64% 34%,100% 50%,65% 63%,50% 100%,35% 63%,0 50%,36% 34%);height:28%;aspect-ratio:1;right:-18%;top:5%}
+.sphere:after{top:70%;left:-14%;height:20%}
+.meet{width:21cqw;height:37cqh}
+.greeting{padding:.6em 1.2em;background:white;border-radius:22px;font-size:1.16em}
+.wordTag{height:35cqh;min-width:13cqw;flex-direction:column;touch-action:none;position:relative;padding:0 .3em}
+.wordTag span{font-size:.9em}
+.land{width:20cqw;border-style:dashed}
+.wordTag:disabled,.land:disabled{background:#e0f8ef;color:#135230;box-shadow:none;opacity:1;border:3px solid #9edccb}
+.land.over{outline:4px solid var(--blue)}
+#area:has(.land) .panel>.row>span{width:11cqw}
+.learnCard{width:20cqw;height:51cqh;padding:.25em}
+.learnCard .ico{width:2.8em;height:2.8em}
+.paperSquare{background:#ffdae7;border:5px solid white;box-shadow:0 1px 7px #44658888;padding:.5em .75em;rotate:-4deg;font-family:system-ui}
+#area:has(.learnCard)>.col{height:100%}
+
+#area:has(.reviewChoice)>.col{height:100%}
+.reviewChoice{display:grid;grid-template-columns:1fr 1fr;gap:3cqw}
+.reviewChoice .pick{width:40cqw;height:61cqh}
+.reviewChoice .note{padding:.65em .35em;gap:.15em}
+.myBag .objart{height:56cqh}
+
+.trace-board{gap:clamp(18px,7cqh,58px)}
+.trace-line{background:white;border-radius:20px;padding:.52em .9em;white-space:nowrap;font-size:min(2.55cqw,7.8cqh);box-shadow:var(--elev)}
+.trace-line mark{background:var(--cloud);color:var(--cue);border-radius:.28em}
+.trace-strip,.trace-word{display:flex;gap:3.2cqw}
+.trace-word{gap:1cqw}
+.trace-cell{position:relative;display:grid;place-items:center;width:min(12cqw,37cqh);aspect-ratio:1;background:white;color:#acb8cd;font-size:min(9.5cqw,29cqh);line-height:1;border-radius:15%;box-shadow:0 0 0 3px var(--trim),0 6px 0 var(--shadow)}
+.trace-cell.written{box-shadow:0 0 0 2px var(--rim),0 5px 0 var(--shadow)}
+.trace-cell svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--blue);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;touch-action:none;cursor:crosshair}
+.erasing .written{box-shadow:0 0 0 3px #d78519,0 6px 0 var(--shadow);background:#ffefcc}
+.erasing svg{cursor:pointer}
+.trace-compare{background:var(--blue);color:white;border-color:var(--blue)}
+.trace-board.comparing{gap:3cqh}
+.trace-review{--cell:min(10cqw,23cqh);display:flex;align-items:center;gap:2cqw}
+.trace-pair,.trace-keys{display:grid;align-items:center;justify-items:center;grid-template-rows:repeat(2,var(--cell));gap:2cqh}
+.trace-keys{color:var(--tag)}
+.trace-keys span:last-child{color:var(--blue)}
+.trace-review .trace-cell,.trace-pair>span{width:var(--cell);font-size:calc(var(--cell)*.79);line-height:1}
+.trace-pair>span{display:grid;place-items:center;aspect-ratio:1;color:var(--ink);background:var(--cloud);border-radius:15%}
+.trace-review .trace-cell svg{cursor:default;touch-action:auto}
+
+.caseScene,.caseTally>div{display:flex;align-items:center;text-wrap:balance;gap:2cqw;border-radius:24px;background:white;box-shadow:0 5px 0 var(--shadow)}
+.caseScene{justify-content:space-evenly;width:91cqw;height:62cqh;font-size:1.3em;padding:3cqh 2cqw;line-height:1.45}
+.caseScene>div{flex:1}
+.caseScene>div>div:first-child{font-size:.91em;color:var(--green);margin-bottom:.5em}
+.caseArt{width:47%;height:100%;flex:none}
+.caseTally{display:grid;grid-template-columns:repeat(3,1fr);gap:3cqh 1.4cqw;width:96cqw}
+.caseTally>div{padding:2cqh 1.2cqw;height:27cqh;gap:.8cqw}
+.caseTally .caseArt{width:36%}
+.caseTally b{margin-left:auto;color:var(--deep);font:600 1.56em/1 system-ui,sans-serif}
+.question:has(.caseTally)>.row .pick{min-width:10cqw;padding-inline:1cqw}
+.split:has(.reason-options) .caseArt{width:96%;height:68cqh}
+.reason-options{gap:5cqh}
+.reason-options .pick{font-size:1.12em;line-height:1.45;min-height:33cqh;width:100%;text-wrap:balance}
+.reason-options .pick[aria-pressed=true]{color:#6d3900;background:#fff3d3;border-color:#a96812}
+.confirm-reason{color:white;background:var(--blue);border-color:var(--blue)}
+#area:has([data-act=said])>.col{height:100%}
+</style><link rel="stylesheet" href="../lesson-ui.css"></head>
+<body>
+<main id="board">
+  <header>
+    <button class="round" id="back" aria-label="이전 활동"></button>
+    <button id="menu" aria-label="활동 고르기" aria-haspopup="dialog"></button>
+    <div class="options">
+      <button id="reset" class="round" aria-label="이 활동 다시 하기"></button>
+      <button id="audio" class="round" aria-label="소리 끄기" aria-pressed="false"></button>
+    </div>
+  </header>
+  <h1 id="task" tabindex="-1"></h1>
+  <section id="area" aria-labelledby="task"></section>
+  <footer>
+    <button id="replay" aria-label="에이의 안내 다시 듣기"><img src="../media/v1-190d9634998175df5b7067fc.webp" alt=""><span></span></button>
+    <div id="tip" role="status"></div>
+    <div id="meter"></div>
+    <button id="go" class="blue" hidden></button>
+  </footer>
+</main>
+<p id="notice" role="alert" hidden></p>
+<dialog id="popup" aria-labelledby="dialogName"></dialog>
+<div id="rotate">태블릿을 가로로 돌려 주세요.</div>
+<script src="../records.js"></script><script src="../lesson-store.js" data-lesson="5"></script><script>// 원본 실행 전, 연습 창에만 일회용 저장소와 선택한 활동의 시작 위치를 준다.
+;(()=>{
+ const args=new URLSearchParams(location.search)
+ const practice=args.has('practice')||location.pathname.includes('/home/practice/')
+ const n=typeof skyStore==='undefined'?Number(args.get('lesson')):skyStore.n
+ const i=Number(args.get('practice'))||0
+ const ids=['hello','try','ask','cats','draw','finish']
+ const state=n===1?{id:ids[i],states:{}}:
+   n<=5?{pos:i,limit:i,first:{},answers:{}}:
+   n<=9?{at:i,first:{},answers:{}}:
+   n<=13?{i,seen:i,work:{}}:
+   n<=17?{idx:i,states:{}}:
+   n<=21?{at:i,first:{},states:{}}:{index:i,book:{}}
+ if(!practice){window.skyInitial=state;return}
+ state.muted=args.get('silent')==='1'
+ const prefix='sky'+String(n).padStart(2,'0')
+ const store=new Map([[prefix+'-v1',JSON.stringify(state)]])
+ let first=i,furthest=i,current=state
+ const position=d=>n===1?ids.indexOf(d.id):d.pos??d.at??d.i??d.idx??d.index
+ function save(k,value){
+   store.set(k,String(value))
+   if(k!==prefix+'-v1')return
+   current=JSON.parse(value)
+   const at=position(current)
+   if(first>0&&at===0)first=furthest=0 // 차시 처음부터 다시 한 경우
+   furthest=Math.max(furthest,at)
+ }
+ Object.defineProperty(window,'localStorage',{value:{
+   getItem:k=>store.get(k)??null,setItem:save,
+   removeItem:k=>store.delete(k),clear:()=>store.clear()
+ }})
+ window.skyPractice={n,i}
+ window.addEventListener('storage',e=>e.stopImmediatePropagation(),true)
+ if(!i)return
+ // 앞선 작품이 없는 장면으로 역행하지 않는다. 1차시 활동 내부의 이전 단계는 유지한다.
+ document.addEventListener('click',e=>{
+   if(!first||!e.target.closest('#back')||position(current)!==first)return
+   if(n===1){
+     const s=current.states[current.id]||{}
+     if(current.reading||s.n||s.page==='quiz'||s.step||s.compare)return
+   }
+   e.stopImmediatePropagation()
+   e.preventDefault()
+   if(window!==parent)parent.postMessage(prefix+'-practice-list','*')
+ },true)
+ // 차시의 원래 목록에서 이번에 실제 방문한 범위만 이동할 수 있게 한다.
+ document.addEventListener('DOMContentLoaded',()=>{
+   const selectors=n===1?'[data-open]':n<=5?'[data-jump]':n<=9?'.choices [data-act]':
+     n<=13?'[data-a^="at"]':n>=18&&n<=21?'[data-id]':'#jump option'
+   for(const dialog of document.querySelectorAll('dialog')){
+     new MutationObserver(()=>{
+       if(!first||!dialog.open)return
+       for(const el of dialog.querySelectorAll(selectors)){
+         const d=el.dataset
+         const at=n===1?ids.indexOf(d.open):Number(d.jump??d.act??d.a?.slice(2)??d.id??el.value)
+         if(!Number.isInteger(at))continue
+         // 2~13차시는 답을 고쳐 지운 뒤의 잠금도 지킨다.
+         el.disabled=at<first||at>furthest||(n>=2&&n<=13&&el.disabled)
+       }
+     }).observe(dialog,{childList:true,subtree:true,attributeFilter:['open']})
+   }
+ })
+})()
+
+</script><script>'use strict';
+const {images,audio,words,config,key}={"images":{"a":"../media/v1-190d9634998175df5b7067fc.webp"},"audio":{"tryCorrect":"../media/v1-f65a5eecc4573f95e2769552.mp3","tryWrong":"../media/v1-e3c37052cb82824eeeeede71.mp3","retry":"../media/v1-00739f11fff74017ab881cd4.mp3","h15":"../media/v1-d6ff89e284e2b54356ffd6c5.mp3","tryNext":"../media/v1-8eacb1b953a2acb09d1ba9b4.mp3","tryChoice":"../media/v1-025174ec608cc47b118660a1.mp3","pieceRetry":"../media/v1-134c3b2831b1ebe0e32f3119.mp3","askWhen":"../media/v1-7e7528cdaa0f634047c8a941.mp3","finishNow":"../media/v1-183a5db2ab76a85173627901.mp3","local_intro":"../media/v1-09325033cc53b9e12e491931.mp3","local_direction":"../media/v1-934516c0705522388d8ddc9b.mp3","local_pick":"../media/v1-c80447f82690af11c225fd10.mp3","local_window":"../media/v1-1777c8a8f64a5c8080b47863.mp3","local_translate":"../media/v1-c147f4eec1f6543ebb300b9e.mp3","local_short":"../media/v1-638ed644501cee45a0fc7881.mp3","local_mean":"../media/v1-b549e3e6797426fbdbcd558e.mp3","local_join":"../media/v1-76ff3eb2e848ef9b3836b42d.mp3","local_proof":"../media/v1-d0deb63c78abbcfb78230446.mp3","local_stamp":"../media/v1-9ff17bcb6bb387f32eeb97da.mp3","local_script10":"../media/v1-039e3cb1b258e138a96b4929.mp3","local_script11":"../media/v1-d1974341d21a37e7fa004e50.mp3","local_script12":"../media/v1-d5feb58eb08e69e142d7c036.mp3","local_script13":"../media/v1-9e622fc2e35197684a40ba87.mp3","local_script14":"../media/v1-fe9477dace4a7ed8dda71f14.mp3","local_script15":"../media/v1-463ae6b3278b5c649e2a9983.mp3","local_script16":"../media/v1-795f8d2a5b3e9f141b8fac5b.mp3","local_script17":"../media/v1-dbdba2c3a6c1441fc30e3208.mp3","local_script18":"../media/v1-9953d4a3b0807eb8c2bf7c2a.mp3","local_script19":"../media/v1-83ce32ec86aa1d5eedfda894.mp3","local_script20":"../media/v1-d424295dac373a78c39f64ce.mp3","local_script21":"../media/v1-a7b8e31ed3789bb3d5a18c34.mp3","local_script22":"../media/v1-a4096be5f8ca72162726c31e.mp3","local_script23":"../media/v1-24beb2ca064ec961f604b9c6.mp3","local_script24":"../media/v1-f46a5d2a222a0b563b75dd78.mp3","local_script25":"../media/v1-9a5e25773e34fbd0e397eb03.mp3","local_script26":"../media/v1-9d8c11ed178e78f8df3e9817.mp3","local_script27":"../media/v1-85afb9f23346b9d190b414e3.mp3","local_script28":"../media/v1-2f485bcb409dc6fbf9b063b0.mp3","local_script29":"../media/v1-cf350f0f93a38a2c34e43b45.mp3","local_script30":"../media/v1-572cee2ae7059bffc4458df7.mp3","local_script31":"../media/v1-cdc8f1016d482dd150768bb8.mp3","local_script32":"../media/v1-320967670fed8f010a1f0038.mp3","local_script33":"../media/v1-94f9df1b230780738eb0cd0e.mp3","local_script34":"../media/v1-47676469c91ff6f96bd83b6d.mp3","local_script35":"../media/v1-c4cc41057fb7d771ae983d4b.mp3","local_script36":"../media/v1-3ca5b351cfdfb3842654a8e0.mp3","local_script37":"../media/v1-74a6b19dbc857dd07b10214c.mp3","local_script38":"../media/v1-fcc32987786b347fedfe4137.mp3","local_script39":"../media/v1-84d5d3309aa7ea87d24d486c.mp3","local_script40":"../media/v1-105ddda6b98d29ee99c2ea4b.mp3","local_script41":"../media/v1-db66fd9c468957b446642020.mp3","local_script42":"../media/v1-37e5e383c9309fa2cab655a8.mp3","local_script43":"../media/v1-319b3a18a757ba1dea234c2e.mp3","local_script44":"../media/v1-093cccd527021e0a52770658.mp3","local_script45":"../media/v1-d539e1b0533e2bbd719a7da9.mp3","local_script46":"../media/v1-5b411ae66ae1b09315965cd2.mp3","local_script47":"../media/v1-37a962aaffe35338a0d4ffba.mp3","local_script48":"../media/v1-f1603d6a33c73ce085aa2068.mp3","local_script49":"../media/v1-265e35358e16aa522ce07a7e.mp3","local_script50":"../media/v1-f7b93dd04e1dc2a0af092265.mp3","local_script51":"../media/v1-66898fea46fd6be6e33797e5.mp3","local_script52":"../media/v1-0637ee974b568806cb359fa7.mp3","local_script53":"../media/v1-928125cb4eea2214eb620f58.mp3","local_script54":"../media/v1-00d50c641f7bb3824c2a9216.mp3","local_script55":"../media/v1-4f163962058c80e8297978bc.mp3","local_script56":"../media/v1-e382f1881b2b99fad44c1603.mp3","local_script57":"../media/v1-0a580460b82563856f356d3b.mp3","local_script58":"../media/v1-021e9bd3a01e0481a672f95d.mp3","local_script59":"../media/v1-9457792dc1c2d1f776750259.mp3","local_script60":"../media/v1-7db21cb5c0bdd1a8d02686a1.mp3","local_script61":"../media/v1-611867faee0a137919546d6f.mp3","local_script62":"../media/v1-1228f3f9a0b70d1109039fe2.mp3","local_script63":"../media/v1-2e116440acb63b9af33a6db9.mp3","local_script64":"../media/v1-af71d42ddcc8b26bac3424f5.mp3","local_script65":"../media/v1-d04185dadab97ee90ca96873.mp3","local_script66":"../media/v1-64b1b1948cfa12ca47fe6d8d.mp3","local_script67":"../media/v1-2354b8d27d9db2b1faab6a6a.mp3","local_script68":"../media/v1-ad97e276f476a115f7370d91.mp3","local_script69":"../media/v1-ca297cc420d10826e0a3e5ad.mp3","local_script70":"../media/v1-74fcd3d027debff9d1f5dbe9.mp3","local_script71":"../media/v1-592c87775d89730fbb05b5fe.mp3","local_script72":"../media/v1-ebee5dc63fd7cde25ed34890.mp3","local_script73":"../media/v1-8455667acf3c97312c439b81.mp3","local_script74":"../media/v1-0aa49b4b1b4999b8e5cd43e5.mp3","local_script75":"../media/v1-694c4f71913c80a8c533844c.mp3","local_script76":"../media/v1-270971e480ace9a3f0c1da8b.mp3","local_script77":"../media/v1-2e9482158790aa603edbe876.mp3","local_script78":"../media/v1-ba83b5d4b986b92a4fb6f88b.mp3","local_script79":"../media/v1-a7d321e53cffe0d96f8386dc.mp3","local_script80":"../media/v1-dabc7ea1edb39f243f330efe.mp3","local_script81":"../media/v1-65309090dbec147e08e66ef8.mp3","local_script82":"../media/v1-23ab46916ab0a1bf1af5f711.mp3","local_script83":"../media/v1-1ac242de0b3f864f8d543104.mp3","local_script84":"../media/v1-0d48ec9a9091ed7bae11253f.mp3","local_script85":"../media/v1-99a2052457ea7adbd2368023.mp3","local_script86":"../media/v1-12031864ea5938c0cb6d8cb9.mp3","local_script87":"../media/v1-203f31d9b529de1a654656c7.mp3","local_script88":"../media/v1-6393df11e369117118ce6d64.mp3","local_script89":"../media/v1-e8d4bc60ab6c0f7cb882753f.mp3","local_script90":"../media/v1-a331b36e9a5c5e5a080dcf98.mp3","local_script91":"../media/v1-eaffcd73af0ac3246d20cda3.mp3","local_script92":"../media/v1-10cfb114ee52c1c0bfe1bbc6.mp3","local_script93":"../media/v1-84675be61670941d7d4e38a3.mp3","local_script94":"../media/v1-d14a93e21b16dccb81b28639.mp3","local_script95":"../media/v1-36b574ffd9c01d816fc9b78f.mp3","local_script96":"../media/v1-898636577c6980f1f9a8dfa9.mp3","local_script97":"../media/v1-48f4a3bebcc74ec61885303f.mp3","local_script98":"../media/v1-06c208a05c221a8482d1a4e4.mp3","local_script99":"../media/v1-4e8e694f13342e850b3bf13d.mp3","local_script100":"../media/v1-0532ea7ad26e8c532b536f2e.mp3","local_script101":"../media/v1-f545b90187cd50f6fd579f42.mp3","local_script102":"../media/v1-b6f6f2bebc3605291a56412d.mp3","local_script103":"../media/v1-09937b3b24b48e66595729dc.mp3","local_script104":"../media/v1-6f99934633bd390a3353eadf.mp3","local_script105":"../media/v1-f57a6d4d80d6e44acbd68be3.mp3","local_script106":"../media/v1-2c5f56b3dfdbd251f46358e2.mp3","local_script107":"../media/v1-8c55d085955a3aca6c8898a5.mp3","local_script108":"../media/v1-4079ee50c371a3c4b5711800.mp3","local_script109":"../media/v1-51d65c91baa9493cb8d1b496.mp3","local_script110":"../media/v1-fbc35acb75ff58ec29f0f9f4.mp3","local_library":"../media/v1-bbf8fa1cc69432247318e0e5.mp3","local_unsure":"../media/v1-84f3078b4038debcd0a45bb5.mp3","local_when":"../media/v1-2a8281616c6076cb6facf0f5.mp3","local_symbols":"../media/v1-432c97b0644e030126c87067.mp3","local_data":"../media/v1-ebdafbb7c1afba7377815a9b.mp3","local_compare":"../media/v1-9851d8b54133c8aff07757a7.mp3","local_past":"../media/v1-bc179435bb40c6d1e306f79f.mp3"},"words":{"tryCorrect":"맞았어요!","tryWrong":"다시 생각해 봐요.","retry":"다시 생각해 보고 내 답을 골라요.","h15":"맞으면 동그라미, 아니면 가위표를 골라요.","tryNext":"이제 문제를 풀어 볼까요?","tryChoice":"네, 또는 아니요를 골라요.","pieceRetry":"조금 더 가까이 옮겨 볼까요?","askWhen":"언제 그 도움이 필요할까요? 내 생각을 말해 봐요.","finishNow":"인공지능 친구와 만났어요! 내가 가장 잘 기억하는 장면을 이야기해 봐요.","local_intro":"에이의 구슬을 눌러요.","local_direction":"베트남어를 우리말로 바꾸려면 어느 쪽일까요?","local_pick":"쪽지를 읽을 방법을 골라요.","local_window":"쪽지가 다 보이게 테두리를 넓혀요.","local_translate":"이제 번역을 눌러요.","local_short":"그림이 잘렸어요. 오른쪽 끝까지 넓혀요.","local_mean":"쪽지와 같은 뜻의 그림을 눌러요.","local_join":"세 뜻을 이어 비밀 문장을 만들어요.","local_proof":"보물은 옷장 위에 있는 책가방 안에 있다.","local_stamp":"만남 딱지를 붙여요.","local_script10":"세 쪽지의 기호가 모두 들어왔어요.","local_script11":"오른쪽 끝에 놓아요.","local_script12":"화살표를 끌거나 화살표와 넓이를 차례로 눌러요.","local_script13":"우리말로 바뀐 세 뜻을 살펴봐요.","local_script14":"베트남어 쪽지를 우리말로 바꿔 봐요.","local_script15":"앞에 비어 있는 자리부터 놓아요.","local_script16":"어떤 물건을 찾고 있나요?","local_script17":"무엇이 위에 있고 무엇이 안에 있나요?","local_script18":"빈칸에 놓아요.","local_script19":"낱말을 끌거나 낱말과 같은 빛깔의 빈칸을 눌러요.","local_script20":"먼저 낱말을 눌러요.","local_script21":"빈칸 안에 놓아요.","local_script22":"끝에 있는 한국어로 뜻이 나와요.","local_script23":"화살표 끝이 바꿀 말이에요. 한국어를 찾아요.","local_script24":"태풍이는 베트남어 쪽지의 뜻이 궁금해요.","local_script25":"실제 번역기는 어른과 함께 써요.","local_script26":"사진에 담긴 글자를 읽어 뜻을 바꿔요.","local_script27":"태풍이는 글자를 소리 내어 읽기 어려워요.","local_script28":"수업용 그림으로 해 봐요.","local_script29":"반짝이는 보물을 찾았어요.","local_script30":"옷을 넣는 옷장이에요.","local_script31":"학교에 메고 가는 책가방이에요.","local_script32":"반짝이는 금화를 찾아요.","local_script33":"옷을 걸어 두는 곳이에요.","local_script34":"어깨에 메는 끈을 살펴봐요.","local_script35":"세 뜻을 그림으로 기록해요.","local_script36":"옷장 위 책가방을 열어 봐요.","local_script37":"가방 안에서 보물을 찾았어요!","local_script38":"보물이 어디에 있을지 말해 봐요.","local_script39":"다른 나라 말도 우리말로 바꿀 수 있을까요?","local_script40":"구슬로 쪽지의 비밀을 풀어 봐요.","local_script41":"베트남에서 만난 친구가 “신 짜오” 하고 인사해요.","local_script42":"스페인에서 만난 친구가 “올라” 하고 인사해요.","local_script43":"일본에서 만난 친구가 “곤니치와” 하고 인사해요.","local_script44":"같은 뜻으로 인사하는 말을 찾아요.","local_script45":"만났을 때 하는 인사예요.","local_script46":"헤어질 때는 잘 가요 하고 인사해요.","local_script47":"인사 소리를 한글로 적었어요.","local_script48":"먼저 인사말을 골라요.","local_script49":"말 위에 쓰인 나라 이름을 살펴봐요.","local_script50":"인사말을 옮겨 내 인사말 책을 만들어요.","local_script51":"말은 달라도 모두 안녕하세요라는 뜻이에요.","local_script52":"나라 이름 옆 빈칸에 붙여요.","local_script53":"인사말을 끌거나 인사말과 빈칸을 차례로 눌러요.","local_script54":"글로 쓴 인사말도 배울 자료예요.","local_script55":"오늘 읽은 책의 수도 자료예요.","local_script56":"글자가 담긴 쪽지 사진도 자료예요.","local_script57":"친구가 인사하는 목소리도 자료예요.","local_script58":"배울 자료를 하나씩 눌러요.","local_script59":"우리 주변에서 어떤 자료를 찾을 수 있을까요?","local_script60":"인공지능 번역기가 여러 나라 말을 배우려면 무엇이 필요할까요?","local_script61":"많은 말과 뜻을 배워야 다른 말로 바꿀 수 있어요.","local_script62":"숫자만 보고 인사말의 뜻을 알 수 있을까요?","local_script63":"‘신 짜오’와 ‘안녕하세요’는 뜻이 같아요.","local_script64":"내 인사말 책을 떠올려요.","local_script65":"‘인공지능 번역기’를 따라 써요.","local_script66":"‘말’, ‘데이터’, ‘공부’를 따라 써요.","local_script67":"인공지능 번역기는 여러 나라의 말 데이터를 많이 공부해서 번역할 수 있어요.","local_script68":"지울 글자를 하나 눌러요.","local_script69":"다 썼으면 문장을 읽어 봐요.","local_script70":"아직 쓰지 않은 칸에도 써 봐요.","local_script71":"손가락이나 펜으로 흐린 글씨를 따라 써요.","local_script72":"친구가 다른 나라 말로 보낸 편지를 읽을 수 없어요.","local_script73":"편지의 글을 우리말로 바꿀 수 있어요.","local_script74":"편지에 쓴 말을 이해할 수 있나요?","local_script75":"다른 나라 식당의 메뉴판에 모르는 글자만 있어요.","local_script76":"메뉴판을 사진으로 찍어 음식 이름을 알 수 있어요.","local_script77":"글자를 몰라도 음식 이름을 알 수 있을까요?","local_script78":"다른 나라에서 길을 묻는데 말이 안 통해요.","local_script79":"내 말을 그 나라 말로 바꾸면 길을 물을 수 있어요.","local_script80":"내 말을 상대가 알아들었나요?","local_script81":"친구와 우리말로 신나게 이야기해요.","local_script82":"우리말로 서로의 말을 알아들어요.","local_script83":"친구의 말이 무슨 뜻인지 알겠지요?","local_script84":"우리말로 쓴 동화책을 읽어요.","local_script85":"우리말로 쓴 이야기를 바로 읽을 수 있어요.","local_script86":"책이 어떤 말로 쓰여 있나요?","local_script87":"동화책이 베트남어로 쓰여 있어 뜻을 모르겠어요.","local_script88":"모르는 글을 우리말로 바꾸면 이야기를 알 수 있어요.","local_script89":"책 속 이야기를 우리말로 읽고 싶어요.","local_script90":"왜 번역기가 필요 없었는지 말해 봐요.","local_script91":"내가 말한 까닭과 비교해 봐요.","local_script92":"말하고 ‘말했어요’를 눌러요. 녹음하지 않아요.","local_script93":"어떤 말로 되어 있나요?","local_script94":"번역기가 도움이 될까요?","local_script95":"도움이 되면 동그라미, 아니면 가위표를 골라요.","local_script96":"동그라미가 몇 개인가요?","local_script97":"네 번이나 번역기가 도움이 됐어요.","local_script98":"한 줄씩 동그라미만 다시 세어 봐요.","local_script99":"내가 남긴 표시를 세어 봐요.","local_script100":"인공지능 번역기는 여러 나라의 말과 뜻을 많이 배워요.","local_script101":"쪽지 사진에 적힌 글을 읽고 우리말로 바꿔 줘요.","local_script102":"다른 나라 친구의 말을 듣고 우리말로 바꿔 줘요.","local_script103":"번역기가 도와주는 두 가지 방법을 눌러 봐요.","local_script104":"글과 말소리를 어떻게 바꿔 줄까요?","local_script105":"인공지능 번역기는 다른 나라 말을 우리말로 바꿔 줘요.","local_script106":"베트남어 쪽지의 뜻을 우리말로 알 수 있었어요.","local_script107":"쪽지에 나온 세 물건을 떠올려요.","local_script108":"같은 반 친구가 우리말로 쓴 편지를 읽으려면 번역기가 꼭 있어야 해요.","local_script109":"우리가 읽을 수 있는 말은 그대로 읽어요.","local_script110":"친구가 어떤 말로 쓴 편지인가요?","local_library":"태풍이가 학교 도서관에서 오래된 쪽지를 찾았어요.","local_unsure":"“처음 보는 글자네. 무슨 뜻일까?”","local_when":"번역기는 언제 쓰면 좋을까요?","local_symbols":"글자 대신 그린 연습 기호예요.","local_data":"인공지능이 배우는 자료를 데이터라고 해요.","local_compare":"문장을 읽고 내 생각을 골라요.","local_past":"오늘 해 본 일을 돌아봐요."},"config":{"title":"5차시 여러 나라 말도 척척!","images":[],"scripts":["drag","objects","notes","hello","trace","cases","lesson"],"styles":["notes","hello","trace","cases"]},"key":"sky05-v1"}
+;'use strict'
+const $ = id => document.getElementById(id)
+const asset = name => images[name]
+const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))
+const paths = {
+  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+  record:'M8 5H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3 M8 3h8v4H8z M8 14l3 3 5-6',
+  right:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',close:'M6 6l12 12M6 18 18 6',
+  sound:'M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6M19 5q7 7 0 14',
+  star:'M12 2l3.3 6.4 7 1-5.1 5 1.2 7L12 18l-6.4 3.4 1.2-7-5.1-5 7-1Z',
+  check:'M4 12l5 5L20 6', play:'M7 4l12 8-12 8z', home:'M2 11l10-9 10 9M5 9v12h14V9M10 21v-7h4v7',
+  print:'M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11h1',
+  reset:'M4 4v6h6M4 10a8.3 8.3 0 1 1 .5 6'
+}
+function icon(k) {
+  return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`
+}
+paths.mute='M3 9h4l5-4v14l-5-4H3z M16 9l6 6m0-6-6 6'
+paths.grid='M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'
+paths.undo='M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3'
+const clips=id=>audio[id]
+const registry=new Map()
+function register(id,activity){registry.set(id,activity)}
+
+;const area=$('area'),popup=$('popup')
+const btn=(a,html,selected=false,extraClass='')=>`<button class="pick ${extraClass}" data-act="${esc(a)}" aria-pressed="${!!selected}">${html}</button>`
+const row=(...cells)=>'<div class="row">'+cells.join('')+'</div>'
+const col=(...cells)=>'<div class="col">'+cells.join('')+'</div>'
+const panel=html=>'<div class="panel col">'+html+'</div>'
+const split=(a,b)=>'<div class="split">'+a+b+'</div>'
+const empty=()=>({pos:0,limit:0,first:{},answers:{},muted:false})
+let s=empty()
+// 같은 수업의 다른 창에서 쓴 답과 작품을 예전 화면으로 덮지 않는다.
+let lastRecord
+function readLesson(raw){
+ const data=JSON.parse(raw)
+ if(data?.first&&data.answers&&Number.isInteger(data.pos)&&pages[data.pos]&&Number.isInteger(data.limit)&&pages[data.limit])return data
+}
+function notice(text){
+ $('notice').textContent=text
+ $('notice').hidden=false
+}
+function save(){
+ try{
+  const raw=skyStore.getItem(key)
+  if(raw!==lastRecord){
+   const latest=readLesson(raw)??empty()
+   const prior=readLesson(lastRecord??null)
+   lastRecord=raw
+   if(!prior||JSON.stringify({...prior,muted:latest.muted})!==JSON.stringify(latest)){
+    s=latest
+    paint(false)
+    notice('다른 창에서 한 활동을 열었어요. 다시 살펴봐요.')
+    return false
+   }
+   s.muted=latest.muted
+  }
+  const data=JSON.stringify(s)
+  if(data!==lastRecord)skyStore.setItem(key,data)
+  lastRecord=data
+  $('notice').hidden=true
+ }catch{notice('저장이 안 돼요. 이 창에서 계속해요.')}
+ return true
+}
+function toggleSound(){
+ const muted=!s.muted
+ try{
+  const raw=skyStore.getItem(key)
+  if(raw!==lastRecord){s=readLesson(raw)??empty();lastRecord=raw}
+ }catch{} // 저장을 쓸 수 없는 창에서는 현재 활동을 이어 간다.
+ s.muted=muted
+ paint(!muted)
+}
+function question(id,task,choices,right,good,hint,scene='',guide='그림과 말을 살펴봐요.'){
+ return ()=>{
+  const answer=s.answers[id],ok=answer===right,tried=answer!=null
+  return {task,narrate:typeof scene==='string'?scene.replace(/<[^>]+>/g,''):'',ready:ok,tone:ok?'correct':tried?'retry':'',tip:ok?good:tried?hint:guide,
+   html:'<div class="question col fill">'+(typeof scene==='function'?scene():scene)+row(...choices.map((x,i)=>btn(i,x+(answer===i?(ok?' ✓':' ↺'):''),answer===i)))+'</div>',
+   voice:tried?(ok?'tryCorrect':'tryWrong'):choices[0]==='○'?'h15':'',
+   act(a){const i=+a;if(choices[i]===undefined)return;s.first[id]??=i;s.answers[id]=i}
+  }
+ }
+}
+const confirmLine=(id,text,right,good,hint)=>question(id,'맞으면 동그라미, 아니면 가위표를 골라요.',['○','×'],right,good,hint,panel(text),'문장을 읽고 내 생각을 골라요.')
+function finalPage(summary){
+ return ()=>({task:s.stamp?'인공지능 친구와 만났어요!':'만남 딱지를 붙여요.',ready:!!s.stamp,
+  html:split(panel(summary()),panel(btn('stamp',s.stamp?icon('star')+' 만남 딱지':'딱지 붙이기',s.stamp,'stamp'))),
+  tip:s.stamp?'가장 잘 기억하는 장면을 이야기해 봐요.':'오늘 해 본 일을 돌아봐요.',
+  act(){s.stamp=true},voice:s.stamp?'finishNow':''})
+}
+
+;
+function dragItem(selector,targets,drop,miss=()=>{},cancel=()=>{}){
+ const source=area.querySelector(selector)
+ if(!source)return
+ let point
+ source.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return
+  point={id:e.pointerId,x:e.clientX,y:e.clientY}
+  source.setPointerCapture(e.pointerId)
+ }
+ function hit(e){
+  return [...area.querySelectorAll(targets)].find(el=>{
+   const r=el.getBoundingClientRect()
+   return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom
+  })
+ }
+ source.onpointermove=e=>{
+  if(e.pointerId!==point?.id)return
+  const x=e.clientX-point.x,y=e.clientY-point.y
+  if(!point.moved&&Math.hypot(x,y)<8)return
+  point.moved=true;source.style.zIndex=3;source.style.translate=x+'px '+y+'px'
+  const target=hit(e)
+  area.querySelectorAll(targets).forEach(el=>el.classList.toggle('over',target===el))
+ }
+ source.onpointercancel=()=>{point=null;cancel();paint(false)}
+ source.onpointerup=e=>{
+  if(e.pointerId!==point?.id)return
+  const drag=point.moved;point=null
+  if(!drag)return
+  const el=hit(e);if(el)drop(el.dataset.act);else miss()
+  paint()
+ }
+}
+
+;
+// 27쪽. 같은 그림을 다시 써서 가방을 열어도 옷장과 가방의 위치가 유지된다.
+function objectArt(i) {
+  const glint = '<path d="M0-16 Q2-2 13 0 Q2 2 0 16 Q-2 2-13 0 Q-2-2 0-16Z" fill="#ffdc46" stroke="#ef9528" stroke-width="2"/>'
+  const coin = `<g stroke="#b86b1b" stroke-width="4">
+    <circle cy="4" r="34" fill="#f89c24"/>
+    <circle r="34" fill="#ffde50"/>
+    <circle r="26" fill="#ffb32c" stroke="#fff395" stroke-width="3"/>
+    <path d="M0-21 6-8 21-6 10 5 13 20 0 13-13 20-10 5-21-6-6-8Z" fill="#fff39e" stroke="#e9901b" stroke-width="2"/>
+  </g>`
+  const treasure = `<g>
+    <g transform="translate(-36 0) rotate(-13)">${coin}</g>
+    <g transform="translate(31 -5) rotate(10)">
+      <path d="M-43-5-24-28H24L43-5 0 39Z" fill="#f75379" stroke="#a3325d" stroke-width="5"/>
+      <path d="M-40-6-23-26H23L40-6Z" fill="#ffb8be"/>
+      <path d="M-18-6 0-26 18-6 0 35Z" fill="#ff7798"/>
+      <path d="M-18-6 0-26 18-6Z" fill="#fff0ef"/>
+      <path d="M-40-5H40M-18-5 0 36 18-5" fill="none" stroke="#c53565" stroke-width="3"/>
+      <path d="M-25-18-30-12" stroke="white" stroke-width="5"/>
+    </g>
+  </g>`
+  const closet = `<g stroke="#9f5c37" stroke-width="4">
+    <rect x="-68" y="-26" width="20" height="26" rx="5" fill="#c87d42"/>
+    <rect x="48" y="-26" width="20" height="26" rx="5" fill="#c87d42"/>
+    <rect x="-73" y="-164" width="146" height="152" rx="9" fill="#e89853"/>
+    <rect x="-64" y="-154" width="64" height="132" rx="5" fill="#ffe19a"/>
+    <rect y="-154" width="64" height="132" rx="5" fill="#ffcd79"/>
+    <path d="M-54-35V-141H-13M11-141H53V-35" fill="none" stroke="#fff0bc" stroke-width="5"/>
+    <rect x="-80" y="-173" width="160" height="16" rx="6" fill="#f8b565"/>
+    <path d="M-71-168H69" stroke="#ffe29a"/>
+    <g fill="#fff4b3"><circle cx="-13" cy="-84" r="7"/><circle cx="13" cy="-84" r="7"/></g>
+    <path d="M-37-122a5 5 0 1 1 5 5v4l-17 10h34l-17-10" fill="none" stroke="#bf773e" stroke-width="3.5"/>
+  </g>`
+  const open = i === 4 || i === 5
+  const bag = `<g stroke="#24598b" stroke-width="5">
+    <path d="M-45-114Q-92-125-80-27L-44-18M45-114Q92-125 80-27L44-18" fill="#468cc8"/>
+    <path d="M-19-131V-148C-19-171 19-171 19-148V-131" fill="none" stroke-width="13"/>
+    <path d="M-19-131V-148C-19-171 19-171 19-148V-131" fill="none" stroke="#79d4ff" stroke-width="5"/>
+    <path d="M-68-21V-82Q-68-143 0-143T68-82V-21Q68 0 47 0H-47Q-68 0-68-21Z" fill="#69c8f6"/>
+    ${open ? `
+      <ellipse cy="-107" rx="68" ry="37" fill="#263e69"/>
+      <g transform="translate(0 -116) scale(.83)">${treasure}</g>
+      <path d="M-68-109Q0-65 68-109L68-55H-68Z" fill="#69c8f6" stroke="none"/>
+      <path d="M-68-109Q0-65 68-109" fill="none"/>
+    ` : `
+      <path d="M-54-81Q-53-128 0-128T54-81" stroke="#d4f6ff" stroke-width="8" fill="none"/>
+      <path d="M-53-79Q-50-121 0-121T53-79" fill="none" stroke-width="4"/>
+      <rect x="39" y="-103" width="10" height="24" rx="5" fill="#ffcb52" stroke-width="3" transform="rotate(-17 44 -91)"/>
+    `}
+    <rect x="-54" y="-70" width="108" height="59" rx="18" fill="#399ad9"/>
+    <path d="M-54-49V-54Q-54-72-34-72H34Q54-72 54-54V-49Q0-35-54-49Z" fill="#a8eaff"/>
+    <rect x="-13" y="-55" width="26" height="22" rx="6" fill="#ffcd53" stroke-width="4"/>
+    <path d="M-5-45H5" stroke="#fff5b3"/>
+  </g>`
+  const pictures = [
+    `<g transform="translate(120 110) scale(1.32)">${treasure}</g>
+     <g transform="translate(51 42)">${glint}</g><g transform="translate(141 34) scale(1.3)">${glint}</g>
+     <g transform="translate(201 153)">${glint}</g>`,
+    `<g transform="translate(120 185)">${closet}</g>`,
+    `<g transform="translate(120 185)">${bag}</g>`,
+    `<g transform="translate(120 188) scale(.88 .59)">${closet}</g>
+     <g transform="translate(120 86) scale(.48)">${bag}</g>
+     ${open ? `<g transform="translate(65 26)">${glint}</g><g transform="translate(181 39) scale(1.2)">${glint}</g>` : ''}`
+  ]
+  return `<svg class="objart" viewBox="0 0 240 200" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="120" cy="${i === 0 ? 164 : 185}" rx="89" ry="9" fill="#d5eee9"/>
+    ${pictures[i === 5 ? 2 : i === 4 ? 3 : i]}
+  </svg>`
+}
+
+// 같은 한 장면에서 옷장 위, 열린 칸 안, 옆 바닥의 책가방을 각자 만진다.
+function wardrobeArt(){
+ return `<svg viewBox="0 0 360 280" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+   <rect x="4" y="236" width="352" height="40" rx="20" fill="#e0f3f6"/>
+   <ellipse cx="124" cy="259" rx="109" ry="8" fill="#badce8"/>
+   <g stroke="#995431" stroke-width="3.5">
+    <rect x="39" y="240" width="18" height="20" rx="4" fill="#cb7846"/>
+    <rect x="192" y="240" width="18" height="20" rx="4" fill="#cb7846"/>
+    <rect x="28" y="98" width="194" height="151" rx="7" fill="#e89853"/>
+    <rect x="119" y="106" width="96" height="136" rx="4" fill="#ffda9b"/>
+    <path d="M125 113H209V235H125" fill="#f7bc78" stroke="none"/>
+    <path d="M124 120H210" stroke-width="6"/>
+    <path d="M124 119H210" stroke="#efae6a" stroke-width="2"/>
+    <g fill="none" stroke-width="2.5">
+     <path d="M158 119a5 5 0 1 1 5 5v5l-22 12h44l-22-12"/>
+     <path d="M188 119a5 5 0 1 1 5 5v5l-15 9m1 4h29l-15-13"/>
+    </g>
+    <g class="wardrobe-door">
+     <rect x="35" y="106" width="78" height="136" rx="5" fill="#ffe19a"/>
+     <path d="M44 213V116H103" stroke="#fff3c4" fill="none" stroke-width="5"/>
+     <circle cx="98" cy="178" r="6" fill="#fff4b3"/>
+     <path d="M67 133a6 6 0 1 1 6 6v4l-21 12h42l-21-12" fill="none" stroke="#bf773e" stroke-width="3"/>
+    </g>
+    <rect x="20" y="93" width="210" height="11" rx="5" fill="#f8b565"/>
+    <path d="M27 97H221" stroke="#ffe29a" stroke-width="2"/>
+   </g>
+  </svg>`
+}
+
+;
+const meanings=['보물','옷장','책가방']
+const shades=['분홍','노랑','하늘']
+const signs=['● ━ ▲ ◇','◆ ◆ ● ━','▲ ━ ◇ ●']
+const ticket=i=>'<div class="note shade'+i+'"><span>'+shades[i]+' 쪽지</span><span class="signs" aria-label="글자 대신 쓴 연습 기호">'+signs[i]+'</span></div>'
+const frameNotes=()=>'<div class="slips">'+signs.map((_,i)=>ticket(i)).join('')+'</div>'
+function capture(){
+ const n=s.frame??0,whole=n===2
+ function size(a){s.first.frame??=a;s.frame=+a;s.grip=false;s.cut=!s.frame||s.frame<2}
+ const stops=['좁게','조금 넓게','활짝']
+ return {task:'쪽지가 다 보이게 테두리를 넓혀요.',ready:whole,tipOnly:!!s.grip,
+  html:'<div class="capture fill"><div class="col panel"><div>베트남어 → 한국어</div><div>글자 대신 그린<br>연습 기호예요.</div>'+btn('resetFrame','다시 맞추기')+'</div><div class="col lens"><div class="film">'+frameNotes()+'<div class="scope width'+n+'">'+btn('grip','↔',s.grip,'grip')+'</div></div>'+row(...stops.map((x,i)=>btn(i,x,n===i,'stopAt')) )+'</div></div>',
+  tone:s.cut?'retry':whole?'correct':'',
+  tip:s.cut?'그림이 잘렸어요. 오른쪽 끝까지 넓혀요.':whole?'세 쪽지의 기호가 모두 들어왔어요.':s.grip?'오른쪽 끝에 놓아요.':'화살표를 끌거나 화살표와 넓이를 차례로 눌러요.',
+  act(a){if(a==='resetFrame'){s.frame=0;s.cut=false;s.grip=false}
+   else if(a==='grip'){s.grip=!s.grip;s.cut=false}
+   else size(a)},
+  mount(){
+   const b=area.querySelector('.grip'),film=area.querySelector('.film'),scope=area.querySelector('.scope')
+   let start
+   b.onpointerdown=e=>{if(e.isPrimary){start=[e.pointerId,e.clientX];b.setPointerCapture(e.pointerId)}}
+   const ratio=x=>{const r=film.getBoundingClientRect();return (x-r.left)/r.width}
+   b.onpointermove=e=>{if(e.pointerId===start?.[0]&&Math.abs(e.clientX-start[1])>5){const x=Math.max(45,Math.min(100,ratio(e.clientX)*100));scope.style.width=x+'%';scope.style.setProperty('--rest',film.clientWidth*(1-x/100)+'px')}}
+   b.onpointerup=e=>{
+    if(e.pointerId!==start?.[0])return
+    const moved=Math.abs(e.clientX-start[1])>5;start=null
+    if(moved){const x=ratio(e.clientX);size(x>.86?2:x>.6?1:0);paint()}
+   }
+   b.onpointercancel=()=>{start=null;paint(false)}
+  }}
+}
+function translateNotes(){
+ return {task:s.translated?'쪽지 사진에 적힌 글을 읽고 우리말로 바꿔 줘요.':'이제 번역을 눌러요.',ready:!!s.translated,tipOnly:!!s.translated,html:split(panel(frameNotes()),panel(s.translated?
+   meanings.map((x,i)=>'<div class="note shade'+i+'">'+shades[i]+' 쪽지 · '+x+'</div>').join(''):btn('read','번역'))),
+  tip:s.translated?'우리말로 바뀐 세 뜻을 살펴봐요.':'베트남어 쪽지를 우리말로 바꿔 봐요.',act(){s.translated=true}}
+}
+const endings=['은',' 위에 있는',' 안에 있다.']
+const proof=meanings.map((word,i)=>word+endings[i]).join(' ')
+const whereHint='무엇이 위에 있고 무엇이 안에 있나요?'
+function linkWords(){
+ const chain=s.chain??=[],last=chain.length,done=last===3
+ const selected=done||chain.includes(s.piece)?null:s.piece
+ function place(k,n){
+   if(done||chain.includes(k))return
+   delete s.piece
+   if(n!==last){s.joinTip='앞에 비어 있는 자리부터 놓아요.';return}
+   s.first['place'+n]??=k
+   s.answers['place'+n]=k
+   if(k===n){chain.push(k);s.joinTip=''}
+   else s.joinTip=last===0?'어떤 물건을 찾고 있나요?':whereHint
+ }
+ const tile=(kind,i,label)=>'<button class="pick '+(kind==='part'?'piece':'slot')+'" data-act="'+kind+i+'" aria-pressed="'+(kind==='part'&&selected===i)+'" '+(chain.includes(i)?'disabled':'')+'>'+label+'</button>'
+ const choices=[2,0,1].map(k=>tile('part',k,objectArt(k)+meanings[k]+(chain.includes(k)?' ✓':''))).join('')
+ const sentence=endings.map((x,i)=>tile('slot',i,chain.includes(i)?meanings[i]:'빈칸')+'<span>'+x+'</span>').join('')
+ // 이전 판에서 다 채운 뒤 재배치하다 남은 빈칸 안내는 읽지 않는다.
+ const tip=done?proof:s.joinTip||(selected!=null?'빈칸에 놓아요.':'먼저 낱말을 눌러요.')
+ return {task:done?whereHint:'세 뜻을 이어 비밀 문장을 만들어요.',ready:done,tip,
+  html:split(panel('<div class="row parts">'+choices+'</div>'+btn('undo','한 칸 뒤로')),panel('<div class="sentence">'+sentence+'</div>')),
+  tone:done?'correct':s.joinTip?'retry':'',lines:done?[proof,whereHint]:selected!=null||s.joinTip?[tip]:undefined,
+  act(a){
+   s.joinTip=''
+   if(a==='undo'){chain.pop();delete s.piece}
+   else if(done)return
+   else if(a.startsWith('part')){s.piece=+a.slice(4)}
+   else if(selected!=null)place(selected,+a.slice(4))
+   else s.joinTip='먼저 낱말을 눌러요.'
+  },
+  mount(){
+   if(!last)area.querySelector('[data-act=undo]').disabled=true
+   for(const k of [0,1,2])if(!chain.includes(k))dragItem('[data-act=part'+k+']','.slot:enabled',a=>place(k,+a.slice(4)),()=>{
+    delete s.piece;s.joinTip='빈칸 안에 놓아요.'
+   })
+  }}
+}
+function findBag(){
+ const places={bag:'옷장 위 책가방',bagInside:'옷장 안 책가방',bagBeside:'옷장 옆 책가방'}
+ const answer=s.answers.bag,found=answer==null?!!s.treasure:answer==='bag'
+ const missed=answer!=null&&!found
+ const bags=Object.keys(places).map(id=>{
+  const chosen=id==='bag'?found:id===answer
+  return '<button class="pick schoolbag" data-act="'+id+'" aria-label="'+places[id]+'" aria-pressed="'+chosen+'">'+
+    objectArt(found&&chosen?5:2)+(chosen?'<span>'+(found?'✓':'↺')+'</span>':'')+'</button>'
+ }).join('')
+ // 같은 위치의 문장 조각과 기호를 함께 보여 준다. 가방을 고르는 지시에는 위치를 담지 않는다.
+ const order=s.chain?.length===3?s.chain.map(Number):[0,1,2]
+ const phrases=order.map((k,i)=>meanings[k]+endings[i])
+ const clue='<div class="clue-name">내가 번역한 문장</div><div class="bag-clue">'+order.map((k,i)=>
+  '<span class="signs shade'+k+'" aria-label="'+shades[k]+' 쪽지의 기호">'+signs[k]+'</span>'+
+  '<span class="bag-phrase">'+phrases[i]+'</span>').join('')+'</div>'
+ const tip=found?'가방 안에서 보물을 찾았어요!':missed?whereHint:'보물이 어디에 있을지 말해 봐요.'
+ const task=found?'책가방 속 보물':'문장을 보고 보물이 든 책가방을 열어 봐요.'
+ const translated=phrases.join(' ')
+ return {task,ready:found,tip,tone:found?'correct':missed?'retry':'',
+  html:split(panel(clue),panel('<div class="bag-room '+(found?'opened':'')+'">'+wardrobeArt()+bags+'</div>')),
+  lines:found?[tip]:missed?[tip,translated]:[task,translated,tip],
+  act(a){
+   if(!Object.hasOwn(places,a))return
+   s.first.bag??=a;s.answers.bag=a;s.treasure=a==='bag'
+  }}
+}
+const notePages=[
+ question('direction','베트남어를 우리말로 바꾸려면 어느 쪽일까요?',['한국어 → 베트남어','베트남어 → 한국어'],1,'끝에 있는 한국어로 뜻이 나와요.','화살표 끝이 바꿀 말이에요. 한국어를 찾아요.',panel('태풍이는 베트남어 쪽지의 뜻이 궁금해요.'),'실제 번역기는 어른과 함께 써요.'),
+ question('method','쪽지를 읽을 방법을 골라요.',['사진','말소리'],0,'사진에 담긴 글자를 읽어 뜻을 바꿔요.','태풍이는 글자를 소리 내어 읽기 어려워요.',ticket(0),'수업용 그림으로 해 봐요.'),
+ capture,translateNotes,
+ ...meanings.map((name,i)=>question('meaning'+i,'쪽지와 같은 뜻의 그림을 눌러요.',[1,2,0].map(k=>'<span role="img" aria-label="'+meanings[k]+'">'+objectArt(k)+'</span>'),[2,0,1][i],
+  ['반짝이는 보물을 찾았어요.','옷을 넣는 옷장이에요.','학교에 메고 가는 책가방이에요.'][i],
+  ['반짝이는 금화를 찾아요.','옷을 걸어 두는 곳이에요.','어깨에 메는 끈을 살펴봐요.'][i],'<div class="meaning shade'+i+'">'+shades[i]+' 쪽지의 뜻은 ‘'+name+'’</div>','세 뜻을 그림으로 기록해요.')),
+ linkWords,findBag
+]
+
+;
+// 쪽지 그림은 실제 언어를 흉내 내지 않는 연습 기호다.
+function library(){
+ const scene='<div class="bookcase" role="img" aria-label="학교 도서관의 책장">'+Array.from({length:17},(_,n)=>'<i style="height:'+(63+n*19%36)+'%"></i>').join('')+'</div>'
+ return {task:s.orb?'글자 대신 그린 연습 기호예요.':'에이의 구슬을 눌러요.',lines:s.orb?[words.local_symbols,words.local_script39,words.local_when]:[words.local_intro,words.local_library,words.local_unsure,words.local_script40],ready:!!s.orb,
+  html:split(panel(scene+'<div>태풍이가 학교 도서관에서 오래된 쪽지를 찾았어요.</div><div>“처음 보는 글자네. 무슨 뜻일까?”</div>'+(s.orb?'<div>번역기는 언제 쓰면 좋을까요?</div>':'')),
+    s.orb?panel(frameNotes()):btn('orb','<span class="sphere"></span><span>에이의 번역 구슬</span>',false,'col magic')),
+  tip:s.orb?'다른 나라 말도 우리말로 바꿀 수 있을까요?':'구슬로 쪽지의 비밀을 풀어 봐요.',
+  act(){s.orb=true}}
+}
+function greetArt(meet){
+ const person=(coat,hair)=>'<path fill="'+coat+'" d="M8 67Q8 43 27 43T46 67Z"/><path d="M41 52Q57 51 56 35" stroke="'+coat+'" stroke-width="9" fill="none"/><circle cx="56" cy="32" r="5" fill="#ffd6ab"/><circle cx="27" cy="25" r="20" fill="#ffdbb7"/><path fill="'+hair+'" d="M7 29Q0 6 25 4Q44 1 47 20L34 14Q30 22 16 21L10 33Z"/><path d="M27 33q5 6 10-1m-13-6v1m14-2v1" fill="none"/><path d="m53 21-2-4m9 5 3-5" stroke="#bc6828"/>'
+ return '<svg class="meet" viewBox="0 0 164 86" fill="none" stroke="#563635" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="'+(meet?'만나는 두 친구':'멀어지는 두 친구')+'"><ellipse cx="82" cy="70" rx="77" ry="7" stroke="none" fill="#d6eee3"/><g transform="'+(meet?'translate(9 2)':'translate(69 2) scale(-1 1)')+'">'+person('#7ed3ff','#674038')+'</g><g transform="'+(meet?'translate(155 2) scale(-1 1)':'translate(95 2)')+'">'+person('#ffb49f','#2f2b46')+'</g><path stroke="#07867b" stroke-width="3.5" d="'+(meet?'M54 13h20l-6-6m6 6-6 6m42-6H90l6-6m-6 6 6 6':'M63 13H43l6-6m-6 6 6 6m52-6h20l-6-6m6 6-6 6')+'"/></svg>'
+}
+const helloWords=['신 짜오','올라','곤니치와'],places=['베트남','스페인','일본']
+function meetPage(i){
+ const examples=['베트남에서 만난 친구가 “신 짜오” 하고 인사해요.','스페인에서 만난 친구가 “올라” 하고 인사해요.','일본에서 만난 친구가 “곤니치와” 하고 인사해요.']
+ const card=type=>'<span class="col">'+greetArt(type)+'<b>'+(type?'안녕하세요':'잘 가요')+'</b></span>'
+ return question('meet'+i,'같은 뜻으로 인사하는 말을 찾아요.',i===1?[card(true),card(false)]:[card(false),card(true)],i===1?0:1,
+   '만났을 때 하는 인사예요.','헤어질 때는 잘 가요 하고 인사해요.',
+   '<div class="greeting">'+examples[i]+'</div>','인사 소리를 한글로 적었어요.')
+}
+function collect(){
+ const pasted=s.helloBook??=[],ok=pasted.length===3,picked=pasted.includes(s.picked)?null:s.picked
+ function putHere(i){
+  const picked=s.picked
+  if(ok||pasted.includes(i))return
+  if(picked==null||pasted.includes(picked)){s.bookTip='먼저 인사말을 골라요.';return}
+  s.first['word'+i]??=picked
+  s.answers['word'+i]=picked
+  if(picked!==i){s.bookTip='말 위에 쓰인 나라 이름을 살펴봐요.'}
+  else{pasted.push(i);s.bookTip=''}
+  delete s.picked
+ }
+ const labels=[1,2,0].map(i=>btn('say'+i,'<span>'+places[i]+'</span>'+helloWords[i]+(pasted.includes(i)?' ✓':''),picked===i,'wordTag'))
+ const book=places.map((word,i)=>row('<span>'+word+'</span>',btn('land'+i,pasted.includes(i)?helloWords[i]:'빈칸',pasted.includes(i),'land')))
+ return {task:ok?'내 인사말 책':'인사말을 옮겨 내 인사말 책을 만들어요.',ready:ok,tipOnly:ok||picked!=null,
+  html:split(panel(row(...labels)+btn('unwrite','한 칸 뒤로')),panel('<div>우리나라　안녕하세요</div>'+book.join(''))),
+  tone:ok?'correct':s.bookTip?'retry':'',
+  tip:ok?'말은 달라도 모두 안녕하세요라는 뜻이에요.':s.bookTip||(picked!=null?'나라 이름 옆 빈칸에 붙여요.':'인사말을 끌거나 인사말과 빈칸을 차례로 눌러요.'),
+  act(a){s.bookTip=''
+   if(a==='unwrite'){pasted.pop();delete s.picked}
+   else if(ok)return
+   else if(a.startsWith('say'))s.picked=+a.slice(3)
+   else putHere(+a.slice(4))},
+  mount(){
+   area.querySelector('[data-act=unwrite]').disabled=!pasted.length
+   for(const i of [0,1,2]){
+    if(pasted.includes(i)){
+     area.querySelector('[data-act=say'+i+']').disabled=true
+     area.querySelector('[data-act=land'+i+']').disabled=true
+    }else dragItem('[data-act=say'+i+']','.land:enabled',target=>{s.picked=i;putHere(+target.slice(4))},()=>{
+     delete s.picked;s.bookTip='빈칸 안에 놓아요.'
+    })
+   }
+  }}
+}
+function dataPage(){
+ const labels=['글','숫자','사진','소리']
+ const details=['글로 쓴 인사말도 배울 자료예요.','오늘 읽은 책의 수도 자료예요.','글자가 담긴 쪽지 사진도 자료예요.','친구가 인사하는 목소리도 자료예요.']
+ const pictures=['안녕하세요','1　2　3','<span class="paperSquare">● ━ ▲</span>',icon('sound')]
+ const all=s.dataSeen?.length===4
+ return {task:'배울 자료를 하나씩 눌러요.',ready:all,tipOnly:s.datum!=null,
+  html:col('<div class="greeting">인공지능이 배우는 자료를 데이터라고 해요.</div>',row(...labels.map((name,i)=>btn(i,pictures[i]+'<span>'+name+(s.dataSeen?.includes(i)?' ✓':'')+'</span>',s.datum===i,'col learnCard')))),
+  tip:details[s.datum]||'우리 주변에서 어떤 자료를 찾을 수 있을까요?',
+  act(a){s.datum=+a;s.dataSeen=[...new Set([...(s.dataSeen||[]),+a])]}}
+}
+const helloPages=[...[0,1,2].map(meetPage),collect,dataPage,
+ question('learn','인공지능 번역기가 여러 나라 말을 배우려면 무엇이 필요할까요?',['오늘 읽은 책의 수','여러 나라의 말과 뜻'],1,
+  '많은 말과 뜻을 배워야 다른 말로 바꿀 수 있어요.','숫자만 보고 인사말의 뜻을 알 수 있을까요?',
+  panel('‘신 짜오’와 ‘안녕하세요’는 뜻이 같아요.'),'내 인사말 책을 떠올려요.')]
+
+;
+// 25쪽. 글자마다 같은 좌표를 써서 화면 크기가 바뀌어도 밑글씨와 획이 겹친다.
+const tracePages=(()=>{
+ const groups=[['인공지능','번역기'],['말','데이터','공부']]
+ const tasks=['‘인공지능 번역기’를 따라 써요.','‘말’, ‘데이터’, ‘공부’를 따라 써요.']
+ const sentence='인공지능 번역기는 여러 나라의 말 데이터를 많이 공부해서 번역할 수 있어요.'
+ // 100×100 칸 안쪽에 그은 획이 있는지만 본다. 글자 모양·획순은 학생이 직접 비교한다.
+ function stroke(points){
+  let left=100,right=0,top=100,bottom=0,inside=false
+  for(let j=0;j<points.length;j+=2){
+   const x=points[j],y=points[j+1]
+   if(x>=10&&x<=90&&y>=10&&y<=90)inside=true
+   left=Math.min(left,x);right=Math.max(right,x)
+   top=Math.min(top,y);bottom=Math.max(bottom,y)
+  }
+  return {inside,long:Math.max(right-left,bottom-top)>=9}
+ }
+ function sheet(page){
+  s.trace??=[[],[]]
+  const history=s.trace[page],erasing=s.traceErase===page
+  const ink=Array.from(groups[page].join(''),()=>[])
+  const written=ink.map(()=>false)
+  // 칸 번호만 남긴 기록은 그 글자 지우기다. 한 번 되돌리면 지운 글자가 살아난다.
+  for(const [cell,...points] of history){
+   if(points.length){
+    ink[cell].push('<path d="M'+points.map(Number).join(' ')+'"/>')
+    const {inside,long}=stroke(points)
+    if(inside&&long)written[cell]=true
+   }else{ink[cell]=[];written[cell]=false}
+  }
+  const started=ink.some(lines=>lines.length),filled=written.every(Boolean)
+  const compared=filled&&!erasing&&(s.traceCompared?.[page]??(s.limit>s.pos))
+  const tiny=s.traceHint===page
+  const tip=erasing?'지울 글자를 하나 눌러요.':tiny?'손가락이나 펜으로 흐린 글씨를 따라 써요.':filled?'다 썼으면 문장을 읽어 봐요.':
+   started?'아직 쓰지 않은 칸에도 써 봐요.':'손가락이나 펜으로 흐린 글씨를 따라 써요.'
+  let k=0
+  function letter(ch){
+   const cell=k++,lines=ink[cell]
+   const box='<div class="trace-cell'+(written[cell]?' written':'')+'">'+(compared?'':ch)+
+    '<svg viewBox="0 0 100 100" role="img" aria-label="'+ch+' 쓰는 칸">'+lines.join('')+'<path/></svg></div>'
+   return compared?'<div class="trace-pair"><span>'+ch+'</span>'+box+'</div>':box
+  }
+  const strip=groups[page].map(word=>'<div class="trace-word">'+[...word].map(letter).join('')+'</div>').join('')
+  const sample=groups[page].reduce((line,w)=>line.replace(w,'<mark>'+w+'</mark>'),sentence)
+  const undo='<button class="pick" data-act="traceUndo" '+(!history.length||erasing?'disabled':'')+'>되돌리기</button>'
+  const clear='<button class="pick" data-act="traceErase" aria-pressed="'+erasing+'" '+(!started?'disabled':'')+'>'+(erasing?'지우기 취소':'한 글자 지우기')+'</button>'
+  const stripBox='<div class="trace-strip'+(erasing?' erasing':'')+'">'+strip+'</div>'
+  const worksheet=compared?
+   '<div class="trace-review"><div class="trace-keys"><span>밑글씨</span><span>내 글</span></div>'+stripBox+'</div>'+btn('traceEdit','고쳐 쓰기'):
+   stripBox+row(undo,clear,filled&&!erasing?btn('traceCompare','내 글 비교하기',false,'trace-compare'):'')
+  return {
+   task:compared?'밑글씨와 내 글':tasks[page],tip,narrate:sentence,tone:erasing||tiny?'retry':'',ready:compared,
+   lines:compared?[tip,sentence]:undefined,
+   html:'<div class="trace-board fill col'+(compared?' comparing':'')+'"><div class="trace-line">'+sample+'</div>'+worksheet+'</div>',
+   act(a){
+    delete s.traceHint
+    if(a==='traceCompare'||a==='traceEdit'){
+     s.traceCompared??=[false,false]
+     s.traceCompared[page]=a==='traceCompare'&&filled&&!erasing
+    }
+    if(a==='traceErase'){
+     if(erasing)delete s.traceErase
+     else s.traceErase=page
+    }
+   },
+   mount(){
+    if(compared)return
+    area.querySelector('[data-act="traceUndo"]').onclick=e=>{
+     e.preventDefault()
+     delete s.traceHint
+     history.pop()
+     paint(false)
+    }
+    let pointer
+    area.querySelectorAll('.trace-cell svg').forEach((el,cell)=>{
+     if(erasing){
+      el.onpointerup=e=>{
+       if(!e.isPrimary||e.button!==0)return
+       if(ink[cell].length)history.push([cell])
+       delete s.traceErase
+       paint(false)
+      }
+      return
+     }
+     const line=el.lastElementChild
+     let points,inverse
+     function sample(e){
+      const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(inverse)
+      const x=Math.round(p.x),y=Math.round(p.y)
+      if(x!==points.at(-2)||y!==points.at(-1))points.push(x,y)
+     }
+     function draw(e){
+      if(pointer!==e.pointerId||!points)return
+      e.getCoalescedEvents?.().forEach(sample)
+      sample(e)
+      line.setAttribute('d','M'+points.join(' ')+'l0 0')
+     }
+     el.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0||pointer!=null)return
+      e.preventDefault()
+      pointer=e.pointerId
+      points=[]
+      inverse=el.getScreenCTM().inverse()
+      el.setPointerCapture(pointer)
+      draw(e)
+     }
+     el.onpointermove=draw
+     el.onpointerup=e=>{
+      if(pointer!==e.pointerId||!points)return
+      draw(e)
+      pointer=null
+      const {inside,long}=stroke(points)
+      // 짧은 점·모서리 실수로는 진행하지 않는다. 글자 안쪽의 짧은 획은 그림에 남긴다.
+      if(points.length>2&&(inside||long))history.push([cell,...points])
+      const retry=!written[cell]&&!(inside&&long)
+      if(retry)s.traceHint=page
+      else delete s.traceHint
+      paint(retry)
+     }
+     el.onlostpointercapture=el.onpointercancel=e=>{
+      if(pointer!==e.pointerId||!points)return
+      pointer=null
+      points=null
+      line.removeAttribute('d')
+     }
+    })
+   }
+  }
+ }
+ return [()=>sheet(0),()=>sheet(1)]
+})()
+
+;
+// 28쪽. 오른쪽 글을 읽기 전에도 그림 속 물건과 사람을 짚어 볼 수 있게 한다.
+function caseArt(i){
+ const child=(x,y,scale,smile=false,ponytail=false)=>
+  '<g transform="translate('+x+' '+y+') scale('+scale+')" stroke="#734642" stroke-width="2.6">'+
+  (ponytail?'<circle cx="27" cy="-21" r="14" fill="#543545"/><circle cx="21" cy="-21" r="5" fill="#ffbb44"/>':'')+
+  '<path d="M-29 62Q-29 21 0 21T29 62Z" fill="'+(ponytail?'#ff8790':'#62b1ef')+'"/>'+
+  '<path d="M-8 25Q0 42 8 25" fill="#fff"/><circle cx="-26" cy="4" r="7" fill="#ffdaae"/><circle cx="26" cy="4" r="7" fill="#ffdaae"/>'+
+  '<rect x="-27" y="-26" width="54" height="54" rx="24" fill="#ffdaae"/>'+
+  '<path d="M-27 4Q-39-35-1-32Q32-35 27 1L14-15Q6-7-4-8L-2-15Q-14-5-22-6Z" fill="#543545"/>'+
+  '<path d="M-10 2v3M10 2v3" stroke-width="4" stroke="#412e36"/><path d="M-20 10h5M15 10h5" stroke="#fb978a" stroke-width="4"/>'+
+  (smile?'<path d="M-5 12Q0 20 5 12" fill="none"/>':'<circle cy="14" r="3" fill="#c06365"/>')+'</g>'
+ const puzzle='<path d="M0 0l6-6 6 6-6 6zM24 0h11M45 4l6-9 6 9z" stroke="#71658d" stroke-width="3" fill="none"/>'
+ const map='<path d="M95 78l26 9 25-9 26 9v44l-26-8-25 8-26-8z" fill="#fffce5"/><path d="M121 87v44M146 78v45" stroke="#c9c9bb"/><path d="M99 103l24 9 17-14 27 8" fill="none" stroke="#49baba" stroke-width="5"/><circle cx="140" cy="98" r="5" fill="#f97667"/>'
+ const book='<path d="M40 20Q83 7 133 26Q179 7 226 20V125Q178 112 133 132Q83 112 40 125Z" fill="#699cd2"/><path d="M48 14Q85 2 133 21Q179 2 218 14V116Q178 104 133 124Q83 104 48 116Z" fill="#fffcf2"/><path d="M133 22v102" stroke="#c2b3a1"/><circle cx="68" cy="38" r="11" fill="#ffd453" stroke="none"/><path d="M55 97l17-24 7 8 20-30 27 46Z" fill="#8bc99b" stroke="#5d9775"/><path d="M91 65l8-14 9 14-10-2z" fill="#fff" stroke="none"/>'
+ const drawings=[
+  child(66,75,1.04)+'<path d="M13 125h234" stroke="#d58d55" stroke-width="10"/><g transform="rotate(7 176 60)"><rect x="127" y="11" width="98" height="103" rx="5" fill="#fff"/><path d="M145 32h28" stroke="#71a8d3" stroke-width="5"/><g transform="translate(146 54)">'+puzzle+'</g><g transform="translate(146 74)">'+puzzle+'</g></g><path d="M88 86h81v47H88z" fill="#b9e5ff"/><path d="M88 86l40 28 41-28" fill="#eaf8ff"/><circle cx="128" cy="112" r="6" fill="#ff8283"/>',
+  '<rect x="19" y="12" width="131" height="116" rx="9" fill="#fffdf4"/><ellipse cx="53" cy="51" rx="22" ry="8" fill="#f6a64d"/><path d="M31 51q22 14 44 0-4 21-22 21T31 51Z" fill="#76d5d4"/><path d="M45 37q-6-6 0-12M58 37q-6-6 0-12" stroke="#af9e92" fill="none"/><path d="M32 105Q35 82 53 82T74 105Z" fill="#ffcf64"/><path d="M38 99h30" stroke="#e38745" stroke-width="5"/><g transform="translate(83 55) scale(.95)">'+puzzle+'</g><g transform="translate(83 96) scale(.95)">'+puzzle+'</g>'+child(205,73,.99,false,true),
+  '<path d="M8 122Q68 80 140 114T252 106V135H8Z" fill="#b4dfad" stroke="none"/><path d="M130 24v69" stroke="#986546" stroke-width="8"/><path d="M86 16h71l16 12-16 12H86Z" fill="#ffc04f"/><path d="M174 46H103L87 58l16 12h71Z" fill="#89c9ff"/>'+child(51,77,.91)+child(211,77,.91,false,true)+map,
+  '<path d="M10 117Q89 86 187 108L250 120V137H10Z" fill="#92d491" stroke="none"/><rect x="35" y="89" width="192" height="31" rx="6" fill="#d59256"/>'+child(75,86,.74,true)+child(182,86,.74,true,true)+'<path d="M40 10h67a11 11 0 0 1 11 11v9a11 11 0 0 1-11 11H85l-10 9-1-9H40a11 11 0 0 1-11-11v-9a11 11 0 0 1 11-11Z" fill="#fff"/><path d="M152 10h60q10 0 10 11v9q0 11-10 11h-24l-9 9-1-9h-26q-10 0-10-11v-9q0-11 10-11Z" fill="#fff"/><g stroke="none" font-size="19" fill="#243d75" text-anchor="middle"><text x="74" y="32">놀자!</text><text x="182" y="32">좋아!</text></g>',
+  book+'<g stroke="none" font-size="17" fill="#243d75" text-anchor="middle"><text x="175" y="53">산 너머</text><text x="175" y="77">마을에</text></g>',
+  book+'<g transform="translate(146 42)">'+puzzle+'</g><g transform="translate(146 66)">'+puzzle+'</g><g transform="translate(146 90)">'+puzzle+'</g>'
+ ]
+ return '<svg class="caseArt" viewBox="0 0 260 146" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><rect width="260" height="146" rx="16" fill="'+['#fff1c6','#ffe4db','#def2ff','#edf7d8','#e3ecff','#fce1f0'][i]+'"/><g stroke="#4b5075" stroke-width="2.5">'+drawings[i]+'</g></svg>'
+}
+
+const situations=[
+ ['편지','친구가 다른 나라 말로 보낸 편지를 읽을 수 없어요.',0,'편지의 글을 우리말로 바꿀 수 있어요.','편지에 쓴 말을 이해할 수 있나요?'],
+ ['메뉴판','다른 나라 식당의 메뉴판에 모르는 글자만 있어요.',0,'메뉴판을 사진으로 찍어 음식 이름을 알 수 있어요.','글자를 몰라도 음식 이름을 알 수 있을까요?'],
+ ['길 묻기','다른 나라에서 길을 묻는데 말이 안 통해요.',0,'내 말을 그 나라 말로 바꾸면 길을 물을 수 있어요.','내 말을 상대가 알아들었나요?'],
+ ['우리말 대화','친구와 우리말로 신나게 이야기해요.',1,'우리말로 서로의 말을 알아들어요.','친구의 말이 무슨 뜻인지 알겠지요?'],
+ ['우리말 책','우리말로 쓴 동화책을 읽어요.',1,'우리말로 쓴 이야기를 바로 읽을 수 있어요.','책이 어떤 말로 쓰여 있나요?'],
+ ['베트남어 책','동화책이 베트남어로 쓰여 있어 뜻을 모르겠어요.',0,'모르는 글을 우리말로 바꾸면 이야기를 알 수 있어요.','책 속 이야기를 우리말로 읽고 싶어요.']
+]
+function caseTally(){
+ return '<div class="caseTally">'+situations.map(([name],i)=>
+  '<div>'+caseArt(i)+'<span>'+name+'</span><b>'+['○','×'][s.answers['case'+i]]+'</b></div>'
+ ).join('')+'</div>'
+}
+function explainCase(i){
+ return ()=>{
+  const [name,text,,example,hint]=situations[i]
+  const id='reason'+i,spoken='explained'+i
+  const options=i===3?[text,situations[2][1]]:[situations[5][1],text]
+  const answer=s.answers[id],right=options.indexOf(text)
+  // 옛 판에서 이미 말하기를 끝냈다면 예시를 다시 볼 수 있다. 선택하지 않은 첫 답은 만들지 않는다.
+  const done=!!s[spoken]&&(answer==null||answer===right)
+  if(!done&&answer!==right){
+   const task='어떤 말로 되어 있나요?',missed=answer!=null
+   const tip=missed?hint:'문장을 읽고 내 생각을 골라요.'
+   return {task,tip,ready:false,tone:missed?'retry':'',
+    lines:missed?[tip]:[task,tip,...options],
+    html:split(panel(caseArt(i)+'<div>× 번역기가 필요 없어요.</div>'),
+     '<div class="col reason-options">'+options.map((line,j)=>btn('reason'+j,line+(answer===j?' ↺':''),answer===j)).join('')+'</div>'),
+    act(a){
+     if(!['reason0','reason1'].includes(a))return
+     const choice=Number(a.at(-1))
+     s.first[id]??=choice;s.answers[id]=choice;s[spoken]=false
+    }}
+  }
+  const task=done?name:'왜 번역기가 필요 없었는지 말해 봐요.'
+  const tip=done?'내가 말한 까닭과 비교해 봐요.':'말하고 ‘말했어요’를 눌러요. 녹음하지 않아요.'
+  const focus=done?'<div>까닭 예시</div><div>'+example+'</div>':'<div>'+name+' ×</div><div>'+text+'</div>'
+  return {task,tip,ready:done,lines:done?[tip,example]:[task,tip],
+   html:col('<div class="caseScene">'+caseArt(i)+'<div>'+focus+'</div></div>',
+     row(done?'':btn('rethink','다시 고르기'),btn('said',done?'다시 말하기':'말했어요',false,done?'':'confirm-reason'))),
+   act(a){
+    if(a==='rethink'){delete s.answers[id];s[spoken]=false}
+    if(a==='said')s[spoken]=!done
+   }}
+ }
+}
+const casePages=[
+ ...situations.map(([,text,right,good,hint],i)=>{
+  const ask=question('case'+i,'번역기가 도움이 될까요?',['○ 도움이 돼요','× 필요 없어요'],right,good,hint,
+   ()=>'<div class="caseScene">'+caseArt(i)+'<div>'+text+'</div></div>','도움이 되면 동그라미, 아니면 가위표를 골라요.')
+  return ()=>({...ask(),narrate:text})
+ }),
+ question('caseCount','동그라미가 몇 개인가요?',['1','2','3','4','5','6'],3,'네 번이나 번역기가 도움이 됐어요.','한 줄씩 동그라미만 다시 세어 봐요.',caseTally,'내가 남긴 표시를 세어 봐요.'),
+ explainCase(3),explainCase(4)
+]
+
+;
+function lookBack(){
+ const learn='인공지능 번역기는 여러 나라의 말과 뜻을 많이 배워요.'
+ const explain=['쪽지 사진에 적힌 글을 읽고 우리말로 바꿔 줘요.','다른 나라 친구의 말을 듣고 우리말로 바꿔 줘요.']
+ const cards=['쪽지 사진','친구의 말'].map((x,i)=>btn(i,(i?greetArt(true):ticket(0))+'<span>'+x+(s.methods?.includes(i)?' ✓':'')+'</span>',s.method===i,'col'))
+ return {task:'번역기가 도와주는 두 가지 방법을 눌러 봐요.',ready:s.methods?.length===2,tipOnly:s.method!=null,
+  html:col('<div class="greeting">'+learn+'</div>','<div class="reviewChoice">'+cards.join('')+'</div>'),
+  tip:explain[s.method]||'글과 말소리를 어떻게 바꿔 줄까요?',
+  act(a){s.method=+a;s.methods=[...new Set([...(s.methods||[]),+a])]}}
+}
+const translateEnd=[lookBack,
+ confirmLine('change','인공지능 번역기는 다른 나라 말을 우리말로 바꿔 줘요.',0,'베트남어 쪽지의 뜻을 우리말로 알 수 있었어요.','쪽지에 나온 세 물건을 떠올려요.'),
+ confirmLine('letter','같은 반 친구가 우리말로 쓴 편지를 읽으려면 번역기가 꼭 있어야 해요.',1,'우리가 읽을 수 있는 말은 그대로 읽어요.','친구가 어떤 말로 쓴 편지인가요?'),
+ finalPage(()=>'<div class="myBag">'+objectArt(4)+'</div><span>보물은 옷장 위에 있는 책가방 안에 있다.</span>')]
+const sections=[['학교 도서관',[library]],['인사말 책',[...helloPages,...tracePages]],['비밀 쪽지',notePages],['언제 쓸까요',casePages],['확인과 딱지',translateEnd]]
+
+;
+const pages=sections.flatMap(x=>x[1]),starts=sections.map((_,i)=>sections.slice(0,i).flatMap(x=>x[1]).length)
+try{
+ lastRecord=skyStore.getItem(key)
+ s=readLesson(lastRecord)??s
+}catch{}
+let view,player=new Audio(),version=0,cleanup,until=0
+function stop(){
+ version++;player.onended=player.onerror=null;player.pause()
+ $('replay').classList.remove('talking')
+ if(typeof stopMusic==='function')stopMusic()
+}
+function speak(ids){
+ const queue=[ids].flat().filter(k=>audio[k]);const id=queue.shift()
+ stop()
+ if(!audio[id]||s.muted)return
+ const request=version
+ const fail=()=>{if(version===request){stop();$('tip').textContent='소리가 안 나요. 에이를 다시 눌러요.'}}
+ player.src=audio[id];player.onerror=fail;player.onended=()=>{if(version===request){if(queue.length)speak(queue);else stop()}}
+ $('replay').classList.add('talking')
+ player.play().catch(fail)
+}
+function paint(say=true){
+ cleanup?.();cleanup=null;stop()
+ const group=starts.findLastIndex(v=>v<=s.pos)
+ const [name,list]=sections[group]
+ view=pages[s.pos]()
+ if(!view.ready&&s.pos<s.limit)s.limit=s.pos
+ if(!save())return
+ const text=document.createElement('div');text.innerHTML=view.html.replace(/<br\s*\/?>/gi,' ')
+ const spoken=t=>Object.keys(words).find(k=>words[k]===t)
+ const help=spoken(view.tip),prompt=spoken(view.task)
+ const material=Array.from(text.querySelectorAll('div,span,p,button[aria-pressed=true]'))
+   .filter(el=>!el.querySelector('div,span,p,button')&&(!el.closest('button')||el.closest('button').getAttribute('aria-pressed')==='true')).map(el=>spoken(el.textContent)).filter(Boolean)
+ const questionVoice=spoken(view.narrate)
+ const cues=view.tone==='retry'?[help||view.voice]:view.tone==='correct'?[help||view.voice,view.read]:
+    [prompt||view.voice,questionVoice,view.read,help]
+ const order=view.lines?view.lines.map(spoken):view.tipOnly?[help]:[...cues,...(view.tone&&view.narrate?[]:material)]
+ view.speech=[...new Set(order.filter(k=>audio[k]))]
+ view.voice=view.speech[0]
+ $('task').textContent=view.task
+ $('menu').innerHTML=icon('grid')+name+'<span class="progress">'+starts.map((_,i)=>'<i class="'+(i===group?'on':i<group?'past':'')+'"></i>').join('')+'</span>'
+ $('meter').textContent=(s.pos-starts[group]+1)+' / '+list.length
+ $('audio').innerHTML=icon(s.muted?'mute':'sound')
+ $('audio').ariaLabel=s.muted?'소리 켜기':'소리 끄기'
+ $('audio').setAttribute('aria-pressed',s.muted)
+ $('replay').querySelector('span').innerHTML=icon(s.muted||!audio[view.voice]?'book':'sound')
+ $('replay').ariaLabel=s.muted||!audio[view.voice]?'에이의 안내 다시 보기':'에이의 안내 다시 듣기'
+ $('tip').textContent=view.tip
+ $('tip').className=view.tone||''
+ $('go').hidden=!view.ready
+ $('go').innerHTML=(s.pos===pages.length-1?'내 활동 보기':view.next||'다음')+icon('right')
+ $('back').disabled=s.pos===0&&window===parent
+ area.dataset.page=s.pos;area.innerHTML=view.html
+ const fn=view.mount?.()
+ if(typeof fn==='function')cleanup=fn
+ if(say&&view.voice&&!(typeof pairBus!=='undefined'&&pairBus))speak(view.speech)
+}
+function move(pos){
+ if(!pages[pos]||performance.now()<until)return
+ until=performance.now()+190
+ s.pos=pos;s.limit=Math.max(pos,s.limit)
+ paint();$('task').focus({preventScroll:true})
+}
+function dialog(title,body){
+ stop()
+ popup.innerHTML='<h2 id="dialogName">'+esc(title)+'</h2>'+body+'<button class="quiet" data-close>닫기</button>'
+ popup.showModal()
+}
+const credit='<details class="credit"><summary>제작 정보</summary>이 콘텐츠의 음성은 인공지능 가상 연기자 서비스 타입캐스트의 서연으로 제작했습니다.<br>https://typecast.ai</details>'
+function menu(){
+ dialog('내 활동 보기','<div class="jumps">'+sections.map(([name],i)=>'<button class="pick" data-jump="'+starts[i]+'" '+(starts[i]>s.limit?'disabled':'')+'>'+name+'</button>').join('')+'</div>'+credit)
+}
+$('menu').onclick=menu
+$('go').onclick=()=>{if(view.ready){if(s.pos===pages.length-1)menu();else move(s.pos+1)}}
+$('back').innerHTML=icon('back');$('reset').innerHTML=icon('reset')
+$('back').onclick=()=>{if(s.pos)move(s.pos-1);else if(window!==parent)parent.postMessage(key.replace('-v1','-list'),'*')}
+$('reset').ariaLabel='이 차시 처음부터'
+$('reset').onclick=()=>dialog('이 차시의 답과 작품을 지우고 다시 할까요?','<button class="pick" data-reset>지우고 다시 하기</button> ')
+popup.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return
+ popup.close()
+ if(b.hasAttribute('data-reset')){s=empty();s.resetAt=Date.now();paint(false)}
+ if(b.hasAttribute('data-jump')&&+b.dataset.jump<=s.limit){until=0;move(+b.dataset.jump)}
+}
+$('audio').onclick=toggleSound
+$('replay').onclick=()=>{
+ if(!s.muted&&audio[view.voice]){ $('tip').textContent=view.tip;speak(view.speech) }
+ else dialog(view.task,'<p>'+esc(view.tip)+'</p>')
+}
+// A touch drag can suppress the next synthetic click in Chrome.
+$('board').addEventListener('touchend',e=>{
+ if(e.touches.length||e.changedTouches.length!==1)return
+ const b=e.target.closest('button')
+ if(!b||!$('board').contains(b)||b.disabled||e.defaultPrevented)return
+ const pt=e.changedTouches[0]
+ if(b.contains(document.elementFromPoint(pt.clientX,pt.clientY))){e.preventDefault();b.click()}
+},{passive:false})
+area.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]')
+ if(!b||!area.contains(b)||b.disabled||e.defaultPrevented)return
+ const audioId=view.act?.(b.dataset.act,b)
+ paint();if(typeof audioId==='string')speak(audioId)
+})
+window.addEventListener('pagehide',stop)
+paint(false)
+</script><script>if(window.skyPractice){(({n,i})=>{
+// 쪽지를 번역하지 않았다면 사례 활동에서 동그라미로 표시한 장면을 되짚는다.
+if (i > starts[2]) {
+  const bag = pages.at(-1)
+  const cases = finalPage(() => {
+    const examples = situations.filter((_, k) => s.answers['case' + k] === 0)
+    return '<div>번역기가 도움이 돼요</div>' +
+      examples.map(([name]) => '<div>○ ' + name + '</div>').join('')
+  })
+  pages[pages.length - 1] = () => s.chain?.length === 3 ? bag() : cases()
+}
+
+})(window.skyPractice)}</script><script src="../lesson-ui.js"></script></body></html>

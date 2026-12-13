@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 900" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#7cd7ff"/><stop offset=".51" stop-color="#cef6ff"/><stop offset=".68" stop-color="#fffddd"/></linearGradient>
+ <linearGradient id="hill" x2="0" y2="1"><stop stop-color="#a7edaf"/><stop offset="1" stop-color="#62d9b6"/></linearGradient>
+ <linearGradient id="field" x2=".2" y2="1"><stop stop-color="#d9f8a0"/><stop offset=".46" stop-color="#abf1be"/><stop offset="1" stop-color="#75dac1"/></linearGradient>
+ <linearGradient id="cloud" x2="0" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#e4faff"/></linearGradient>
+ <radialGradient id="leaf" cx=".26" cy=".16" r=".85"><stop stop-color="#c6f891"/><stop offset=".68" stop-color="#66d599"/><stop offset="1" stop-color="#43bfa2"/></radialGradient>
+ <radialGradient id="ball" cx=".25" cy=".23" r=".8"><stop stop-color="#ffbb89"/><stop offset=".65" stop-color="#ff716c"/><stop offset="1" stop-color="#e74464"/></radialGradient>
+ <path id="c" fill="url(#cloud)" d="M0 68Q-4 38 28 39C29 -8 95 -16 110 26Q146 16 154 46Q192 43 191 69Q108 82 0 68Z"/>
+ <g id="tree"><path d="M-8 0L-5 -60H6L9 0" fill="#ae8263"/><path d="M0 -32C-79 -30 -36 -148 0 -149C39 -150 78 -32 0 -32" fill="url(#leaf)"/><path d="M0 -18V-78M0 -41L-19 -59M0 -58L14 -70" stroke="#32a885" stroke-width="6" stroke-linecap="round" fill="none"/></g>
+ <path id="star" d="M0 -21Q2 -3 16 0Q2 2 0 21Q-2 2 -16 0Q-2 -3 0 -21" fill="#fff9bd" stroke="#fff" stroke-width="3"/>
+ <g id="flowers"><g fill="#fff"><circle cy="-6" r="5"/><circle cx="-6" r="5"/><circle cx="6" r="5"/><circle cy="6" r="5"/></g><circle r="5" fill="#ffb13d"/></g>
+ <g id="house"><rect x="-41" y="-64" width="82" height="65" rx="6" fill="#fffbe2"/><path d="M-39 -61V-80L0 -101L39 -80V-61" fill="#ffe4a2"/><path d="M-49 -62L0 -104L49 -62" stroke="#ff8d75" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" fill="none"/><rect x="-11" y="-33" width="22" height="33" rx="6" fill="#ac8d78"/><circle cy="-66" r="9" fill="#66c6e9" stroke="#fff" stroke-width="4"/></g>
+ <path id="grass" d="M0 0q-24 -21 -16 -22T2 -5Q4 -32 12 -29T7 -7Q30 -18 25 -11T12 0Z" fill="#58c796" opacity=".68"/>
+</defs>
+<rect width="1440" height="900" fill="url(#sky)"/>
+<g opacity=".52"><use xlink:href="#c" transform="translate(214 40) scale(.58)"/><use xlink:href="#c" transform="translate(985 78) scale(.7)"/><use xlink:href="#c" transform="translate(583 308) scale(1.5)"/></g>
+<use xlink:href="#c" transform="translate(-121 174) scale(1.7)"/>
+<use xlink:href="#c" transform="translate(1236 130) scale(1.58)"/>
+<path fill="url(#cloud)" d="M0 330Q65 295 108 358Q160 348 171 395Q246 330 327 418C402 360 493 387 538 444Q601 426 661 465Q735 438 821 464Q917 376 1008 424Q1100 330 1205 387Q1227 324 1305 341Q1343 256 1440 291V666H0"/>
+<path fill="#a1e9de" d="M0 460Q174 384 408 479Q524 402 723 512Q927 408 1098 471Q1335 356 1440 439V657H0"/>
+<path fill="url(#hill)" d="M0 442Q293 402 722 565Q1212 392 1440 433V810H0"/>
+<g opacity=".94"><use xlink:href="#tree" transform="translate(1245 487) scale(.52)"/><use xlink:href="#house" transform="translate(1360 473) scale(1.15)"/><use xlink:href="#house" transform="translate(1275 490) scale(.74)"/><use xlink:href="#tree" transform="translate(1430 495) scale(.93)"/><use xlink:href="#tree" transform="translate(132 488) scale(.63)"/><use xlink:href="#tree" transform="translate(66 498) scale(1.2)"/><use xlink:href="#tree" transform="translate(7 508) scale(.76)"/></g>
+<path fill="url(#field)" d="M0 480C252 421 527 547 748 526S1256 422 1440 489V900H0"/>
+<path fill="#ecffc4" opacity=".74" d="M741 525C922 527 772 579 709 616L461 900H905L858 666Q1097 522 741 525"/>
+<g fill="#5cc399"><ellipse cx="356" cy="507" rx="112" ry="16" opacity=".28"/><ellipse cx="1084" cy="506" rx="103" ry="15" opacity=".28"/></g>
+<use xlink:href="#flowers" x="177" y="501"/><use xlink:href="#flowers" x="204" y="518"/><use xlink:href="#flowers" x="1271" y="506"/><use xlink:href="#flowers" x="1186" y="533"/><use xlink:href="#flowers" x="528" y="543"/><use xlink:href="#grass" x="1332" y="523"/><use xlink:href="#grass" x="101" y="537"/><use xlink:href="#grass" x="940" y="538"/>
+<g transform="translate(90 113) rotate(-10 53 65)">
+ <path d="M35 99L44 132H65L73 96" fill="none" stroke="#966d57" stroke-width="3"/>
+ <rect x="39" y="124" width="31" height="22" rx="6" fill="#cb8251"/><rect x="36" y="122" width="37" height="7" rx="3" fill="#ffbd59"/>
+ <path d="M34 108C-34 43 12 0 54 0S140 43 74 108Z" fill="url(#ball)"/>
+ <path d="M36 108C-5 52 15 0 54 0S110 52 72 108Z" fill="#ffefb9"/>
+ <path d="M47 108C29 50 44 0 54 0S77 50 61 108Z" fill="#ffa73d"/>
+ <rect x="32" y="103" width="44" height="9" rx="4" fill="#ff785c"/>
+</g>
+<g transform="translate(1267 221) rotate(14)">
+ <path d="M-131 -63Q-50 -32 -81 4Q-119 38 -122 3Q-119 -30 -66 0Q-40 14 -3 3" stroke="white" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 11" fill="none"/>
+ <path d="M-24 -19L104 -42L29 28L8 8Z" fill="#fff"/><path d="M8 8L104 -42L20 16L5 39" fill="#74adf1"/><path d="M20 16L104 -42L36 35" fill="#e3f7ff"/>
+</g>
+<use xlink:href="#star" x="432" y="131"/><use xlink:href="#star" x="960" y="322"/><use xlink:href="#star" x="1226" y="301"/><use xlink:href="#star" x="165" y="344"/><use xlink:href="#star" x="1038" y="111"/><use xlink:href="#star" x="499" y="378"/>
+</svg>

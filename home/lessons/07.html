@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>07차시 인공지능 비서와 함께 여는 하루 · 연습판</title>
+<style>/* 강원교육모두체 Bold · 강원특별자치도교육청 https://www.gwe.go.kr/main/content.do?key=m2307211207715 */
+@font-face{font-family:GangwonEduAllBold;src:url('../GangwonEduAllBold.woff') format('woff');font-display:swap}
+:root{
+ --paper:#eaf6ff;--ink:#1c2c58;--blue:#4147bd;--deep:#302f90;--soft:#eaeaff;--line:#7074be;
+ --accent:#64f0e1;--trim:#128780;--cloud:#ccf8f3;--cue:#064c53;
+ --rim:#c6dbed;--shadow:#c7deef;--tile:#f0f5fc;--tag:#243d75;
+ --green:#067662;--size:clamp(50px,8vh,68px);--elev:0 4px 0 var(--shadow);--type:clamp(21px,2.05vw,32px);color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--ink);background:var(--paper);font:400 var(--type)/1.3 GangwonEduAllBold,sans-serif;word-break:keep-all;user-select:none;overscroll-behavior:none}
+button{display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font:inherit;color:inherit;border:0;padding:0;background:none;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible,canvas:focus-visible{outline:4px solid #f28f00;outline-offset:3px}
+button:active:enabled{filter:brightness(.94)}
+button svg{pointer-events:none}
+[hidden]{display:none!important}
+.ico{width:1.18em;height:1.18em;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+#board{height:100vh;height:100dvh;max-width:1840px;margin:auto;display:grid;grid-template-rows:calc(var(--size) + 2vh) 10vh minmax(0,1fr) 15vh;gap:.9vh;padding:1.5vh 4vw .8vh}
+header,footer,.options,#menu{display:flex;align-items:center;gap:clamp(12px,1.4vw,26px)}
+header{position:relative;justify-content:space-between}
+.round,#menu{height:var(--size);border-radius:99px;background:white;box-shadow:var(--elev);color:#284471;border:2px solid #ebe5d6}
+.round{width:var(--size);font-size:calc(var(--size)*.42)}
+#menu{position:absolute;left:50%;transform:translateX(-50%);padding:0 1.7vw;font-size:clamp(20px,2vw,30px);gap:1.2vw}
+#menu .ico{color:var(--blue)}
+#menu .progress{display:flex;gap:.6vw;align-items:center}
+.progress i{width:clamp(13px,1.25vw,22px);aspect-ratio:1;background:#dde3ec;border-radius:50%;display:grid;place-items:center}
+.progress i.on{background:var(--blue);width:clamp(28px,2.7vw,48px);aspect-ratio:2.15;border-radius:40px}
+.progress i.past{background:var(--green)}
+#menu .progress i.past .ico{width:85%;height:85%;color:white;stroke-width:4}
+#task{align-self:center;text-align:center;font-size:clamp(29px,min(3.45vw,5.7vh),54px);letter-spacing:-.02em;line-height:1.25;margin:0;font-weight:400;outline:none;text-wrap:balance}
+#area{position:relative;container-type:size;min-height:0;min-width:0}
+footer{gap:1.2vw;padding:0 .3vw;position:relative}
+#replay{position:relative;height:clamp(64px,13vh,145px);width:clamp(76px,9vw,155px);flex:none}
+#replay img{object-fit:contain;width:100%;height:96%;filter:drop-shadow(0 3px 0 #e3d9c6)}
+#replay span{position:absolute;right:0;bottom:2%;display:grid;place-items:center;width:3.1vw;max-width:44px;min-width:30px;aspect-ratio:1;border:2px solid white;border-radius:50%;background:var(--blue);color:white;font-size:.72em}
+#replay.talking img{animation:nod .65s alternate infinite}
+@keyframes nod{to{rotate:4deg;translate:0 -3px}}
+#tip{position:relative;max-width:64%;border-radius:25px;padding:1.25vh 1.7vw;background:#f1e9d7;color:#4f462f;font-size:clamp(19px,1.92vw,31px);text-wrap:balance;line-height:1.22}
+#tip:before{content:"";position:absolute;left:-9px;top:calc(50% - 10px);width:20px;height:20px;rotate:45deg;background:inherit;border-radius:4px}
+#tip.correct{background:#d7f4e8;color:#05604b}
+#tip.retry{background:#ffebbc;color:#744405}
+#meter{margin-left:auto;display:flex;align-items:center;gap:.5vw}
+#meter .ico{stroke:#d5c7a3;fill:#f1e8cd;width:3.15vw;height:3.15vw;stroke-width:1.6}
+#meter .lit{fill:#ffd343;stroke:#af6d03}
+.blue,.quiet{min-height:var(--size);padding:0 2vw;border-radius:100px;min-width:11vw}
+.blue{background:var(--blue);color:#fff;box-shadow:0 5px 0 #1246ab}
+.quiet{background:#ebeff5}
+#go{flex:none}
+@media(hover:hover){.round:hover,#menu:hover,.quiet:hover{background:#edf5ff}.blue:hover{background:#114fca}}
+#notice{position:absolute;z-index:5;left:11vw;top:1vw;max-width:21vw;background:#ffefc9;color:#663703;border-radius:15px;font-size:clamp(18px,1.5vw,22px);padding:6px 12px;margin:0}
+#rotate{display:none}
+@media(orientation:portrait){#board{display:none}#rotate{height:100dvh;display:grid;place-items:center;padding:6vw}}
+dialog{border:0;border-radius:32px;padding:clamp(20px,3vw,45px);width:min(74vw,940px);max-height:90dvh;background:#fffdf6;color:inherit;text-align:center;box-shadow:0 20px 80px #19274b33}
+dialog::backdrop{background:#101f46aa}
+dialog h2{font-weight:400;font-size:1.35em;margin:0 0 3.6vh}
+#close{position:absolute;right:2vw;top:2vh}
+.places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6vw}
+.places button{position:relative;display:grid;place-items:center;min-height:19vh;align-content:center;gap:1vh;background:#f4edde;border:3px solid transparent;border-radius:25px;font-size:.95em}
+.places button[aria-current=true]{background:#e4efff;border-color:var(--blue)}
+.places button>.ico{position:absolute;top:9px;right:9px;color:var(--green)}
+.places button>svg:first-child{height:9vh;width:10vw}
+.places button:hover{border-color:var(--blue)}
+.promptActions{display:flex;justify-content:center;gap:24px}
+#area.nudge :is(.now,.petal,.answerPair button,.ex-question button,.mv-row:first-child .mv-scene,.mv-tray){animation:bright 1.1s 2}
+#area.nudge .now{outline:4px solid #ffbd35;outline-offset:3px}
+#area.nudge .observed .petal{animation:none}
+@keyframes bright{50%{filter:drop-shadow(0 0 7px #ffc744)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+
+.skies{display:grid;grid-template-columns:1fr 1fr;height:100%;gap:2cqw}
+.night{overflow:hidden;position:relative;border-radius:3cqw;background:linear-gradient(170deg,#111943,#193a74 46%,#466bbe 71%,#b4dcfb 95%);box-shadow:0 6px #e8dfce}
+.horizon{position:absolute;width:100%;height:100%;inset:0}
+.skyName{position:absolute;left:4%;top:5%;background:#ffffff21;border:1px solid #ffffff40;padding:.6vh 1.45vw;border-radius:30px;color:#fff;font-size:clamp(19px,1.8vw,32px)}
+.pin{display:grid;place-items:center;position:absolute;translate:-50% -50%;width:clamp(56px,min(8cqw,22cqh),130px);aspect-ratio:1;border-radius:50%}
+.pin>svg:first-child{width:61%;overflow:visible}
+.pin.bright{color:#ffde51;background:radial-gradient(#ffe67877,transparent 70%)}
+.bright>svg:first-child{filter:drop-shadow(0 0 8px #ffc933a8)}
+.bright>svg:first-child path:first-child{stroke:#fff2a1;stroke-width:4px}
+.pin.dim{color:#c3c9ef;filter:drop-shadow(0 2px 2px #212355)}
+.pin.dim>svg:first-child{width:53%}
+.pin.caught,.pin.same{box-shadow:inset 0 0 0 4px #72ffdf}
+.pin.same{box-shadow:inset 0 0 0 4px white;animation:pairHint .66s 2 alternate}
+.pin>.ico{position:absolute;bottom:-2%;right:-2%;background:#77fde2;padding:4%;width:33%;height:33%;stroke-width:4;stroke:#103750;border-radius:50%}
+@keyframes pairHint{50%{background-color:#ffffff3b}}
+.now .pin:enabled:hover{background-color:#ffffff24}
+#meter .won .ico{fill:#ffcc39;stroke:#b66c02}
+.botany,.petal,.bouquet,.petal>span,.answerPair{display:flex;align-items:center;justify-content:center}
+.botany{height:100%;flex-direction:column;gap:5cqh}
+.bouquet{gap:2.4cqw}
+.petal{flex-direction:column;padding:1.05cqw;border-radius:2.5cqw;background:white;box-shadow:0 5px #e2ddcc;border:3px solid #e5dcc9;gap:2.4cqh;font-size:clamp(20px,2.2cqw,35px)}
+.leafPhoto{width:min(25cqw,67cqh);aspect-ratio:1;background-size:302% 302%;border-radius:1.85cqw}
+.observed .leafPhoto{width:min(23cqw,44cqh)}
+.petal>span{gap:10px}
+.petal .ico{color:var(--blue)}
+.petal.highlight{border-color:var(--blue);box-shadow:0 4px var(--blue)}
+.answerPair{gap:2cqw}
+.answerPair button{background:white;border:3px solid var(--blue);color:var(--blue);padding:0 2vw;min-height:var(--size);border-radius:22px;min-width:24cqw}
+.answerPair button.rightAnswer{background:var(--green);color:white;border-color:var(--green)}
+.answerPair button:disabled:not(.rightAnswer){color:#526077;border-color:#cfd4dd}
+
+
+/* 하늘색 바탕, 조작할 곳은 민트색, 선택과 진행은 보라색 */
+.round,#menu{color:var(--tag);border-color:var(--rim)}
+.progress i:not(.on,.past){background:#aebbd2}
+#tip:not(.retry,.correct){color:var(--cue);background:var(--cloud);box-shadow:inset 0 0 0 2px var(--trim)}
+#tip:not(.retry,.correct)::before{border-left:2px solid var(--trim);border-bottom:2px solid var(--trim)}
+#tip.correct{background:#d4f7de;color:#135230}
+#tip.retry{background:#ffe8a6;color:#6d3900}
+.night{box-shadow:0 5px 0 var(--shadow)}
+.skyName{background:#17214d;border:1px solid #96a7d1}
+.now:has(.pin:enabled){box-shadow:0 0 0 4px var(--accent),0 0 0 6px var(--trim),0 10px 0 var(--shadow)}
+.now:has(.pin:enabled) .skyName{background:var(--accent);color:#112449;border-color:var(--accent)}
+#meter .ico{stroke:#68799c;fill:white}
+#meter .won .ico{stroke:#995306;fill:#ffce40}
+.blue,.ex-jobs button[data-act=finish],:is(.ex-question,.ex-jobs) button[aria-pressed=true]{box-shadow:0 5px 0 var(--deep)}
+.blue:hover{background:var(--deep)}
+dialog{background:white}
+.places button{background:var(--tile)}
+.places button[aria-current=true],.mv-tray[aria-pressed=true]{background:var(--soft);border-color:var(--blue)}
+.places button:hover{border-color:var(--blue)}
+.petal:not(.highlight){border-color:var(--trim);box-shadow:0 4px 0 var(--shadow)}
+.answerPair button:not(:disabled),:is(.ex-question,.ex-jobs) button:not([aria-pressed=true],[data-act=finish]){border-color:var(--blue);color:var(--blue);box-shadow:0 4px 0 var(--shadow)}
+.mv-zone,.mv-slot{border-color:var(--line);color:var(--ink);background:white}
+.mv-zone.mv-hover,.mv-current{background:var(--cloud);border-color:var(--trim);color:var(--cue)}
+.mv-bin.mv-ready .mv-zone{background:var(--cloud);color:var(--cue);border-color:var(--trim)}
+.mv-bin.mv-hover .mv-zone{background:var(--accent);color:#14213e}
+.mv-row:first-child .mv-scene{border-color:var(--trim);box-shadow:0 4px 0 var(--shadow)}
+.mv-placed .mv-tray{background:white}
+.ex-draw:not(.ex-preview) .ex-paper{box-shadow:0 0 0 3px var(--trim),0 6px 0 var(--shadow)}
+.ex-question small{color:var(--tag)}
+
+#menu{white-space:nowrap}#meter{font-size:.85em;color:var(--tag);white-space:nowrap}
+#area{display:grid;place-items:stretch}#tip{max-width:61%}
+.stage,.row,.col,.box,.choices,.duo{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.6cqw,28px);min-height:0;min-width:0}
+.stage,.col,.box{flex-direction:column}
+.stage{height:100%;width:100%}.duo{display:grid;grid-template-columns:1fr 1fr;height:100%;width:100%;grid-template-rows:100%}
+.box{background:white;border-radius:clamp(20px,2.5vw,44px);padding:2cqw;box-shadow:0 5px var(--shadow);text-align:center;line-height:1.45}
+#area .key,dialog .key,select{background:white;border:3px solid var(--trim);border-radius:20px;font:inherit;color:var(--ink);min-height:var(--size);min-width:var(--size);padding:.35em .95em;box-shadow:0 4px var(--shadow)}
+#area .key[aria-pressed=true],dialog .key[aria-current=true]{border-color:var(--blue);background:var(--soft);color:var(--deep)}
+#area .key.yes{background:#d4f7de;color:#135230;border-color:var(--green)}
+#area .key.no{background:#ffedbf;color:#713800;border-color:#bf6800}
+.key:disabled{opacity:.6}.key.yes:disabled{opacity:1}
+.choices{flex-wrap:wrap;max-width:92cqw}.choices .key{min-width:16cqw!important}
+.big{font-size:clamp(24px,min(3vw,5vh),48px)}.small,small{font-size:clamp(18px,1.75vw,28px);color:var(--tag)}
+#area img,#area svg{max-height:100%;max-width:100%;object-fit:contain;pointer-events:none}
+#area img{border-radius:20px}
+.scene{height:90cqh;max-width:44cqw}
+.brief{max-width:78cqw;text-align:center}
+#area .medal{font-size:1.25em;padding:.5em 1em;border-radius:5em;background:#fff2ae;border:4px dashed #ca7800;color:#744308}
+.medal .ico{fill:#ffcb43}.float{position:fixed!important;z-index:10;pointer-events:none;opacity:.82;transform:translate(-50%,-50%);width:100px;height:100px;border-radius:18px;background:white;padding:5px;text-align:center}
+.float svg,.float img{max-width:100%;max-height:70%}.float span{display:none}
+[data-drag],[data-drop]{touch-action:none}.hovered{outline:5px dashed var(--blue);outline-offset:-5px}
+#notice{top:0;left:10vw;max-width:19vw;font-size:17px}
+#replay span .ico{width:80%}#popup .choices{margin:auto}#popup .key{min-width:32%}
+#task.cue{color:var(--blue);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:6px}
+@media(min-height:700px){:root{--size:clamp(64px,8vh,76px)}}
+@media(orientation:portrait){#area{display:none}}
+.credits{font-size:clamp(18px,1.65vw,26px);margin-top:16px}.credits summary{cursor:pointer;min-height:48px;line-height:48px;color:var(--blue)}
+.guide{width:100%;height:96%;filter:drop-shadow(0 3px 0 #c7deef)}#replay.talking .guide{animation:nod .65s alternate infinite}
+
+.maze{display:grid;grid-template-columns:71fr 29fr;gap:2cqw;grid-template-rows:100%;height:100%}
+.cells{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,minmax(0,1fr));gap:2.3cqh 1cqw;padding:1cqh 0}
+#area .cells .key{font-size:clamp(18px,min(2.04vw,3.45vh),32px);line-height:1.12;padding:2px .25em;border-radius:15px;gap:.25em;text-wrap:balance}
+#area .cells .passed{background:var(--cloud);color:var(--cue)}
+#area .cells .passed[aria-pressed=true]{background:var(--blue);color:white}
+.maze .stage{gap:2.8cqh;text-align:center}
+.maze .stage>svg{height:31cqh;width:80%}
+.ask{min-height:2.6em;display:grid;place-items:center;text-wrap:balance}
+#area .cells b{font-size:1.1em;line-height:1}
+
+#area .morning{height:90%;width:100%;padding:1cqh;min-height:0;align-self:center}#area .morning img{height:100%}
+.device{display:grid;place-items:center;text-align:center}.device svg{height:55cqh;width:90%}
+#area .heart{color:#993369;background:#ffeff6}.box svg{height:25cqh;width:35cqw}
+#area .cells .passed:disabled{opacity:1}
+#area .stage .box{max-width:80cqw}
+#area .box:only-child{place-self:center}
+
+</style><link rel="stylesheet" href="../lesson-ui.css"></head>
+<body>
+<main id="board">
+  <header>
+    <button class="round" id="back" aria-label="이전 활동"></button>
+    <button id="menu" aria-label="활동 고르기" aria-haspopup="dialog"></button>
+    <div class="options">
+      <button id="reset" class="round" aria-label="이 활동 다시 하기"></button>
+      <button id="audio" class="round" aria-label="소리 끄기" aria-pressed="false"></button>
+    </div>
+  </header>
+  <h1 id="task" tabindex="-1"></h1>
+  <section id="area" aria-labelledby="task"></section>
+  <footer>
+    <button id="replay" aria-label="에이의 안내 다시 듣기"><svg class="guide" aria-hidden="true" viewBox="0 0 639 725"><image width="639" height="725" href="../media/v1-190d9634998175df5b7067fc.webp"/><circle cx="329" cy="446" r="30" fill="#60f3dc" stroke="#205077" stroke-width="8"/><circle cx="320" cy="437" r="8" fill="white"/></svg><span></span></button>
+    <div id="tip" role="status"></div>
+    <div id="meter"></div>
+    <button id="go" class="blue" hidden></button>
+  </footer>
+</main>
+<p id="notice" role="alert" hidden></p>
+<dialog id="popup" aria-labelledby="dialogName"></dialog>
+<div id="rotate">태블릿을 가로로 돌려 주세요.</div>
+<script src="../records.js"></script><script src="../lesson-store.js" data-lesson="7"></script><script>// 원본 실행 전, 연습 창에만 일회용 저장소와 선택한 활동의 시작 위치를 준다.
+;(()=>{
+ const args=new URLSearchParams(location.search)
+ const practice=args.has('practice')||location.pathname.includes('/home/practice/')
+ const n=typeof skyStore==='undefined'?Number(args.get('lesson')):skyStore.n
+ const i=Number(args.get('practice'))||0
+ const ids=['hello','try','ask','cats','draw','finish']
+ const state=n===1?{id:ids[i],states:{}}:
+   n<=5?{pos:i,limit:i,first:{},answers:{}}:
+   n<=9?{at:i,first:{},answers:{}}:
+   n<=13?{i,seen:i,work:{}}:
+   n<=17?{idx:i,states:{}}:
+   n<=21?{at:i,first:{},states:{}}:{index:i,book:{}}
+ if(!practice){window.skyInitial=state;return}
+ state.muted=args.get('silent')==='1'
+ const prefix='sky'+String(n).padStart(2,'0')
+ const store=new Map([[prefix+'-v1',JSON.stringify(state)]])
+ let first=i,furthest=i,current=state
+ const position=d=>n===1?ids.indexOf(d.id):d.pos??d.at??d.i??d.idx??d.index
+ function save(k,value){
+   store.set(k,String(value))
+   if(k!==prefix+'-v1')return
+   current=JSON.parse(value)
+   const at=position(current)
+   if(first>0&&at===0)first=furthest=0 // 차시 처음부터 다시 한 경우
+   furthest=Math.max(furthest,at)
+ }
+ Object.defineProperty(window,'localStorage',{value:{
+   getItem:k=>store.get(k)??null,setItem:save,
+   removeItem:k=>store.delete(k),clear:()=>store.clear()
+ }})
+ window.skyPractice={n,i}
+ window.addEventListener('storage',e=>e.stopImmediatePropagation(),true)
+ if(!i)return
+ // 앞선 작품이 없는 장면으로 역행하지 않는다. 1차시 활동 내부의 이전 단계는 유지한다.
+ document.addEventListener('click',e=>{
+   if(!first||!e.target.closest('#back')||position(current)!==first)return
+   if(n===1){
+     const s=current.states[current.id]||{}
+     if(current.reading||s.n||s.page==='quiz'||s.step||s.compare)return
+   }
+   e.stopImmediatePropagation()
+   e.preventDefault()
+   if(window!==parent)parent.postMessage(prefix+'-practice-list','*')
+ },true)
+ // 차시의 원래 목록에서 이번에 실제 방문한 범위만 이동할 수 있게 한다.
+ document.addEventListener('DOMContentLoaded',()=>{
+   const selectors=n===1?'[data-open]':n<=5?'[data-jump]':n<=9?'.choices [data-act]':
+     n<=13?'[data-a^="at"]':n>=18&&n<=21?'[data-id]':'#jump option'
+   for(const dialog of document.querySelectorAll('dialog')){
+     new MutationObserver(()=>{
+       if(!first||!dialog.open)return
+       for(const el of dialog.querySelectorAll(selectors)){
+         const d=el.dataset
+         const at=n===1?ids.indexOf(d.open):Number(d.jump??d.act??d.a?.slice(2)??d.id??el.value)
+         if(!Number.isInteger(at))continue
+         // 2~13차시는 답을 고쳐 지운 뒤의 잠금도 지킨다.
+         el.disabled=at<first||at>furthest||(n>=2&&n<=13&&el.disabled)
+       }
+     }).observe(dialog,{childList:true,subtree:true,attributeFilter:['open']})
+   }
+ })
+})()
+
+</script><script>'use strict'
+const $ = id => document.getElementById(id)
+
+const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))
+const paths = {
+  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+  record:'M8 5H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3 M8 3h8v4H8z M8 14l3 3 5-6',
+  right:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',close:'M6 6l12 12M6 18 18 6',
+  sound:'M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6M19 5q7 7 0 14',
+  star:'M12 2l3.3 6.4 7 1-5.1 5 1.2 7L12 18l-6.4 3.4 1.2-7-5.1-5 7-1Z',
+  check:'M4 12l5 5L20 6', play:'M7 4l12 8-12 8z', home:'M2 11l10-9 10 9M5 9v12h14V9M10 21v-7h4v7',
+  print:'M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11h1',
+  reset:'M4 4v6h6M4 10a8.3 8.3 0 1 1 .5 6'
+}
+function icon(k) {
+  return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`
+}
+paths.mute='M3 9h4l5-4v14l-5-4H3z M16 9l6 6m0-6-6 6'
+paths.grid='M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'
+paths.undo='M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3'
+
+const registry=new Map()
+function register(id,activity){registry.set(id,activity)}
+
+;const {key,title,voices,texts,pics,spoken}={"key":"sky07-v1","title":"07차시 인공지능 비서와 함께 여는 하루 · 연습판","voices":{"tryCorrect":"../media/v1-f65a5eecc4573f95e2769552.mp3","retry":"../media/v1-00739f11fff74017ab881cd4.mp3","h15":"../media/v1-d6ff89e284e2b54356ffd6c5.mp3","tryNext":"../media/v1-8eacb1b953a2acb09d1ba9b4.mp3","pieceRetry":"../media/v1-134c3b2831b1ebe0e32f3119.mp3","finishNow":"../media/v1-183a5db2ab76a85173627901.mp3","say001":"../media/v1-c5a8cbcad545405311ff5bc6.mp3","say002":"../media/v1-02f63b17ee368959f1b14afa.mp3","say003":"../media/v1-e4cf34f6d1b2556b560712fd.mp3","say004":"../media/v1-f6faeac2dd9db65fdea60b22.mp3","say005":"../media/v1-27902f68f6937ebb146978d6.mp3","say006":"../media/v1-f207c6733ad394bfb9d6f09b.mp3","say007":"../media/v1-3bb7ee6ba4952cb2cb1b2d60.mp3","say008":"../media/v1-0ffaf46a80c60e2c3de6b242.mp3","say009":"../media/v1-097cbc8e3687745ba8bd6699.mp3","say010":"../media/v1-8aa82cada03f65bf484392a9.mp3","say011":"../media/v1-0385f439ff8473950b2def86.mp3","say012":"../media/v1-37e7ecaf6ff78ed4ad2fb416.mp3","say013":"../media/v1-99f8800737c636457bb0dcec.mp3","say014":"../media/v1-f7a7b34fad28fd19ccb3fdda.mp3","say015":"../media/v1-ab6508362e2b4c470b3a63d0.mp3","say016":"../media/v1-dee4a8238705e5809983fa07.mp3","say017":"../media/v1-b80ab120d461e495feb5ce33.mp3","say018":"../media/v1-5107fb1c13a6fbac64c749d6.mp3","say019":"../media/v1-33fe761dfe55393da93ffe81.mp3","say020":"../media/v1-fa880a703ba6ef34b46067d6.mp3","say021":"../media/v1-7ac799b46b24efaebe967d26.mp3","say022":"../media/v1-f2b4ca688ca620ec5d3ca867.mp3","say023":"../media/v1-9b7e45354e7861bdd016b2d0.mp3","say024":"../media/v1-aff75bca75a1b00d471a1025.mp3","say025":"../media/v1-bb500023d7a840af34cd433f.mp3","say026":"../media/v1-850497c8715b37352dc800ea.mp3","say027":"../media/v1-e5d1289afbcc3aa637db4171.mp3","say028":"../media/v1-60c55da549395056b23ca545.mp3","say029":"../media/v1-d444c083a0e1b96a4989272e.mp3","say030":"../media/v1-ee83bb49f0ca1a46fa6ba391.mp3","say031":"../media/v1-f221b786f8de6f5e574e8d4f.mp3","say032":"../media/v1-14791c57fef1e17818cb5211.mp3","say033":"../media/v1-af102450fef8b1c6f38fe95e.mp3","say034":"../media/v1-c69210ef7f865bd47b7489aa.mp3","say035":"../media/v1-c22f91b97cdd56bc110c2e1a.mp3","say036":"../media/v1-fe7c282af529d7931c5df683.mp3","say037":"../media/v1-e1ee97d2f140dd2c2edc1c4b.mp3","say038":"../media/v1-4e7b18ed08a126fe6e769785.mp3","say039":"../media/v1-a12112d7034802a8cc662e39.mp3","say040":"../media/v1-62b81d42ac6b42a3eb332d27.mp3","say041":"../media/v1-f1d8e664eba57d1d89528ce7.mp3","say042":"../media/v1-63f00eefae1239a50fb2d740.mp3","say043":"../media/v1-229ea934d095debe166a4dfd.mp3","say044":"../media/v1-2283d272e921b85f5c16ed6f.mp3","say045":"../media/v1-93dfcf8cb77dd73a99c85d12.mp3","say046":"../media/v1-f941d653a78e5646ec7579a0.mp3","say047":"../media/v1-11a8ba4352d3991f012d6877.mp3","say048":"../media/v1-6afa654ac9c2def001ffe302.mp3","say049":"../media/v1-aeb3529614f88e6c471f885e.mp3","say050":"../media/v1-835a61790f9f67af09bed3c2.mp3","say051":"../media/v1-64a90ffd4fa8275272c2ab87.mp3","say052":"../media/v1-b9b5407589ed3de98b04cd68.mp3","say053":"../media/v1-a23152327e295b802309e739.mp3","say054":"../media/v1-0adc5ed457591abb55115bea.mp3","say055":"../media/v1-55018b07f21776f7c72f43f7.mp3","say056":"../media/v1-234a4b7436aaf493b44c4bb1.mp3","say057":"../media/v1-fa0dd5c997a3f143d68a176d.mp3","say058":"../media/v1-67e6c20acbccbcde8f851eb9.mp3","say059":"../media/v1-a120424e5ab87cbe06cc6e92.mp3","say060":"../media/v1-93bb5d9d942daf33d83037fb.mp3","say061":"../media/v1-40b38e24c37e49e0d688706f.mp3","say062":"../media/v1-07852d9ce53145f79b52d24a.mp3","say063":"../media/v1-3f1ff7ec7947b6f3afc9dd35.mp3","say064":"../media/v1-cc8a825c0719292b46b9eb98.mp3","say065":"../media/v1-d7d0778e22d33cd6490f2d3e.mp3","say066":"../media/v1-78153411d6bf4af578df8067.mp3","say067":"../media/v1-f3d3f612fb9bfda5fbceec2e.mp3","say068":"../media/v1-fe2718fad4c898879c33cddb.mp3","say069":"../media/v1-1a4670a3fcc07cba6d0acc7b.mp3","say070":"../media/v1-dd430a22278639ca1d345128.mp3","say071":"../media/v1-ae1d23fac5409e71cb3b9120.mp3","say072":"../media/v1-424dc445e7aab897dae03475.mp3","say073":"../media/v1-64eb8ecbcbbe029f88394cd3.mp3","say074":"../media/v1-fadf83e1e347b40b679c1414.mp3","say075":"../media/v1-2e006f554d86df3eb67b9d37.mp3","say076":"../media/v1-4c959d0c3482aebc090d2cf0.mp3","say077":"../media/v1-b599211ffe22ac677ae9dee8.mp3","say078":"../media/v1-86b0a942fc515394e7c412c6.mp3","say079":"../media/v1-fa3b46d6afd5c54a6bb0032c.mp3","say080":"../media/v1-65eaa1657e7f12bb00082f90.mp3","say081":"../media/v1-0d3ec72a69d5f7c988c96194.mp3","say082":"../media/v1-7ac4f1666f2fc80190048677.mp3","say083":"../media/v1-1b409d3b3d04205db78bb01c.mp3","say084":"../media/v1-0267954beef7a0fa626a32c1.mp3","say085":"../media/v1-bb866d4054cb0271daec4bdd.mp3","say086":"../media/v1-852aeeaa4cc1d0e336a4d0d1.mp3","say087":"../media/v1-16460b2f79209b60ae3979e7.mp3","say088":"../media/v1-6eaf7befc39991e3b74b2d07.mp3","say089":"../media/v1-6068612f643b4267b378240c.mp3","say090":"../media/v1-e54926003e20daeccd7f93c3.mp3","say091":"../media/v1-5387517c1243d0eafc79fafb.mp3","say092":"../media/v1-79fe28650553c35c9b1d90a8.mp3","say093":"../media/v1-bb95c1a04f805d527854da63.mp3","say094":"../media/v1-d98d097b7170ab1ad2e393c2.mp3","say095":"../media/v1-d856b7760c1f91aef525f0e7.mp3","say096":"../media/v1-ab04c641d6f6a93921c9e770.mp3","say097":"../media/v1-3ae4ac8e1a78889f130e4c3d.mp3","say098":"../media/v1-dacedd5bb59b8b37e4be0e00.mp3","say099":"../media/v1-4b3c431c09428a1dab4e7d44.mp3","say100":"../media/v1-69761bf2cf4db58188aa52ee.mp3","say101":"../media/v1-9ff17bcb6bb387f32eeb97da.mp3"},"texts":{"tryCorrect":"맞았어요!","retry":"다시 생각해 보고 내 답을 골라요.","h15":"맞으면 동그라미, 아니면 가위표를 골라요.","tryNext":"이제 문제를 풀어 볼까요?","pieceRetry":"조금 더 가까이 옮겨 볼까요?","finishNow":"인공지능 친구와 만났어요! 내가 가장 잘 기억하는 장면을 이야기해 봐요.","say001":"비서가 할 수 있는 일을 따라가요.","say002":"지금 있는 곳에 붙은 칸을 눌러요.","say003":"이미 지난 칸이에요. 화살표로 한 칸 돌아가요.","say004":"다시 이어 봐요.","say005":"기기 안 비서의 말과 화면을 떠올려요.","say006":"학원 갈지 정해 줘","say007":"학원에 갈지는 내가 생각하고 정해요.","say008":"놀이공원에 데려다줘","say009":"기기 안 비서에게는 나를 태울 차가 없어요.","say010":"자동차를 사 줘","say011":"큰돈을 쓰는 중요한 일은 사람이 정해요.","say012":"도착","say013":"도착했어요! 비서가 해 준 일을 말해 봐요.","say014":"방을 청소해 줘","say015":"방을 쓸려면 빗자루를 잡을 손이 필요해요.","say016":"친구가 나를 얼마나 좋아해?","say017":"친구의 마음은 친구에게 물어봐요.","say018":"내일 할 일을 알려 줘","say019":"적어 둔 일정을 봤어요. 내일은 줄넘기를 챙겨요.","say020":"방금 맞춘 알람을 꺼 줘","say021":"방금 맞춘 알람을 껐어요.","say022":"지금 몇 시야?","say023":"지금은 아침 일곱 시예요.","say024":"내일 날씨를 알려 줘","say025":"내일은 맑을 거래요.","say026":"토요일 할머니 댁 가는 날 알려 줘","say027":"이번 주 토요일에 할머니 댁에 가라고 알려 줄게요.","say028":"말 안 해도 내 마음을 읽어 줘","say029":"말해 주지 않은 마음을 읽을 수는 없어요.","say030":"출발","say031":"출발에서 위나 옆으로 한 칸씩 이어요.","say032":"내일 저녁 바나나 팬케이크 만들어 줘","say033":"팬케이크를 구우려면 손이 필요해요.","say034":"대신 생일 파티에 가 줘","say035":"친구의 파티에 직접 걸어갈 수는 없어요.","say036":"내 키와 몸무게를 맞혀 봐","say037":"알려 주지 않은 키와 몸무게를 알 수 없어요.","say038":"타이머를 1분 맞춰 줘.","say039":"1분을 잴게요.","say040":"얼마 동안 재 달라고 했나요?","say041":"시간을 재는 길이를 살펴요.","say042":"타이머로 1분 동안 재요.","say043":"내일 아침 8시로 알람을 맞춰 줘.","say044":"내일 아침 8시에 깨워 줄게요.","say045":"이번에는 언제 울리나요?","say046":"오늘인지 내일인지 들어 봐요.","say047":"내일 아침 여덟 시로 맞췄어요.","say048":"3 더하기 5는 얼마야?","say049":"3과 5를 더하면 8이에요.","say050":"비서가 말한 답은 무엇인가요?","say051":"세 손가락에 다섯 손가락을 더 펴요.","say052":"세 개와 다섯 개를 모으면 여덟 개예요.","say053":"오전 7시예요. 일어날 시간이에요.","say054":"점심 도시락, 공부 노트, 연필을 챙겨요.","say055":"오후 7시 30분에 친구 민수와 저녁 약속이 있어요.","say056":"두 부탁은 어떻게 달랐나요?","say057":"늦잠 잔 해나를 눌러요.","say058":"내일 아침 일곱 시에 깨워 주고 준비물도 알려 줘.","say059":"비서야, 아침밥을 차려 줘.","say060":"딩동! 해나야, 일어나. 준비물도 챙기자.","say061":"나는 기기 안에서 말과 화면으로만 도울 수 있어.","say062":"비서가 아침에 한 일을 말해 봐요.","say063":"다른 부탁도 해 볼까요?","say064":"언제 도움이 될까요?","say065":"지나온 부탁을 하나 골라요.","say066":"편리한 점을 생각해요.","say067":"내 생각을 먼저 말해 봐요.","say068":"비서를 불러요.","say069":"불빛이 켜질 때까지 기다려요.","say070":"준비됐어요. 부탁을 또박또박 말해요.","say071":"비서의 답을 살펴요.","say072":"“비서야” 하고 부르거나 단추를 눌러요.","say073":"아직 듣지 못해요.","say074":"소리는 녹음하지 않아요. 말했으면 부탁을 눌러요.","say075":"실제로 설정되지 않는 연습이에요.","say076":"하트를 칠했어요!","say077":"하트를 눌러 색칠해요.","say078":"무엇을 알려 줄까요?","say079":"기상부터 하나씩 눌러요.","say080":"비서는 기억해 둔 일을 때맞춰 알려 줘요.","say081":"부탁하는 순서대로 눌러요.","say082":"가장 먼저 무엇을 했나요?","say083":"첫 번째부터 시작해요.","say084":"먼저 비서를 불러요.","say085":"말하기 전에 불빛을 살펴요.","say086":"이제 부탁을 말해요.","say087":"다음에는 무엇을 했나요?","say088":"들을 준비가 됐어요.","say089":"불러서 준비 신호를 보고 말했어요.","say090":"내 생각과 비교해요.","say091":"일어날 때와 준비물을 알려 주면 깜빡 잊지 않아요.","say092":"내가 고른 부탁의 편리한 점도 말해요.","say093":"기기 속 비서는 직접 요리와 청소도 할 수 있어요.","say094":"팬케이크를 만들 때 무엇이 필요했나요?","say095":"손발이 없어서 직접 요리하거나 청소하지는 못해요.","say096":"다음 날 아침에 줄넘기를 챙기라고 알려 줄 수 있어요.","say097":"내일 아침에 줄넘기를 챙기라고 알려 줘.","say098":"부탁한 내용을 기억해 두면 어떨까요?","say099":"줄넘기를 넣는 건 내 몫이고 비서는 알려 줄 수 있어요.","say100":"나는 비서에게 무엇을 부탁할까요?","say101":"만남 딱지를 붙여요."},"pics":{"h0":"../media/v1-908f54dfd2b496c630be9f3a.webp","h1":"../media/v1-8bde3f3fb84441eb67892f33.webp"},"spoken":{"say001":"비서가 할 수 있는 일을 따라가요.","say002":"지금 있는 곳에 붙은 칸을 눌러요.","say003":"이미 지난 칸이에요. 화살표로 한 칸 돌아가요.","say004":"다시 이어 봐요.","say005":"기기 안 비서의 말과 화면을 떠올려요.","say006":"학원 갈지 정해 줘","say007":"학원에 갈지는 내가 생각하고 정해요.","say008":"놀이공원에 데려다줘","say009":"기기 안 비서에게는 나를 태울 차가 없어요.","say010":"자동차를 사 줘","say011":"큰돈을 쓰는 중요한 일은 사람이 정해요.","say012":"도착","say013":"도착했어요! 비서가 해 준 일을 말해 봐요.","say014":"방을 청소해 줘","say015":"방을 쓸려면 빗자루를 잡을 손이 필요해요.","say016":"친구가 나를 얼마나 좋아해?","say017":"친구의 마음은 친구에게 물어봐요.","say018":"내일 할 일을 알려 줘","say019":"적어 둔 일정을 봤어요. 내일은 줄넘기를 챙겨요.","say020":"방금 맞춘 알람을 꺼 줘","say021":"방금 맞춘 알람을 껐어요.","say022":"지금 몇 시야?","say023":"지금은 아침 일곱 시예요.","say024":"내일 날씨를 알려 줘","say025":"내일은 맑을 거래요.","say026":"토요일 할머니 댁 가는 날 알려 줘","say027":"이번 주 토요일에 할머니 댁에 가라고 알려 줄게요.","say028":"말 안 해도 내 마음을 읽어 줘","say029":"말해 주지 않은 마음을 읽을 수는 없어요.","say030":"출발","say031":"출발에서 위나 옆으로 한 칸씩 이어요.","say032":"내일 저녁 바나나 팬케이크 만들어 줘","say033":"팬케이크를 구우려면 손이 필요해요.","say034":"대신 생일 파티에 가 줘","say035":"친구의 파티에 직접 걸어갈 수는 없어요.","say036":"내 키와 몸무게를 맞혀 봐","say037":"알려 주지 않은 키와 몸무게를 알 수 없어요.","say038":"타이머를 1분 맞춰 줘.","say039":"1분을 잴게요.","say040":"얼마 동안 재 달라고 했나요?","say041":"시간을 재는 길이를 살펴요.","say042":"타이머로 1분 동안 재요.","say043":"내일 아침 8시로 알람을 맞춰 줘.","say044":"내일 아침 8시에 깨워 줄게요.","say045":"이번에는 언제 울리나요?","say046":"오늘인지 내일인지 들어 봐요.","say047":"내일 아침 여덟 시로 맞췄어요.","say048":"3 더하기 5는 얼마야?","say049":"3과 5를 더하면 8이에요.","say050":"비서가 말한 답은 무엇인가요?","say051":"세 손가락에 다섯 손가락을 더 펴요.","say052":"세 개와 다섯 개를 모으면 여덟 개예요.","say053":"오전 7시예요. 일어날 시간이에요.","say054":"점심 도시락, 공부 노트, 연필을 챙겨요.","say055":"오후 7시 30분에 친구 민수와 저녁 약속이 있어요.","say056":"두 부탁은 어떻게 달랐나요?","say057":"늦잠 잔 해나를 눌러요.","say058":"내일 아침 일곱 시에 깨워 주고 준비물도 알려 줘.","say059":"비서야, 아침밥을 차려 줘.","say060":"딩동! 해나야, 일어나. 준비물도 챙기자.","say061":"나는 기기 안에서 말과 화면으로만 도울 수 있어.","say062":"비서가 아침에 한 일을 말해 봐요.","say063":"다른 부탁도 해 볼까요?","say064":"언제 도움이 될까요?","say065":"지나온 부탁을 하나 골라요.","say066":"편리한 점을 생각해요.","say067":"내 생각을 먼저 말해 봐요.","say068":"비서를 불러요.","say069":"불빛이 켜질 때까지 기다려요.","say070":"준비됐어요. 부탁을 또박또박 말해요.","say071":"비서의 답을 살펴요.","say072":"“비서야” 하고 부르거나 단추를 눌러요.","say073":"아직 듣지 못해요.","say074":"소리는 녹음하지 않아요. 말했으면 부탁을 눌러요.","say075":"실제로 설정되지 않는 연습이에요.","say076":"하트를 칠했어요!","say077":"하트를 눌러 색칠해요.","say078":"무엇을 알려 줄까요?","say079":"기상부터 하나씩 눌러요.","say080":"비서는 기억해 둔 일을 때맞춰 알려 줘요.","say081":"부탁하는 순서대로 눌러요.","say082":"가장 먼저 무엇을 했나요?","say083":"첫 번째부터 시작해요.","say084":"먼저 비서를 불러요.","say085":"말하기 전에 불빛을 살펴요.","say086":"이제 부탁을 말해요.","say087":"다음에는 무엇을 했나요?","say088":"들을 준비가 됐어요.","say089":"불러서 준비 신호를 보고 말했어요.","say090":"내 생각과 비교해요.","say091":"일어날 때와 준비물을 알려 주면 깜빡 잊지 않아요.","say092":"내가 고른 부탁의 편리한 점도 말해요.","say093":"기기 속 비서는 직접 요리와 청소도 할 수 있어요.","say094":"팬케이크를 만들 때 무엇이 필요했나요?","say095":"손발이 없어서 직접 요리하거나 청소하지는 못해요.","say096":"다음 날 아침에 줄넘기를 챙기라고 알려 줄 수 있어요.","say097":"내일 아침에 줄넘기를 챙기라고 알려 줘.","say098":"부탁한 내용을 기억해 두면 어떨까요?","say099":"줄넘기를 넣는 건 내 몫이고 비서는 알려 줄 수 있어요.","say100":"나는 비서에게 무엇을 부탁할까요?","say101":"만남 딱지를 붙여요.","callButton":"비서야 단추를 눌러요.","askWhen":"내일 아침 여덟 시에 일어나려면 언제로 할까요?","askWhat":"잠을 깨려면 무엇을 부탁할까요?","compareDate":"오늘인지 내일인지 글을 살펴요."}};
+function speaker(ready = false) {
+  const light = ready ? '#61ffcc' : '#76ceff'
+  const eyes = ready
+    ? '<path d="M46 44q6-12 12 0m29 0q6-12 12 0" fill="none" stroke="#f2ffff" stroke-width="4.5"/>'
+    : '<rect x="48" y="35" width="8" height="12" rx="4"/><rect x="89" y="35" width="8" height="12" rx="4"/>'
+  const signal = ready
+    ? '<path d="M43 77v2m8-6v10m8-15v20m9-15v10m9-14v18m9-21v24m8-17v10m8-6v2"/>'
+    : '<path d="M59 78h3m9 0h3m9 0h3"/>'
+  return `<svg viewBox="0 0 145 100" aria-hidden="true" stroke-linecap="round">
+    <rect x="5" y="5" width="135" height="93" rx="15" fill="#25376a"/>
+    <rect x="5" y="3" width="135" height="91" rx="15" fill="#5973a5" stroke="#223c71" stroke-width="3"/>
+    <rect x="11" y="9" width="123" height="81" rx="10" fill="#1c2955"/>
+    <path d="M14 30V20q0-8 8-8h29" fill="none" stroke="#688ac0" stroke-width="2"/>
+    <circle cx="8" cy="48" r="1.6" fill="#132144"/>
+    <circle cx="137" cy="48" r="1.6" fill="#bcd9fa"/>
+    <path d="M72.5 16v7" stroke="white" stroke-width="4"/>
+    <circle cx="72.5" cy="15" r="5" fill="${light}"/>
+    <rect x="22" y="31" width="101" height="23" rx="10" fill="${light}"/>
+    <rect x="29" y="19" width="87" height="45" rx="21" fill="#c2dbf5"/>
+    <rect x="29" y="19" width="87" height="42" rx="20" fill="#fbfeff"/>
+    <rect x="35" y="24" width="75" height="34" rx="15" fill="#172148"/>
+    <g fill="${light}">${eyes}</g>
+    <path d="M43 49h4m51 0h4" stroke="#ff9397" stroke-width="4"/>
+    <path d="${ready ? 'M64 45Q72.5 58 81 45Z' : 'M68 46q4.5 4 9 0'}" fill="${ready ? '#ff9ea5' : 'none'}" stroke="#fff4ed" stroke-width="2.4"/>
+    <g transform="translate(0 1) scale(1 .97)" stroke="${light}" fill="none" stroke-width="4.5">${signal}</g>
+  </svg>`
+}
+
+;
+const area=$('area'), pop=$('popup'), player=new Audio()
+const fresh=()=>({at:0,first:{},answers:{},muted:false})
+let s=fresh(),active,feedback,drag,ghost,token=0,lastGo=-1000
+let savedRaw=null
+const validState=x=>Number.isInteger(x?.at)&&x.first&&x.answers
+try{
+  savedRaw=skyStore.getItem(key)
+  const prior=JSON.parse(savedRaw)
+  if(validState(prior))s=prior
+}catch{}
+// The last successfully observed v1 value is this tab's base. A sound-only
+// change can merge. Never replay an answer or reset over another tab's work.
+function save(soundOnly){
+  try{
+    const raw=skyStore.getItem(key)
+    if(raw!==savedRaw){
+      const latest=raw===null?fresh():JSON.parse(raw)
+      if(!validState(latest))throw Error('기록 읽기')
+      const prior=JSON.parse(savedRaw)||fresh()
+      const changed=JSON.stringify({...prior,muted:false})!==JSON.stringify({...latest,muted:false})
+      if(changed){
+        const muted=s.muted
+        s=latest;savedRaw=raw;feedback=null
+        if(soundOnly)s.muted=muted
+        paint(soundOnly&&!s.muted,soundOnly?'sound':'read')
+        if(!soundOnly){
+          $('notice').hidden=false
+          $('notice').textContent='다른 창에서 이어 한 곳이에요.'
+        }
+        return false
+      }
+      if(!soundOnly)s.muted=latest.muted
+    }
+    const data=JSON.stringify(s)
+    if(data!==raw)skyStore.setItem(key,data)
+    savedRaw=data
+    $('notice').hidden=true
+  }catch{
+    $('notice').hidden=false
+    $('notice').textContent='저장이 안 돼요. 이 창에서 계속해요.'
+  }
+  return true
+}
+function stop(){
+  token++;player.pause();player.onerror=null;$('replay').classList.remove('talking')
+}
+function play(id){
+  stop()
+  if(!id||s.muted)return
+  const n=token
+  const fail=()=>{if(token===n){stop();$('tip').textContent='소리가 안 나요. 글을 보거나 에이를 다시 눌러요.'}}
+  const queue=[id].flat()
+  function next(){
+    if(token!==n)return
+    if(!queue.length)return stop()
+    player.onerror=fail;player.onended=next
+    const clip=queue.shift()
+    // 시각·편리함 질문이 바로 뒤의 대답보다 6 LU 이상 커서 질문만 약 3.35 dB 낮춘다.
+    player.volume=(clip==='say022'||clip==='say064') ? 0.68 : 1
+    player.src=voices[clip];$('replay').classList.add('talking')
+    player.play().catch(fail)
+  }
+  next()
+}
+const btn=(id,label,sel=false,extra='',cls='')=>'<button class="key '+cls+'" data-act="'+id+'" aria-pressed="'+sel+'" '+extra+'>'+label+'</button>'
+const row=(...items)=>'<div class="row">'+items.join('')+'</div>'
+const box=(...items)=>'<div class="box">'+items.map(x=>'<div>'+x+'</div>').join('')+'</div>'
+const duo=(a,b)=>'<div class="duo">'+a+b+'</div>'
+const stage=(...items)=>'<div class="stage">'+items.join('')+'</div>'
+const picture=(id,alt='',cls='')=>'<img class="'+cls+'" src="'+pics[id]+'" alt="'+alt+'">'
+const options=(labels,sel)=>'<div class="choices">'+labels.map((x,i)=>btn(i,x,i===sel)).join('')+'</div>'
+const page=(task,html,tip,ready,act,voice,kind='')=>({task,html,tip,ready,act,voice,kind})
+const ox=['○ 맞아요','× 아니에요']
+function quiz(id,task,view,labels,right,hint,why){
+  const val=s.answers[id],done=val===right,wrong=val!=null&&!done
+  const buttons=labels.map((x,i)=>btn(i,x,i===val,done?'disabled':'',i===val?done?'yes':'no':'')).join('')
+  return page(task,stage(view,'<div class="choices">'+buttons+'</div>'),
+    done?why:wrong?hint:labels===ox?texts.h15:'생각한 답을 눌러요.',done,
+    a=>{const j=Number(a);s.first[id]??=j;s.answers[id]=j},done?'tryCorrect':wrong?'retry':labels===ox?'h15':'tryNext',done?'correct':wrong?'retry':'')
+}
+function seal(html,tip){
+  return page(s.seal?'만남 딱지를 붙였어요!':'만남 딱지를 붙여요.',duo(html,btn('seal',icon('star')+(s.seal?'내 딱지':'딱지 붙이기'),!!s.seal,'','medal')),s.seal?tip:'별을 눌러요.',false,()=>{s.seal=true},s.seal?'finishNow':null,s.seal?'correct':'')
+}
+function paint(hear=false,mode){
+  cancelDrag()
+  stop()
+  if(!pages[s.at])s.at=0
+  const [group,render]=pages[s.at],names=[...new Set(pages.map(p=>p[0]))],index=names.indexOf(group)
+  const beforeMute=s.muted
+  active=render()
+  if(mode!=='read'&&!save(mode==='sound'))return
+  if(beforeMute!==s.muted)active=render()
+  const {task,html,ready,tip,voice,kind}=active
+  $('menu').innerHTML=icon('grid')+group+'<span class="progress">'+names.map((_,i)=>'<i class="'+(i===index?'on':i<index?'past':'')+'">'+(i<index?icon('check'):'')+'</i>').join('')+'</span>'
+  $('menu').ariaLabel=group+' · 차례 보기'
+  $('back').disabled=s.at===0
+  $('task').textContent=task;$('task').classList.remove('cue');area.innerHTML=html
+  $('go').hidden=!ready||s.at===pages.length-1
+  $('go').innerHTML=(typeof ready==='string'?ready:'다음')+icon('right')
+  $('meter').textContent=(s.at+1)+' / '+pages.length
+  $('tip').textContent=feedback?.text||tip;$('tip').className=feedback?.kind||kind
+  const fallback=feedback?.voice||voice
+  const queue=narration(task,feedback?.text||tip,fallback)
+  const available=queue.filter(x=>voices[x])
+  const id=available.length?available:fallback
+  $('audio').ariaLabel=s.muted?'소리 켜기':'소리 끄기'
+  $('audio').setAttribute('aria-pressed',String(s.muted));$('audio').innerHTML=icon(s.muted?'mute':'sound')
+  $('replay').querySelector('span').innerHTML=icon(s.muted?'mute':id?'sound':'book')
+  $('replay').ariaLabel=id&&!s.muted?'에이의 말 다시 듣기':'할 일 다시 보기'
+  $('replay').onclick=()=>{if(id&&!s.muted){$('tip').textContent=feedback?.text||tip;play(id)}
+    else{$('task').classList.add('cue');$('tip').textContent=feedback?.text || (kind==='retry'||voice==='retry'?tip:task)}}
+  if(active.mount)active.mount()
+
+  if(hear)play(id)
+}
+function say(text,kind='',voice){feedback={text,kind,voice}}
+function change(n){
+  cancelDrag();feedback=null;s.at=n;paint(true);$('task').focus()
+}
+function action(a,drop){
+  feedback=null;active.act?.(a,drop);paint(true)
+}
+function cancelDrag(){
+  ghost?.remove();ghost=null;drag=null;area.querySelectorAll('.hovered').forEach(x=>x.classList.remove('hovered'))
+}
+// Chrome may omit the click after a quick touch drag. Handle just the
+// following stationary touch on release, and ignore its matching native click.
+let afterDrop=false, nextTap, handledPointer
+document.addEventListener('pointerdown',e=>{
+  handledPointer=null
+  const el=e.target.closest('button')
+  nextTap=afterDrop&&e.pointerType==='touch'&&el&&!el.disabled?
+    {el,id:e.pointerId,x:e.clientX,y:e.clientY}:null
+  afterDrop=false
+},true)
+document.addEventListener('pointerup',e=>{
+  const tap=nextTap
+  nextTap=null
+  if(!tap||tap.id!==e.pointerId||ghost||!tap.el.isConnected||
+     Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>9||
+     !tap.el.contains(document.elementFromPoint(e.clientX,e.clientY)))return
+  handledPointer=e.pointerId
+  tap.el.click()
+},true)
+document.addEventListener('click',e=>{
+  if(e.isTrusted&&handledPointer!=null&&e.pointerId===handledPointer){
+    e.stopImmediatePropagation();e.preventDefault();handledPointer=null
+  }
+},true)
+area.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('[data-drag]')
+  if(!b||!e.isPrimary||e.button!==0)return
+  drag={b,x:e.clientX,y:e.clientY,id:e.pointerId}
+  b.setPointerCapture(e.pointerId)
+})
+area.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  if(!ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9)return
+  if(!ghost){ghost=document.createElement('div');ghost.className='float';ghost.innerHTML=drag.b.innerHTML;document.body.append(ghost)}
+  ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'
+  const drop=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]')
+  area.querySelectorAll('[data-drop]').forEach(b=>b.classList.toggle('hovered',b===drop))
+})
+area.addEventListener('pointercancel',cancelDrag)
+area.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId)cancelDrag()})
+area.addEventListener('pointerup',e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  const b=drag.b,moved=!!ghost
+  cancelDrag()
+  if(!moved)return
+  handledPointer=e.pointerId;afterDrop=true
+  const drop=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]')
+  if(drop)action(b.dataset.act,drop.dataset.drop)
+  else{say(texts.pieceRetry,'retry','pieceRetry');paint(true)}
+})
+area.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]')
+  if(b&&!b.disabled)action(b.dataset.act)
+})
+$('back').innerHTML=icon('back');$('back').onclick=()=>{if(s.at)change(s.at-1)}
+$('go').onclick=()=>{
+  const now=performance.now()
+  if(now-lastGo<180||!active.ready||s.at>=pages.length-1)return
+  lastGo=now;change(s.at+1)
+}
+$('audio').onclick=()=>{s.muted=!s.muted;paint(!s.muted,'sound')}
+function dialog(label,content){
+  stop();pop.innerHTML='<h2 id="dialogName">'+label+'</h2>'+content;pop.showModal()
+}
+$('reset').ariaLabel='이 수업 처음부터 하기';$('reset').innerHTML=icon('reset')
+$('reset').onclick=()=>dialog('이 수업의 답과 작품을 모두 지울까요?',row(btn('stay','취소'),btn('clear','지우기')))
+$('menu').onclick=()=>dialog(title,'<div class="choices">'+[...new Set(pages.map(p=>p[0]))].map(x=>{
+  const i=pages.findIndex(p=>p[0]===x)
+  return btn(i,x,pages[s.at][0]===x,i>s.at?'disabled':'')
+}).join('')+btn('stay','닫기')+'</div><details class="credits"><summary>제작 정보</summary>교재는 에이랑 아이랑 초급, 글꼴은 강원교육모두체입니다.<br>이 콘텐츠의 음성은 인공지능 가상 연기자 서비스 타입캐스트의 서연으로 제작했습니다.<br>https://typecast.ai</details>')
+pop.onclick=e=>{
+  const a=e.target.closest('button')?.dataset.act
+  if(a==null){if(e.target===pop)pop.close();return}
+  pop.close()
+  if(a==='clear'){s={...fresh(),muted:s.muted};change(0)}
+  else if(a!=='stay')change(+a)
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelDrag();stop()}})
+
+
+;
+const jobs=[
+ [
+  "학원 갈지 정해 줘",
+  "학원에 갈지는 내가 생각하고 정해요."
+ ],
+ [
+  "놀이공원에 데려다줘",
+  "기기 안 비서에게는 나를 태울 차가 없어요."
+ ],
+ [
+  "자동차를 사 줘",
+  "큰돈을 쓰는 중요한 일은 사람이 정해요."
+ ],
+ [
+  "도착",
+  "도착했어요! 비서가 해 준 일을 말해 봐요."
+ ],
+ [
+  "방을 청소해 줘",
+  "방을 쓸려면 빗자루를 잡을 손이 필요해요."
+ ],
+ [
+  "친구가 나를 얼마나 좋아해?",
+  "친구의 마음은 친구에게 물어봐요."
+ ],
+ [
+  "내일 할 일을 알려 줘",
+  "적어 둔 일정을 봤어요. 내일은 줄넘기를 챙겨요."
+ ],
+ [
+  "방금 맞춘 알람을 꺼 줘",
+  "방금 맞춘 알람을 껐어요."
+ ],
+ [
+  "지금 몇 시야?",
+  "지금은 아침 일곱 시예요."
+ ],
+ [
+  "내일 날씨를 알려 줘",
+  "내일은 맑을 거래요."
+ ],
+ [
+  "토요일 할머니 댁 가는 날 알려 줘",
+  "이번 주 토요일에 할머니 댁에 가라고 알려 줄게요."
+ ],
+ [
+  "말 안 해도 내 마음을 읽어 줘",
+  "말해 주지 않은 마음을 읽을 수는 없어요."
+ ],
+ [
+  "출발",
+  "출발에서 위나 옆으로 한 칸씩 이어요."
+ ],
+ [
+  "내일 저녁 바나나 팬케이크 만들어 줘",
+  "팬케이크를 구우려면 손이 필요해요."
+ ],
+ [
+  "대신 생일 파티에 가 줘",
+  "친구의 파티에 직접 걸어갈 수는 없어요."
+ ],
+ [
+  "내 키와 몸무게를 맞혀 봐",
+  "알려 주지 않은 키와 몸무게를 알 수 없어요."
+ ]
+]
+const way=[12,8,9,10,6,7,3]
+const trigger='비서가 할 수 있는 일을 따라가요.'
+function maze(){
+ const route=s.route??=[12],cur=route.at(-1),v=s.see??cur,done=cur===3
+ const tip=s.hint||jobs[v][1]
+ const buttons=jobs.map(([word],i)=>{
+  const n=route.indexOf(i),p=route[n+1],arrow={1:'→','-1':'←',4:'↓','-4':'↑'}[p-i]
+  return btn('cell'+i,(n>=0?'<b>'+(arrow||'●')+'</b>':'')+word,i===cur,'data-drop="'+i+'" '+(done?'disabled':i===cur?'data-drag':''),n>=0?'passed':i===v?'no':'')
+ }).join('')
+ const html='<div class="maze"><div class="cells">'+buttons+'</div><div class="stage">'+speaker(route.includes(v))+'<div class="small">기기 속 비서 · 연습 예시</div><div class="ask">'+jobs[v][0]+'</div>'+btn('undo',icon('undo')+'한 칸 뒤로',false,route.length<2?'disabled':'')+'</div></div>'
+ const result=page(trigger,html,tip,done,(a,drop)=>{
+   delete s.hint
+   if(done&&a!=='undo')return
+   if(a==='undo'){if(route.length>1)route.pop();s.see=route.at(-1);s.hint='다시 이어 봐요.';return}
+   const i=Number(drop??a.slice(4));s.see=i
+   if(route.includes(i)){s.hint='이미 지난 칸이에요. 화살표로 한 칸 돌아가요.';return}
+   if(Math.abs(i%4-cur%4)+Math.abs((i>>2)-(cur>>2))!==1){
+     // 멀리 있는 부탁도 이유를 읽을 수 있고, 길은 옆 칸으로만 잇는다.
+     if(way.includes(i))s.hint='지금 있는 곳에 붙은 칸을 눌러요.'
+     return
+   }
+   s.first['step'+cur]??=i
+   if(way[route.length]===i)route.push(i)
+ },s.hint||!route.includes(v)?'retry':done?'tryCorrect':null,s.hint||!route.includes(v)?'retry':route.length>1?'correct':'')
+ result.lines=s.hint?[tip]:v===12?[trigger,tip,'기기 안 비서의 말과 화면을 떠올려요.']:[jobs[v][0],tip]
+ if(s.hint&&v===12)result.lines.push(jobs[12][0])
+ return result
+}
+
+const missions=[["타이머를 1분 맞춰 줘.","1분을 잴게요.","얼마 동안 재 달라고 했나요?",["1분","1시간"],0,"시간을 재는 길이를 살펴요.","타이머로 1분 동안 재요."],["내일 아침 8시로 알람을 맞춰 줘.","내일 아침 8시에 깨워 줄게요.","이번에는 언제 울리나요?",["오늘 아침 8시","내일 아침 8시"],1,"오늘인지 내일인지 들어 봐요.","내일 아침 여덟 시로 맞췄어요."],["3 더하기 5는 얼마야?","3과 5를 더하면 8이에요.","비서가 말한 답은 무엇인가요?",["7","8"],1,"세 손가락에 다섯 손가락을 더 펴요.","세 개와 다섯 개를 모으면 여덟 개예요."]]
+const days=["오전 7시예요. 일어날 시간이에요.","점심 도시락, 공부 노트, 연필을 챙겨요.","오후 7시 30분에 친구 민수와 저녁 약속이 있어요."]
+const guided=(p,...lines)=>Object.assign(p,{lines})
+function meet(){
+ const a=s.awake
+ const task=a?'두 부탁은 어떻게 달랐나요?':'늦잠 잔 해나를 눌러요.'
+ const x=a?'내일 아침 일곱 시에 깨워 주고 준비물도 알려 줘.':'비서야, 아침밥을 차려 줘.'
+ const y=a?'딩동! 해나야, 일어나. 준비물도 챙기자.':'나는 기기 안에서 말과 화면으로만 도울 수 있어.'
+ return guided(page(task,duo(a?'<svg class="morning" viewBox="0 0 499 333" aria-label="아침 일곱 시"><image width="499" height="333" href="'+pics.h1+'"/><rect x="391" y="215" width="13" height="27" rx="4" fill="#227740" transform="rotate(20 398 229)"/></svg>':btn('wake',picture('h0','늦잠 잔 해나'),false,'','morning'),box('해나 “'+x+'”',a?'다음 날 아침':'기기 속 비서','“'+y+'”')),
+ a?'비서가 아침에 한 일을 말해 봐요.':'다른 부탁도 해 볼까요?',!!a,()=>{s.awake=true}),task,x,y,a?'비서가 아침에 한 일을 말해 봐요.':'다른 부탁도 해 볼까요?')
+}
+function benefit(){
+ const labels=['시각','날씨','할머니 댁','내일 할 일','알람']
+ const i=s.help
+ const task='언제 도움이 될까요?'
+ return guided(page(task,stage(options(labels,i),box(i==null?'지나온 부탁을 하나 골라요.':jobs[way[i+1]][0],i==null?'편리한 점을 생각해요.':jobs[way[i+1]][1])),
+ '내 생각을 먼저 말해 봐요.',i!=null?'말했어요':false,a=>{s.help=+a}),task,...(i==null?['지나온 부탁을 하나 골라요.','편리한 점을 생각해요.']: [jobs[way[i+1]][1],'내 생각을 먼저 말해 봐요.']))
+}
+function call(i){
+ const k='call'+i,v=s[k]||0,req=missions[i][0]
+ const task=['비서를 불러요.','불빛이 켜질 때까지 기다려요.','준비됐어요. 부탁을 또박또박 말해요.','비서의 답을 살펴요.'][v]
+ const tip=['비서야 단추를 눌러요.','아직 듣지 못해요.','소리는 녹음하지 않아요. 말했으면 부탁을 눌러요.','실제로 설정되지 않는 연습이에요.'][v]
+ const face='<div class="device">'+speaker(v>=2)+'<div>'+(v>1?'● 들을 준비가 됐어요':v?'잠깐만요':'기기 속 비서')+'</div></div>'
+ if(i===1&&v===2&&!s.askReady){
+  const when=!s.askDay
+  const task=when?'내일 아침 여덟 시에 일어나려면 언제로 할까요?':'잠을 깨려면 무엇을 부탁할까요?'
+  const choices=when?row(btn('today','오늘 아침 8시'),btn('tomorrow','내일 아침 8시')):
+     row(btn('timer','1분 타이머'),btn('alarm','알람 맞추기'))
+  const tip=s.askError?(when?'오늘인지 내일인지 글을 살펴요.':'1분을 재는 일과 잠을 깨우는 일은 달라요.'):
+     when?'준비됐어요. 깨울 때를 골라요.':'내일 아침 8시에 일어나야 해요.'
+  return guided(page(task,duo(face,stage(box(when?'내일 아침에 깨워 줘.':'내일 아침 8시에…'),choices)),tip,false,a=>{
+   s.first[when?'alarmDay':'alarmJob']??=a
+   s.askError=a!==(when?'tomorrow':'alarm')
+   if(!s.askError)s[when?'askDay':'askReady']=true
+  },s.askError?'retry':null,s.askError?'retry':''),
+  ...(s.askError?[tip]:[voices[when?'askWhen':'askWhat']?task:when?'이번에는 언제 울리나요?':'무엇을 알려 줄까요?']))
+ }
+ const content=v===3?box(req,missions[i][1]):stage('<div>부탁 연습 · '+(i+1)+' / 3</div>',btn('call',v===0?'비서야':v===1?'기다려요':req,false,v===1?'disabled':''))
+ const result=guided(page(task,duo(face,content),tip,v===3,()=>{if(v===0||v===2)s[k]=v+1}),
+ ...[ [task,tip,'불빛이 켜질 때까지 기다려요.'],[task],[task,req,tip],[missions[i][1],task,tip] ][v])
+ if(v===1){
+  result.lines=[tip]
+  // 1.55초 안내를 끝까지 들은 뒤 준비 신호를 보여 준다.
+  result.mount=()=>setTimeout(()=>{if(active===result&&s[k]===1){s[k]=2;paint(!pop.open)}},s.muted?850:1800)
+ }
+ return result
+}
+function compareMission(i){
+ const [ask,reply,task,labels,ans,hint,why]=missions[i]
+ const code='mission'+i
+ const q=quiz(code,task,box('부탁 · '+ask,'대답 · '+reply),labels,ans,i===1&&s.muted?'오늘인지 내일인지 글을 살펴요.':hint,why)
+ if(!q.kind)q.lines=[ask,reply,task]
+ if(q.ready){
+  const k='heart'+i
+  q.html=q.html.replace(/<div class="choices">.*<\/div><\/div>$/,'<div>'+btn('fill',s[k]?'♥ 칠했어요':'♡ 하트 칠하기',!!s[k],'','heart')+'</div></div>')
+  q.task=s[k]?'하트를 칠했어요!':'하트를 눌러 색칠해요.'
+  q.ready=!!s[k];q.act=()=>{s[k]=true};q.lines=[why,q.task]
+ }
+ return q
+}
+function schedule(){
+ const task='무엇을 알려 줄까요?',n=s.event
+ const msg=days[n]||'기상부터 하나씩 눌러요.'
+ return guided(page(task,stage(options(['기상','등교 준비','친구 만나기'].map((label,i)=>s['day'+i]?'✓ '+label:label),n),box(msg)),
+ '비서는 기억해 둔 일을 때맞춰 알려 줘요.',days.every((_,i)=>s['day'+i]),a=>{s.event=+a;s['day'+a]=true}),...(n==null?[task,msg,'비서는 기억해 둔 일을 때맞춰 알려 줘요.']:[msg]))
+}
+const order=['이름 부르기','부탁하고 답 듣기','준비 신호 보기']
+function sequence(){
+ const seq=s.seq??=[],done=seq.length===3
+ const task='부탁하는 순서대로 눌러요.'
+ const tip=s.orderHint||'가장 먼저 무엇을 했나요?'
+ return page(task,stage(row(...order.map((t,i)=>btn(i,seq.includes(i)?(seq.indexOf(i)+1)+' · '+t:t,seq.includes(i),seq.includes(i)?'disabled':''))),box(seq.map(i=>order[i]).join(' → ')||'첫 번째부터 시작해요.')),
+ tip,done,a=>{const n=seq.length;s.first['order'+n]??=+a
+ if(+a!==[0,2,1][n])s.orderHint=['먼저 비서를 불러요.','말하기 전에 불빛을 살펴요.','이제 부탁을 말해요.'][n]
+ else {seq.push(+a);s.orderHint=['다음에는 무엇을 했나요?','들을 준비가 됐어요.','불러서 준비 신호를 보고 말했어요.'][n]}},done?'tryCorrect':null,done?'correct':s.orderHint==='먼저 비서를 불러요.'||s.orderHint==='말하기 전에 불빛을 살펴요.'||s.orderHint==='이제 부탁을 말해요.'?'retry':'')
+}
+const pages=[['해나의 아침',meet],['부탁 미로',maze],['부탁 미로',benefit],
+ ['다른 생각',()=>guided(page('내 생각과 비교해요.',box('다른 생각 예시','일어날 때와 준비물을 알려 주면 깜빡 잊지 않아요.'),'내가 고른 부탁의 편리한 점도 말해요.',true),'내 생각과 비교해요.','일어날 때와 준비물을 알려 주면 깜빡 잊지 않아요.','내가 고른 부탁의 편리한 점도 말해요.')],
+ ...missions.flatMap((m,i)=>[['부탁 연습',()=>call(i)],['부탁 연습',()=>compareMission(i)]]),
+ ['하루 알림',schedule],['하루 알림',sequence],
+ ['확인',()=>quiz('q1','기기 속 비서는 직접 요리와 청소도 할 수 있어요.',box('기기 안에서 도와주는 비서',speaker()),ox,1,'팬케이크를 만들 때 무엇이 필요했나요?','손발이 없어서 직접 요리하거나 청소하지는 못해요.')],
+ ['확인',()=>quiz('q2','다음 날 아침에 줄넘기를 챙기라고 알려 줄 수 있어요.',box('어제 한 부탁','내일 아침에 줄넘기를 챙기라고 알려 줘.'),ox,0,'부탁한 내용을 기억해 두면 어떨까요?','줄넘기를 넣는 건 내 몫이고 비서는 알려 줄 수 있어요.')],
+ ['확인',()=>seal(box('♥  ♥  ♥','1분 타이머 · 내일 아침 8시 알람 · 3과 5의 덧셈'),'나는 비서에게 무엇을 부탁할까요?')]]
+
+;
+function narration(task,tip,voice){
+ if(voice==='pieceRetry')return []
+ const byText=line=>Object.keys(spoken).find(id=>spoken[id]===line)
+ const feedbackOnly=voice==='tryCorrect'||voice==='retry'||feedback
+ if(voice==='finishNow')return ['finishNow',byText(tip)].filter(Boolean)
+ const list=active.lines||(feedbackOnly?[tip]:[task,tip])
+ if(!feedbackOnly&&task==='부탁하는 순서대로 눌러요.'&&!s.seq.length&&!s.orderHint)list.push('첫 번째부터 시작해요.')
+ if(tip==='들을 준비가 됐어요.')list.push('이제 부탁을 말해요.')
+ if(!feedbackOnly&&task==='다음 날 아침에 줄넘기를 챙기라고 알려 줄 수 있어요.')list.push('내일 아침에 줄넘기를 챙기라고 알려 줘.')
+ return [...new Set(list.map(byText).filter(Boolean))]
+}
+
+;paint()</script><script>if(window.skyPractice){(({n,i})=>{
+// 하루 알림에서 시작하면 앞의 하트를 채우는 활동은 하지 않는다.
+const ending=pages.at(-1)
+const original=ending[1]
+ending[1]=()=>missions.every((_,k)=>s['heart'+k])?original():
+  seal(box('비서에게 부탁한 순서',s.seq.map(k=>order[k]).join(' → ')),
+    '나는 비서에게 무엇을 부탁할까요?')
+
+})(window.skyPractice)}</script><script src="../lesson-ui.js"></script></body></html>
